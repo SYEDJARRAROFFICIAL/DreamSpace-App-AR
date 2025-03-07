@@ -1,0 +1,578 @@
+import React, { useState, useEffect } from "react";
+import {
+  View,
+  Text,
+  FlatList,
+  TouchableOpacity,
+  ScrollView,
+  ActivityIndicator,
+  Dimensions,
+  TextInput,
+} from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { ChevronLeft, Search, X, Filter } from "lucide-react-native";
+import { useTheme } from "../../context/ThemeContext";
+import Colors from "../../constants/Colors";
+import Header from "../../components/layout/Header";
+import Sidebar from "../../components/layout/Sidebar";
+import SearchBar from "../../components/ui/SearchBar";
+import { ProductCard } from "../../components/home/ProductCard";
+import { categories, products } from "../../data/mockData";
+import { Category, Product } from "../../types";
+import clsx from "clsx";
+
+const { width } = Dimensions.get("window");
+
+export default function CategoriesScreen(): React.ReactElement {
+  const { isDark } = useTheme();
+  const [sidebarVisible, setSidebarVisible] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [filteredProducts, setFilteredProducts] = useState<Product[]>(products);
+  const [isLoading, setIsLoading] = useState(false);
+  const [sortOption, setSortOption] = useState<
+    "default" | "price_asc" | "price_desc" | "rating"
+  >("default");
+  const [showSortOptions, setShowSortOptions] = useState(false);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 3000]);
+  const [showFilters, setShowFilters] = useState(false);
+
+  const params = useLocalSearchParams();
+  const categoryParam = params.category as string;
+  const searchParam = params.search as string;
+
+  useEffect(() => {
+    if (categoryParam) setSelectedCategory(categoryParam);
+    if (searchParam) setSearchQuery(searchParam);
+  }, [categoryParam, searchParam]);
+
+  useEffect(() => {
+    setIsLoading(true);
+    const timer = setTimeout(() => {
+      filterAndSortProducts();
+      setIsLoading(false);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [selectedCategory, searchQuery, sortOption, priceRange]);
+
+  const filterAndSortProducts = () => {
+    let filtered = products;
+
+    // Filter by category
+    if (selectedCategory) {
+      filtered = filtered.filter(
+        (product) =>
+          product.category ===
+          categories.find((c) => c.id === selectedCategory)?.name
+      );
+    }
+
+    // Filter by search query
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(
+        (product) =>
+          product.name.toLowerCase().includes(query) ||
+          product.description.toLowerCase().includes(query) ||
+          product.category.toLowerCase().includes(query)
+      );
+    }
+
+    // Filter by price range
+    filtered = filtered.filter(
+      (product) =>
+        product.price >= priceRange[0] && product.price <= priceRange[1]
+    );
+
+    // Sort products
+    switch (sortOption) {
+      case "price_asc":
+        filtered = [...filtered].sort((a, b) => a.price - b.price);
+        break;
+      case "price_desc":
+        filtered = [...filtered].sort((a, b) => b.price - a.price);
+        break;
+      case "rating":
+        filtered = [...filtered].sort((a, b) => b.rating - a.rating);
+        break;
+      default:
+        // Keep default order
+        break;
+    }
+
+    setFilteredProducts(filtered);
+  };
+
+  const handleCategoryPress = (category: Category) => {
+    setSelectedCategory(category.id);
+    setShowFilters(false);
+  };
+
+  const handleProductPress = (product: Product) => {
+    router.push({
+      pathname: `/product/[id]`,
+      params: { id: product.id },
+    });
+  };
+
+  const handleNavigate = (screen: string) => {
+    switch (screen) {
+      case "home":
+        router.push("/(tabs)");
+        break;
+      case "categories":
+        router.push("/(tabs)/categories");
+        break;
+      case "cart":
+        router.push("/(tabs)/cart");
+        break;
+      case "profile":
+        router.push("/(tabs)/profile");
+        break;
+      default:
+        // Handle other screens
+        break;
+    }
+  };
+
+  const handleSearch = (text: string) => {
+    setSearchQuery(text);
+  };
+
+  const handleClearFilters = () => {
+    setSelectedCategory(null);
+    setSearchQuery("");
+    setSortOption("default");
+    setPriceRange([0, 3000]);
+    setShowFilters(false);
+    setShowSortOptions(false);
+  };
+
+  const renderCategoryItem = ({ item }: { item: Category }) => (
+    <TouchableOpacity
+      className={clsx(
+        "px-4 py-2 rounded-full mr-3 border",
+        selectedCategory === item.id ? "border-primary" : "border-transparent",
+        isDark ? "bg-dark-card" : "bg-light-card"
+      )}
+      onPress={() => handleCategoryPress(item)}
+    >
+      <Text
+        className={clsx(
+          "font-medium",
+          selectedCategory === item.id ? "text-primary font-semibold" : "",
+          isDark ? "text-dark-text" : "text-light-text"
+        )}
+      >
+        {item.name}
+      </Text>
+    </TouchableOpacity>
+  );
+
+  const renderSortOptions = () => (
+    <View
+      className={clsx(
+        "absolute top-36 right-4 w-48 rounded-xl p-3 shadow-lg z-10",
+        isDark ? "bg-dark-card" : "bg-light-card"
+      )}
+    >
+      <Text
+        className={clsx(
+          "text-base font-semibold mb-3",
+          isDark ? "text-dark-text" : "text-light-text"
+        )}
+      >
+        Sort By
+      </Text>
+
+      {["default", "price_asc", "price_desc", "rating"].map((option) => (
+        <TouchableOpacity
+          key={option}
+          className={clsx(
+            "py-2 rounded-lg",
+            sortOption === option && "bg-primary/10"
+          )}
+          onPress={() => {
+            setSortOption(option as any);
+            setShowSortOptions(false);
+          }}
+        >
+          <Text
+            className={clsx(
+              "text-sm",
+              sortOption === option ? "text-primary font-semibold" : "",
+              isDark ? "text-dark-text" : "text-light-text"
+            )}
+          >
+            {option === "price_asc" && "Price: Low to High"}
+            {option === "price_desc" && "Price: High to Low"}
+            {option === "rating" && "Highest Rated"}
+            {option === "default" && "Default"}
+          </Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+
+  const renderFilterPanel = () => (
+    <View
+      className={clsx(
+        "absolute top-36 left-4 right-4 rounded-xl p-4 shadow-lg z-10",
+        isDark ? "bg-dark-card" : "bg-light-card"
+      )}
+    >
+      <View className="flex-row justify-between items-center mb-4">
+        <Text
+          className={clsx(
+            "text-lg font-bold",
+            isDark ? "text-dark-text" : "text-light-text"
+          )}
+        >
+          Filters
+        </Text>
+        <TouchableOpacity onPress={() => setShowFilters(false)}>
+          <X size={24} color={isDark ? Colors.dark.text : Colors.light.text} />
+        </TouchableOpacity>
+      </View>
+
+      <Text
+        className={clsx(
+          "text-base font-semibold mb-3",
+          isDark ? "text-dark-text" : "text-light-text"
+        )}
+      >
+        Price Range
+      </Text>
+
+      <View className="flex-row items-center mb-4">
+        <View
+          className={clsx(
+            "flex-row items-center flex-1 px-3 py-2 rounded-lg mr-2",
+            isDark ? "bg-dark-inputBackground" : "bg-light-inputBackground"
+          )}
+        >
+          <Text
+            className={
+              isDark ? "text-dark-secondaryText" : "text-light-secondaryText"
+            }
+          >
+            $
+          </Text>
+          <TextInput
+            className={clsx(
+              "flex-1 ml-1",
+              isDark ? "text-dark-text" : "text-light-text"
+            )}
+            value={priceRange[0].toString()}
+            onChangeText={(text) =>
+              setPriceRange([Number(text) || 0, priceRange[1]])
+            }
+            keyboardType="numeric"
+            placeholder="Min"
+            placeholderTextColor={
+              isDark ? Colors.dark.secondaryText : Colors.light.secondaryText
+            }
+          />
+        </View>
+
+        <Text
+          className={clsx(
+            "mx-2",
+            isDark ? "text-dark-text" : "text-light-text"
+          )}
+        >
+          to
+        </Text>
+
+        <View
+          className={clsx(
+            "flex-row items-center flex-1 px-3 py-2 rounded-lg",
+            isDark ? "bg-dark-inputBackground" : "bg-light-inputBackground"
+          )}
+        >
+          <Text
+            className={
+              isDark ? "text-dark-secondaryText" : "text-light-secondaryText"
+            }
+          >
+            $
+          </Text>
+          <TextInput
+            className={clsx(
+              "flex-1 ml-1",
+              isDark ? "text-dark-text" : "text-light-text"
+            )}
+            value={priceRange[1].toString()}
+            onChangeText={(text) =>
+              setPriceRange([priceRange[0], Number(text) || 3000])
+            }
+            keyboardType="numeric"
+            placeholder="Max"
+            placeholderTextColor={
+              isDark ? Colors.dark.secondaryText : Colors.light.secondaryText
+            }
+          />
+        </View>
+      </View>
+
+      <Text
+        className={clsx(
+          "text-base font-semibold mb-3 mt-4",
+          isDark ? "text-dark-text" : "text-light-text"
+        )}
+      >
+        Categories
+      </Text>
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        className="py-2"
+      >
+        {categories.map((category) => (
+          <TouchableOpacity
+            key={category.id}
+            className={clsx(
+              "px-4 py-2 rounded-full mr-3 border",
+              selectedCategory === category.id
+                ? "border-primary"
+                : "border-transparent",
+              isDark ? "bg-dark-inputBackground" : "bg-light-inputBackground"
+            )}
+            onPress={() => setSelectedCategory(category.id)}
+          >
+            <Text
+              className={clsx(
+                selectedCategory === category.id
+                  ? "text-primary font-semibold"
+                  : "",
+                isDark ? "text-dark-text" : "text-light-text"
+              )}
+            >
+              {category.name}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+
+      <View className="flex-row mt-6">
+        <TouchableOpacity
+          className={clsx(
+            "flex-1 items-center py-3 rounded-lg mr-2 border",
+            isDark ? "border-dark-border" : "border-light-border"
+          )}
+          onPress={handleClearFilters}
+        >
+          <Text className={isDark ? "text-dark-text" : "text-light-text"}>
+            Clear All
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          className="flex-1 items-center py-3 rounded-lg bg-primary"
+          onPress={() => setShowFilters(false)}
+        >
+          <Text className="text-white">Apply Filters</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+
+  return (
+    <View
+      className={clsx(
+        "flex-1",
+        isDark ? "bg-dark-background" : "bg-light-background"
+      )}
+    >
+      <Header
+        onMenuPress={() => setSidebarVisible(true)}
+        onCartPress={() => router.push("/(tabs)/cart")}
+      />
+
+      <Sidebar
+        isVisible={sidebarVisible}
+        onClose={() => setSidebarVisible(false)}
+        onNavigate={handleNavigate}
+      />
+
+      <View className="flex-1">
+        <View className="px-4 py-3">
+          <SearchBar
+            placeholder="Search categories and products"
+            onSearch={handleSearch}
+            value={searchQuery}
+          />
+        </View>
+
+        <View className="flex-row justify-between items-center px-4 mb-2">
+          <Text
+            className={clsx(
+              "text-2xl font-bold",
+              isDark ? "text-dark-text" : "text-light-text"
+            )}
+          >
+            Categories
+          </Text>
+
+          <View className="flex-row items-center">
+            <TouchableOpacity
+              className={clsx(
+                "flex-row items-center px-3 py-2 rounded-lg mr-2",
+                isDark ? "bg-dark-card" : "bg-light-card"
+              )}
+              onPress={() => {
+                setShowSortOptions(!showSortOptions);
+                setShowFilters(false);
+              }}
+            >
+              <Text className={isDark ? "text-dark-text" : "text-light-text"}>
+                Sort
+              </Text>
+              <ChevronLeft
+                size={16}
+                color={isDark ? Colors.dark.text : Colors.light.text}
+                style={{
+                  transform: [{ rotate: showSortOptions ? "90deg" : "-90deg" }],
+                }}
+              />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              className={clsx(
+                "flex-row items-center px-3 py-2 rounded-lg",
+                isDark ? "bg-dark-card" : "bg-light-card"
+              )}
+              onPress={() => {
+                setShowFilters(!showFilters);
+                setShowSortOptions(false);
+              }}
+            >
+              <Filter
+                size={16}
+                color={isDark ? Colors.dark.text : Colors.light.text}
+              />
+              <Text
+                className={clsx(
+                  "ml-1",
+                  isDark ? "text-dark-text" : "text-light-text"
+                )}
+              >
+                Filter
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {showSortOptions && renderSortOptions()}
+        {showFilters && renderFilterPanel()}
+        <View className="flex-row items-center px-4 my-1">
+          <FlatList
+            data={categories}
+            renderItem={renderCategoryItem}
+            keyExtractor={(item) => item.id}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            className="py-2 px-4"
+          />
+        </View>
+
+        <View className="flex-1 mt-2">
+          {selectedCategory ? (
+            <View className="flex-row items-center px-4 mb-4">
+              <TouchableOpacity
+                className="mr-2"
+                onPress={() => setSelectedCategory(null)}
+              >
+                <ChevronLeft
+                  size={20}
+                  color={isDark ? Colors.dark.text : Colors.light.text}
+                />
+              </TouchableOpacity>
+              <Text
+                className={clsx(
+                  "text-xl font-bold",
+                  isDark ? "text-dark-text" : "text-light-text"
+                )}
+              >
+                {categories.find((c) => c.id === selectedCategory)?.name}
+              </Text>
+            </View>
+          ) : (
+            <Text
+              className={clsx(
+                "text-xl font-bold px-4 mb-4",
+                isDark ? "text-dark-text" : "text-light-text"
+              )}
+            >
+              {searchQuery ? "Search Results" : "All Products"}
+            </Text>
+          )}
+
+          {isLoading ? (
+            <View className="flex-1 justify-center items-center py-8">
+              <ActivityIndicator size="large" color={Colors.primary} />
+              <Text
+                className={clsx(
+                  "mt-4",
+                  isDark ? "text-dark-text" : "text-light-text"
+                )}
+              >
+                Loading Products...
+              </Text>
+            </View>
+          ) : filteredProducts.length > 0 ? (
+            <FlatList
+              data={filteredProducts}
+              renderItem={({ item }) => (
+                <View className="w-1/2 p-1 justify-center items-center">
+                  {/* Reduced padding */}
+                  <ProductCard
+                    product={item}
+                    onPress={handleProductPress}
+                    className="flex-1" // Ensure card fills container
+                  />
+                </View>
+              )}
+              keyExtractor={(item) => item.id}
+              numColumns={2}
+              contentContainerClassName="pb-16 px-1" // Tighter spacing
+              columnWrapperStyle={{ marginHorizontal: 4 }} // Better horizontal control
+              showsVerticalScrollIndicator={false}
+              ListHeaderComponent={<View className="h-2" />} // Top spacing
+            />
+          ) : (
+            <View className="flex-1 justify-center items-center px-4 py-8">
+              <Text
+                className={clsx(
+                  "text-xl font-bold text-center mb-2",
+                  isDark ? "text-dark-text" : "text-light-text"
+                )}
+              >
+                🕵️♂️ No Products Found
+              </Text>
+              <Text
+                className={clsx(
+                  "text-center mb-6 px-4",
+                  isDark
+                    ? "text-dark-secondaryText"
+                    : "text-light-secondaryText"
+                )}
+              >
+                Try adjusting your search terms or filters
+              </Text>
+              <TouchableOpacity
+                className="px-8 py-4 rounded-full bg-primary shadow-lg shadow-primary/30"
+                onPress={handleClearFilters}
+              >
+                <Text className="text-white font-bold text-base">
+                  Reset Filters
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </View>
+      </View>
+    </View>
+  );
+}

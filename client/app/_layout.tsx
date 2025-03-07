@@ -1,0 +1,66 @@
+import { Stack } from "expo-router";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import "../global.css";
+import { useEffect } from "react";
+import { StatusBar } from "expo-status-bar";
+import { ThemeProvider, useTheme } from "@/context/ThemeContext";
+import { CartProvider } from "@/context/CartContext";
+
+declare global {
+  interface Window {
+    frameworkReady?: () => void;
+  }
+}
+
+// Wrapper component to access theme context
+const AppLayout = () => {
+  const { isDark } = useTheme();
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.frameworkReady?.();
+    }
+  }, []);
+
+  return (
+    <>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="product/[id]"
+          options={{ headerShown: false, presentation: "modal" }}
+        />
+        <Stack.Screen name="+not-found" options={{ headerShown: false }} />
+      </Stack>
+      <StatusBar style={isDark ? "light" : "dark"} />
+    </>
+  );
+};
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <CartProvider>
+          <ThemedSafeAreaView />
+        </CartProvider>
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
+
+function ThemedSafeAreaView() {
+  const { isDark } = useTheme();
+
+  return (
+    <SafeAreaView
+      className={`flex-1 ${
+        isDark
+          ? "bg-dark-background border-t-dark-border"
+          : "bg-light-background border-t-light-border"
+      }`}
+    >
+      <AppLayout />
+    </SafeAreaView>
+  );
+}

@@ -1,0 +1,183 @@
+import React, { useState } from "react";
+import { View, Text, Image, TouchableOpacity, ScrollView } from "react-native";
+import { router } from "expo-router";
+import {
+  User,
+  ShoppingBag,
+  Heart,
+  MapPin,
+  CreditCard,
+  Bell,
+  HelpCircle,
+  LogOut,
+} from "lucide-react-native";
+import { useTheme } from "../../context/ThemeContext";
+import Colors from "../../constants/Colors";
+import Header from "../../components/layout/Header";
+import Sidebar from "../../components/layout/Sidebar";
+
+export default function ProfileScreen() {
+  const { isDark } = useTheme();
+  const [sidebarVisible, setSidebarVisible] = useState(false);
+
+  const handleNavigate = (screen: string) => {
+    const routes = {
+      home: "/(tabs)",
+      categories: "/(tabs)/categories",
+      cart: "/(tabs)/cart",
+      profile: "/(tabs)/profile",
+    };
+    router.push((routes[screen as keyof typeof routes] || "/(tabs)") as any);
+  };
+
+  const renderMenuItem = (
+    icon: React.ReactNode,
+    title: string,
+    onPress: () => void
+  ) => (
+    <TouchableOpacity
+      className={`flex-row items-center py-4 px-4 mx-4 mb-2 rounded-xl ${
+        isDark ? "bg-dark-card" : "bg-light-card"
+      }`}
+      onPress={onPress}
+    >
+      {icon}
+      <Text
+        className={`ml-4 text-base ${
+          isDark ? "text-dark-text" : "text-light-text"
+        }`}
+      >
+        {title}
+      </Text>
+    </TouchableOpacity>
+  );
+
+  return (
+    <View
+      className={`flex-1 ${
+        isDark ? "bg-dark-background" : "bg-light-background"
+      }`}
+    >
+      <Header
+        onMenuPress={() => setSidebarVisible(true)}
+        onCartPress={() => router.push("/(tabs)/cart")}
+      />
+
+      <Sidebar
+        isVisible={sidebarVisible}
+        onClose={() => setSidebarVisible(false)}
+        onNavigate={handleNavigate}
+      />
+
+      <ScrollView className="flex-1">
+        {/* Profile Header */}
+        <View className="flex-row items-center px-4 py-6">
+          <View
+            className={`w-20 h-20 rounded-full items-center justify-center ${
+              isDark ? "bg-dark-card" : "bg-light-card"
+            }`}
+          >
+            <User size={40} color={Colors.primary} />
+          </View>
+
+          <View className="flex-1 ml-4">
+            <Text
+              className={`text-xl font-bold ${
+                isDark ? "text-dark-text" : "text-light-text"
+              }`}
+            >
+              John Doe
+            </Text>
+            <Text
+              className={`text-sm ${
+                isDark ? "text-dark-secondaryText" : "text-light-secondaryText"
+              }`}
+            >
+              john.doe@example.com
+            </Text>
+          </View>
+
+          <TouchableOpacity className="px-4 py-2 rounded-full bg-primary">
+            <Text className="text-white font-semibold">Edit</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* My Account Section */}
+        <View className="mb-6">
+          <Text
+            className={`text-lg font-bold mx-4 mb-3 ${
+              isDark ? "text-dark-text" : "text-light-text"
+            }`}
+          >
+            My Account
+          </Text>
+
+          {renderMenuItem(
+            <ShoppingBag size={24} color={Colors.primary} className="mr-4" />,
+            "Orders",
+            () => {}
+          )}
+
+          {renderMenuItem(
+            <Heart size={24} color={Colors.primary} className="mr-4" />,
+            "Wishlist",
+            () => {}
+          )}
+
+          {renderMenuItem(
+            <MapPin size={24} color={Colors.primary} className="mr-4" />,
+            "Addresses",
+            () => {}
+          )}
+
+          {renderMenuItem(
+            <CreditCard size={24} color={Colors.primary} className="mr-4" />,
+            "Payment Methods",
+            () => {}
+          )}
+        </View>
+
+        {/* Settings Section */}
+        <View className="mb-6">
+          <Text
+            className={`text-lg font-bold mx-4 mb-3 ${
+              isDark ? "text-dark-text" : "text-light-text"
+            }`}
+          >
+            Settings
+          </Text>
+
+          {renderMenuItem(
+            <Bell size={24} color={Colors.primary} className="mr-4" />,
+            "Notifications",
+            () => {}
+          )}
+
+          {renderMenuItem(
+            <HelpCircle size={24} color={Colors.primary} className="mr-4" />,
+            "Help & Support",
+            () => {}
+          )}
+        </View>
+
+        {/* Logout Button */}
+        <TouchableOpacity
+          className={`flex-row items-center py-4 px-4 mx-4 mb-2 rounded-xl ${
+            isDark ? "bg-dark-card" : "bg-light-card"
+          }`}
+        >
+          <LogOut size={24} color={Colors.common.error} className="mr-4" />
+          <Text
+            className={`text-error font-semibold ${
+              isDark ? "text-dark-text" : "text-light-text"
+            }`}
+          >
+            Logout
+          </Text>
+        </TouchableOpacity>
+
+        <View className="h-20" />
+      </ScrollView>
+    </View>
+  );
+}
