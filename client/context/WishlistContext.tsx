@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState } from 'react';
-import { Product } from '../types';
+import React, { createContext, useContext, useState } from "react";
+import { Product } from "../types";
 
 type WishlistContextType = {
   wishlist: Product[];
@@ -25,7 +25,9 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({
   const [wishlist, setWishlist] = useState<Product[]>([]);
 
   const addToWishlist = (product: Product) => {
-    setWishlist((prev) => [...prev, product]);
+    setWishlist((prev) =>
+      prev.some((item) => item.id === product.id) ? prev : [...prev, product]
+    );
   };
 
   const removeFromWishlist = (productId: string) => {
@@ -33,11 +35,12 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const toggleWishlist = (product: Product) => {
-    if (isInWishlist(product.id)) {
-      removeFromWishlist(product.id);
-    } else {
-      addToWishlist(product);
-    }
+    setWishlist((prev) => {
+      const exists = prev.some((item) => item.id === product.id);
+      return exists
+        ? prev.filter((item) => item.id !== product.id)
+        : [...prev, product];
+    });
   };
 
   const clearWishlist = () => {

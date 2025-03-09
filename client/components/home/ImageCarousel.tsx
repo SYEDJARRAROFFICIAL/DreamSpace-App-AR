@@ -132,12 +132,12 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
           >
             <View className="relative items-center justify-center h-7 w-7">
               <View
-                className={clsx(
-                  "h-2 rounded-full absolute",
-                  activeIndex === index ? "w-6" : "w-2",
-                  "transition-all duration-300",
-                  isDark ? "bg-dark-border/30" : "bg-light-border/30"
-                )}
+                className={`
+                  h-2 rounded-full absolute
+                  ${activeIndex === index ? "w-6" : "w-2"}
+                  transition-all duration-300
+                  ${isDark ? "bg-white/30" : "bg-light-border/30"}
+                `}
               >
                 <Animated.View
                   key={`pagination-dot-${index}`} // Add unique key

@@ -118,15 +118,8 @@ export default function SplashScreen() {
       >
         <View className="w-32 h-32 rounded-3xl bg-primary/20 backdrop-blur-lg items-center justify-center shadow-2xl shadow-primary/50">
           <View className="w-28 h-28 rounded-2xl bg-white/10 backdrop-blur-xl items-center justify-center border border-white/20 shadow-xl shadow-primary/60">
-            <Animated.View
-              className="w-20 h-20 rounded-xl bg-primary items-center justify-center shadow-lg shadow-primary/80"
-              style={{
-                transform: [{ rotate: "45deg" }],
-              }}
-            >
-              <Text className="text-5xl font-extrabold text-white -rotate-45">
-                D
-              </Text>
+            <Animated.View className="w-20 h-20 rounded-xl bg-primary items-center justify-center shadow-lg shadow-primary/80">
+              <Text className="text-5xl font-extrabold text-white">D</Text>
             </Animated.View>
           </View>
         </View>

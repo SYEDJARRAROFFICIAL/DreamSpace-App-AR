@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { StatusBar } from "expo-status-bar";
 import { ThemeProvider, useTheme } from "@/context/ThemeContext";
 import { CartProvider } from "@/context/CartContext";
+import { WishlistProvider } from "@/context/WishlistContext";
 
 declare global {
   interface Window {
@@ -50,7 +51,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider>
         <CartProvider>
-          <ThemedSafeAreaView />
+          <WishlistProvider>
+            <ThemedSafeAreaView />
+          </WishlistProvider>
         </CartProvider>
       </ThemeProvider>
     </SafeAreaProvider>

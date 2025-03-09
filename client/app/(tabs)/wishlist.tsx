@@ -1,26 +1,31 @@
-import React from "react";
-import { View, Text, FlatList, TouchableOpacity, Image } from "react-native";
+import React, { useState } from "react";
+import { View, Text, FlatList, Image, Pressable } from "react-native";
 import { router } from "expo-router";
 import { Heart, ShoppingCart, Trash2 } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
 import Header from "../../components/layout/Header";
+import Sidebar from "../../components/layout/Sidebar";
+import Button from "../../components/ui/Button";
 import { useWishlist } from "../../context/WishlistContext";
 import { useCart } from "../../context/CartContext";
-import Button from "../../components/ui/Button";
-import Animated, {
-  FadeInDown,
-  FadeOutUp,
-  Layout,
-} from "react-native-reanimated";
-
-const AnimatedTouchableOpacity =
-  Animated.createAnimatedComponent(TouchableOpacity);
+import clsx from "clsx";
 
 export default function WishlistScreen() {
   const { isDark } = useTheme();
   const { wishlist, removeFromWishlist, clearWishlist } = useWishlist();
-  const { addToCart } = useCart();
+  const { items, addToCart } = useCart(); // using items from CartContext
+  const [sidebarVisible, setSidebarVisible] = useState(false);
+
+  const handleNavigate = (screen: string) => {
+    const routes = {
+      home: "/(tabs)",
+      categories: "/(tabs)/categories",
+      cart: "/(tabs)/cart",
+      profile: "/(tabs)/profile",
+    };
+    router.push((routes[screen as keyof typeof routes] || "/(tabs)") as any);
+  };
 
   const handleProductPress = (productId: string) => {
     router.push({
@@ -29,111 +34,180 @@ export default function WishlistScreen() {
     });
   };
 
-  const renderItem = ({ item, index }: { item: any; index: number }) => (
-    <AnimatedTouchableOpacity
-      className={`flex-row rounded-xl mb-4 overflow-hidden ${
-        isDark ? "bg-dark-card" : "bg-light-card"
-      }`}
-      onPress={() => handleProductPress(item.id)}
-      entering={FadeInDown.delay(index * 100)}
-      exiting={FadeOutUp}
-      layout={Layout.springify()}
-    >
-      <Image source={{ uri: item.image }} className="w-30 h-30" />
-      <View className="flex-1 p-3">
-        <Text
-          className={`text-base font-semibold mb-2 ${
-            isDark ? "text-dark-text" : "text-light-text"
-          }`}
-          numberOfLines={2}
-        >
-          {item.name}
-        </Text>
-        <Text
-          className={`text-lg font-bold mb-3 ${
-            isDark ? "text-dark-text" : "text-light-text"
-          }`}
-        >
-          ${item.price.toFixed(2)}
-        </Text>
-        <View className="flex-row gap-2">
-          <TouchableOpacity
-            className={`w-10 h-10 rounded-full items-center justify-center ${
-              isDark ? "bg-dark-inputBackground" : "bg-light-inputBackground"
-            }`}
-            onPress={() => addToCart(item, 1)}
+  const renderWishlistItem = ({ item }: { item: any }) => {
+    // Check if this product is in the cart by matching product id
+    const inCart = items.some((cartItem) => cartItem.product.id === item.id);
+
+    return (
+      <View
+        className={clsx(
+          "flex-row rounded-xl p-3 mb-3",
+          isDark ? "bg-dark-card" : "bg-light-card"
+        )}
+      >
+        <Image
+          source={{ uri: item.image }}
+          className="w-20 h-20 rounded-lg"
+          resizeMode="cover"
+        />
+
+        <View className="flex-1 ml-3 justify-between">
+          <Pressable onPress={() => handleProductPress(item.id)}>
+            <Text
+              className={clsx(
+                "text-base font-semibold mb-1",
+                isDark ? "text-dark-text" : "text-light-text"
+              )}
+              numberOfLines={1}
+            >
+              {item.name}
+            </Text>
+          </Pressable>
+
+          <Text
+            className={clsx(
+              "text-base font-bold mb-2",
+              isDark ? "text-dark-text" : "text-light-text"
+            )}
           >
-            <ShoppingCart size={20} color={Colors.primary} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            className={`w-10 h-10 rounded-full items-center justify-center ${
-              isDark ? "bg-dark-inputBackground" : "bg-light-inputBackground"
-            }`}
-            onPress={() => removeFromWishlist(item.id)}
-          >
-            <Trash2 size={20} color={Colors.common.error} />
-          </TouchableOpacity>
+            ${item.price.toFixed(2)}
+          </Text>
+
+          <View className="flex-row items-center">
+            {inCart ? (
+              // If item is already in cart, show a non-clickable "Added to Cart" button
+              <View
+                className={clsx(
+                  "flex-row items-center rounded-full px-3 py-2 mr-2",
+                  isDark
+                    ? "bg-dark-inputBackground"
+                    : "bg-light-inputBackground"
+                )}
+              >
+                <ShoppingCart size={16} color={Colors.primary} />
+                <Text className="ml-1 text-xs font-semibold text-primary">
+                  Added to Cart
+                </Text>
+              </View>
+            ) : (
+              // Otherwise, show the clickable "Add to Cart" button
+              <Pressable
+                onPress={() => addToCart(item, 1)}
+                className={clsx(
+                  "flex-row items-center rounded-full px-3 py-2 mr-2",
+                  isDark
+                    ? "bg-dark-inputBackground"
+                    : "bg-light-inputBackground"
+                )}
+                style={({ pressed }) => pressed && { opacity: 0.75 }}
+              >
+                <ShoppingCart
+                  size={16}
+                  color={isDark ? Colors.dark.text : Colors.light.text}
+                />
+                <Text
+                  className={clsx(
+                    "ml-1 text-xs font-semibold",
+                    isDark ? "text-dark-text" : "text-light-text"
+                  )}
+                >
+                  Add to Cart
+                </Text>
+              </Pressable>
+            )}
+
+            <Pressable
+              onPress={() => removeFromWishlist(item.id)}
+              className={clsx(
+                "w-10 h-10 rounded-full items-center justify-center",
+                isDark ? "bg-dark-inputBackground" : "bg-light-inputBackground"
+              )}
+              style={({ pressed }) => pressed && { opacity: 0.75 }}
+            >
+              <Trash2 size={16} color={Colors.common.error} />
+            </Pressable>
+          </View>
         </View>
       </View>
-    </AnimatedTouchableOpacity>
-  );
+    );
+  };
 
   return (
     <View
-      className={`flex-1 ${
+      className={clsx(
+        "flex-1",
         isDark ? "bg-dark-background" : "bg-light-background"
-      }`}
+      )}
     >
       <Header
-        onMenuPress={() => {}}
+        onMenuPress={() => setSidebarVisible(true)}
         onCartPress={() => router.push("/(tabs)/cart")}
       />
 
-      <View className="flex-1 pt-4">
-        <View className="flex-row justify-between px-4 mb-4">
+      <Sidebar
+        isVisible={sidebarVisible}
+        onClose={() => setSidebarVisible(false)}
+        onNavigate={handleNavigate}
+      />
+
+      <View className="flex-1">
+        <View className="flex-row justify-between items-center mx-4 mt-4 mb-4">
           <Text
-            className={`text-2xl font-bold ${
+            className={clsx(
+              "text-2xl font-bold",
               isDark ? "text-dark-text" : "text-light-text"
-            }`}
+            )}
           >
             My Wishlist
           </Text>
+
           {wishlist.length > 0 && (
-            <TouchableOpacity className="py-2 px-4" onPress={clearWishlist}>
-              <Text className="text-error font-semibold">Clear All</Text>
-            </TouchableOpacity>
+            <Pressable
+              onPress={clearWishlist}
+              className={clsx(
+                "py-2 px-4 rounded-full",
+                isDark ? "bg-dark-danger" : "bg-light-danger"
+              )}
+              style={({ pressed }) => pressed && { opacity: 0.85 }}
+            >
+              <Text className="text-white font-semibold">Clear All</Text>
+            </Pressable>
           )}
         </View>
 
         {wishlist.length > 0 ? (
           <FlatList
             data={wishlist}
-            renderItem={renderItem}
+            renderItem={renderWishlistItem}
             keyExtractor={(item) => item.id}
-            contentContainerStyle={{ padding: 16 }}
+            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}
             showsVerticalScrollIndicator={false}
           />
         ) : (
-          <View className="flex-1 items-center justify-center px-8">
+          <View className="flex-1 justify-center items-center px-8">
             <Heart size={64} color={Colors.primary} />
             <Text
-              className={`text-xl font-bold mt-6 mb-2 text-center ${
+              className={clsx(
+                "text-lg font-semibold text-center mb-6",
                 isDark ? "text-dark-text" : "text-light-text"
-              }`}
+              )}
             >
               Your wishlist is empty
             </Text>
             <Text
-              className={`text-base text-center mb-8 ${
-                isDark ? "text-dark-secondaryText" : "text-light-secondaryText"
-              }`}
+              className={clsx(
+                "text-base text-center mb-8",
+                isDark
+                  ? "text-dark-secondary-text"
+                  : "text-light-secondary-text"
+              )}
             >
               Save items you love to your wishlist
             </Text>
             <Button
               title="Start Shopping"
               onPress={() => router.push("/(tabs)")}
-              className="w-full max-w-[200px]"
+              className="w-64"
             />
           </View>
         )}

@@ -11,6 +11,8 @@ import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
 import { useCart } from "../../context/CartContext";
 import Badge from "../ui/Badge";
+import { useWishlist } from "@/context/WishlistContext";
+import Animated from "react-native-reanimated";
 
 interface TabBarProps {
   state: any;
@@ -24,6 +26,9 @@ export const BottomTabBar: React.FC<TabBarProps> = ({
 }) => {
   const { isDark } = useTheme();
   const { totalItems } = useCart();
+  const { wishlist } = useWishlist();
+
+  const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
 
   return (
     <View
@@ -66,7 +71,40 @@ export const BottomTabBar: React.FC<TabBarProps> = ({
             case "categories":
               return <LayoutGrid size={size} color={color} />;
             case "wishlist":
-              return <Heart size={size} color={color} />;
+              return (
+                <View className="relative">
+                  <Heart size={size} color={color} />
+                  {wishlist.length > 0 && (
+                    <View className="absolute -top-1 -right-2">
+                      <Badge
+                        className="min-w-[22px] min-h-[22px] border-2 text-xs font-bold"
+                        style={{
+                          borderColor: isDark
+                            ? Colors.dark.card
+                            : Colors.light.card,
+                          shadowColor: isDark
+                            ? Colors.dark.text
+                            : Colors.light.text,
+                          shadowOpacity: 0.2,
+                          shadowRadius: 3,
+                          shadowOffset: { width: 0, height: 2 },
+                        }}
+                        label={
+                          wishlist.length > 9
+                            ? "9+"
+                            : wishlist.length.toString()
+                        }
+                        variant="primary"
+                        size="small"
+                        labelStyle={{
+                          color: Colors.light.text,
+                          marginTop: Platform.OS === "android" ? 1 : 0,
+                        }}
+                      />
+                    </View>
+                  )}
+                </View>
+              );
             case "cart":
               return (
                 <View className="relative">
@@ -105,7 +143,7 @@ export const BottomTabBar: React.FC<TabBarProps> = ({
           }
         };
         return (
-          <TouchableOpacity
+          <AnimatedTouchable
             key={index}
             accessibilityRole="button"
             accessibilityState={isFocused ? { selected: true } : {}}
@@ -125,7 +163,10 @@ export const BottomTabBar: React.FC<TabBarProps> = ({
             >
               {label}
             </Text>
-          </TouchableOpacity>
+            {isFocused && (
+              <View className="w-1 h-1 bg-primary rounded-full mt-1" />
+            )}
+          </AnimatedTouchable>
         );
       })}
     </View>
