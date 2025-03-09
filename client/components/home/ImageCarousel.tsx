@@ -109,15 +109,15 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
         onTouchEnd={() => autoPlay && startAutoPlay()}
       />
 
-      {/* Pagination */}
       <BlurView
-        className="absolute bottom-4 self-center flex-row p-2 rounded-full overflow-hidden"
-        intensity={isDark ? 30 : 60}
+        className={clsx(
+          "absolute bottom-4 self-center flex-row p-2 rounded-full overflow-hidden",
+          isDark ? "bg-[rgba(0,0,0,0.15)]" : "bg-[rgba(255,255,255,0.15)]"
+        )}
+        intensity={isDark ? 30 : 80}
         tint={isDark ? "dark" : "light"}
         style={{
-          backgroundColor: isDark
-            ? "rgba(0,0,0,0.15)"
-            : "rgba(255,255,255,0.15)",
+          // If needed, you can keep or adjust these shadow styles
           shadowColor: isDark ? Colors.dark.text : Colors.light.text,
           shadowOffset: { width: 0, height: 2 },
           shadowOpacity: 0.1,
@@ -133,23 +133,18 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
             <View className="relative items-center justify-center h-7 w-7">
               <View
                 className={`
-                  h-2 rounded-full absolute
-                  ${activeIndex === index ? "w-6" : "w-2"}
-                  transition-all duration-300
-                  ${isDark ? "bg-white/30" : "bg-light-border/30"}
-                `}
+            h-2 rounded-full absolute transition-all duration-300 
+            ${activeIndex === index ? "w-6" : "w-2"} 
+            ${isDark ? "bg-white/30" : "bg-light-border/30"}
+          `}
               >
                 <Animated.View
-                  key={`pagination-dot-${index}`} // Add unique key
+                  key={`pagination-dot-${index}`}
                   className={clsx(
-                    "absolute inset-0 rounded-full",
-                    // Set default background and shadow
-                    "bg-primary shadow-lg shadow-primary/30",
-                    // Override when not active
-                    activeIndex !== index && [
-                      isDark ? "bg-white/30" : "bg-black/30",
-                      "shadow-transparent",
-                    ]
+                    "absolute inset-0 rounded-full bg-primary shadow-lg shadow-primary/30",
+                    activeIndex !== index &&
+                      (isDark ? "bg-white/30" : "bg-black/30"),
+                    activeIndex !== index && "shadow-transparent"
                   )}
                 />
               </View>

@@ -134,7 +134,9 @@ export default function ProductScreen() {
             </View>
             <Text
               className={`text-sm ml-1 ${
-                isDark ? "text-dark-secondaryText" : "text-light-secondaryText"
+                isDark
+                  ? "text-dark-secondary-text"
+                  : "text-light-secondary-text"
               }`}
             >
               ({product.rating})

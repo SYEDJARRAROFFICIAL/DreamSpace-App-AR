@@ -1,8 +1,7 @@
 import { View, Text } from "react-native";
 import React from "react";
 import { Tabs } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
-import Colors from "@/constants/Colors";
+
 import { BottomTabBar } from "@/components/layout/BottomTabBar";
 
 export default function TabLayout() {

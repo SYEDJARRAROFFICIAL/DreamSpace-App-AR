@@ -39,7 +39,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuPress, onCartPress }) => {
   return (
     <View
       className={`flex-row items-center justify-between px-4 pb-3 ${
-        Platform.OS === "web" ? "pt-6" : "pt-12"
+        Platform.OS === "web" ? "pt-2" : "pt-4"
       } border-b border-b-[rgba(0,0,0,0.05)] ${
         isDark ? "bg-dark-background" : "bg-light-background"
       }`}

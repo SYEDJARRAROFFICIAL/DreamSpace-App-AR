@@ -86,14 +86,16 @@ export default function ProfileScreen() {
                 isDark ? "text-dark-text" : "text-light-text"
               }`}
             >
-              John Doe
+              Adan Ghuman
             </Text>
             <Text
               className={`text-sm ${
-                isDark ? "text-dark-secondaryText" : "text-light-secondaryText"
+                isDark
+                  ? "text-dark-secondary-text"
+                  : "text-light-secondary-text"
               }`}
             >
-              john.doe@example.com
+              adanghuman23@gmail.com
             </Text>
           </View>
 
@@ -166,14 +168,16 @@ export default function ProfileScreen() {
             isDark ? "bg-dark-card" : "bg-light-card"
           }`}
         >
-          <LogOut size={24} color={Colors.common.error} className="mr-4" />
-          <Text
-            className={`text-error font-semibold ${
-              isDark ? "text-dark-text" : "text-light-text"
-            }`}
-          >
-            Logout
-          </Text>
+          <LogOut size={24} color={Colors.common.error} />
+          <View className="ml-4">
+            <Text
+              className={`text-error font-semibold ${
+                isDark ? "text-dark-text" : "text-light-text"
+              }`}
+            >
+              Logout
+            </Text>
+          </View>
         </TouchableOpacity>
 
         <View className="h-20" />

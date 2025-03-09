@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import {
   View,
   Text,
@@ -6,13 +6,21 @@ import {
   ScrollView,
   Dimensions,
   Modal,
+  Platform,
+  StyleSheet,
 } from "react-native";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
-  withTiming,
+  withSpring,
+  FadeIn,
+  FadeOut,
+  interpolate,
+  Extrapolate,
+  Extrapolation,
 } from "react-native-reanimated";
 import {
+  HomeIcon,
   ShoppingBag,
   Heart,
   User,
@@ -20,12 +28,16 @@ import {
   CircleHelp as HelpCircle,
   LogOut,
   X,
-  HomeIcon,
+  Menu,
 } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
+import clsx from "clsx";
+import { BlurView } from "expo-blur";
+import { router } from "expo-router";
 
-const { width, height } = Dimensions.get("window");
+const { width: screenWidth } = Dimensions.get("window");
+const SIDEBAR_WIDTH = Math.min(screenWidth * 0.8, 300);
 
 interface SidebarProps {
   isVisible: boolean;
@@ -39,20 +51,47 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onNavigate,
 }) => {
   const { isDark } = useTheme();
-  const slideAnim = useSharedValue(-width);
+  const progress = useSharedValue(0);
 
-  React.useEffect(() => {
-    slideAnim.value = withTiming(isVisible ? 0 : -width, { duration: 300 });
-  }, [isVisible, slideAnim]);
+  useEffect(() => {
+    progress.value = withSpring(isVisible ? 1 : 0, {
+      mass: 0.7,
+      damping: 20,
+      stiffness: 120,
+    });
+  }, [isVisible]);
 
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      transform: [{ translateX: slideAnim.value }],
-    };
-  });
+  // const animatedStyle = useAnimatedStyle(() => ({
+  //   transform: [
+  //     { translateX: interpolate(progress.value, [0, 1], [-width, 0]) },
+  //   ],
+  // }));
+
+  const sidebarStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateX: interpolate(progress.value, [0, 1], [-SIDEBAR_WIDTH, 0], {
+          extrapolateLeft: Extrapolation.CLAMP, // Updated extrapolation
+          extrapolateRight: Extrapolation.CLAMP,
+        }),
+      },
+    ],
+    width: SIDEBAR_WIDTH,
+  }));
+
+  const blurIntensity = useAnimatedStyle(() => ({
+    opacity: progress.value,
+  }));
 
   const handleNavigate = (screen: string) => {
-    onNavigate(screen);
+    const routes = {
+      home: "/(tabs)",
+      categories: "/(tabs)/categories",
+      cart: "/(tabs)/cart",
+      profile: "/(tabs)/profile",
+      wishlist: "/(tabs)/wishlist",
+    };
+    router.push((routes[screen as keyof typeof routes] || "/(tabs)") as any);
     onClose();
   };
 
@@ -65,135 +104,156 @@ export const Sidebar: React.FC<SidebarProps> = ({
     >
       <View className="flex-1 flex-row pt-12">
         <Animated.View
-          style={[
-            animatedStyle,
-            {
-              shadowColor: isDark ? "#ffffff20" : "#00000020",
-            },
-          ]}
-          className={`w-[75%] max-w-[300px] h-full shadow-xl z-10 ${
-            isDark ? "bg-dark-background" : "bg-light-background"
-          }`}
+          style={[sidebarStyle]}
+          className={clsx(
+            "w-[75%] w-max-[320px] z-10 h-full",
+            isDark ? "bg-dark-background" : "bg-light-background",
+            "shadow-sm shadow-black/20 elevation"
+          )}
         >
           {/* Header */}
-          <View className="flex-row justify-between items-center px-5 py-4 border-b border-black/10 dark:border-white/10">
-            <Text
-              className={`text-xl font-bold ${
-                isDark ? "text-dark-text" : "text-light-text"
-              }`}
-            >
-              DreamSpace
-            </Text>
+          <Animated.View
+            entering={FadeIn.delay(50)}
+            exiting={FadeOut}
+            className="flex-row justify-between items-center px-6 py-6"
+          >
+            <View className="flex-row items-center justify-center flex-wrap">
+              <View className="w-8 h-8 rounded-lg bg-primary/10 items-center justify-center mb-3">
+                <View className="w-6 h-6 rounded-md bg-primary-dark items-center justify-center shadow-sm shadow-primary">
+                  <View className="w-4 h-4 rounded-md bg-primary items-center justify-center">
+                    <Text className="text-xs font-extrabold text-white ">
+                      D
+                    </Text>
+                  </View>
+                </View>
+              </View>
+              <View className="flex-row">
+                <Text
+                  className={`text-xl font-bold ${
+                    isDark ? "text-white" : "text-black"
+                  }`}
+                >
+                  Dream
+                </Text>
+                <Text className="text-xl font-bold text-primary">Space</Text>
+              </View>
+            </View>
             <TouchableOpacity
               onPress={onClose}
-              className="p-1 active:opacity-70"
+              className="p-2 active:opacity-70"
             >
-              <X
+              <Menu
                 size={24}
                 color={isDark ? Colors.dark.text : Colors.light.text}
               />
             </TouchableOpacity>
-          </View>
+          </Animated.View>
 
-          {/* Menu Items */}
+          {/* Main Menu */}
           <ScrollView className="flex-1">
-            <MenuItem
-              icon={<HomeIcon size={20} color={Colors.primary} />}
-              label="Home"
-              onPress={() => handleNavigate("home")}
-              isDark={isDark}
-              isActive={true}
-            />
-            <MenuItem
-              icon={<ShoppingBag size={20} color={Colors.primary} />}
-              label="Categories"
-              onPress={() => handleNavigate("categories")}
-              isDark={isDark}
-            />
-            <MenuItem
-              icon={<Heart size={20} color={Colors.primary} />}
-              label="Wishlist"
-              onPress={() => handleNavigate("wishlist")}
-              isDark={isDark}
-            />
-            <MenuItem
-              icon={<User size={20} color={Colors.primary} />}
-              label="Profile"
-              onPress={() => handleNavigate("profile")}
-              isDark={isDark}
-            />
+            {[
+              { icon: <HomeIcon size={22} />, label: "Home", screen: "home" },
+              {
+                icon: <ShoppingBag size={22} />,
+                label: "Categories",
+                screen: "categories",
+              },
+              {
+                icon: <Heart size={22} />,
+                label: "Wishlist",
+                screen: "wishlist",
+              },
+              { icon: <User size={22} />, label: "Profile", screen: "profile" },
+            ].map((item, index) => (
+              <MenuItem
+                key={item.label}
+                icon={item.icon}
+                label={item.label}
+                onPress={() => handleNavigate(item.screen)}
+                isDark={isDark}
+                index={index}
+              />
+            ))}
 
-            <View className="h-[1px] bg-gradient-to-r from-transparent via-black/10 to-transparent dark:via-white/10 my-3 mx-5" />
+            <View className="h-px bg-gray-200 dark:bg-gray-700 my-4 mx-6" />
+
+            {[
+              {
+                icon: <Settings size={22} />,
+                label: "Settings",
+                screen: "settings",
+              },
+              { icon: <HelpCircle size={22} />, label: "Help", screen: "help" },
+            ].map((item, index) => (
+              <MenuItem
+                key={item.label}
+                icon={item.icon}
+                label={item.label}
+                onPress={() => handleNavigate(item.screen)}
+                isDark={isDark}
+                index={index + 4}
+              />
+            ))}
+
+            <View className="h-px bg-gray-200 dark:bg-gray-700 my-4 mx-6" />
 
             <MenuItem
-              icon={
-                <Settings
-                  size={20}
-                  color={
-                    isDark
-                      ? Colors.dark.secondaryText
-                      : Colors.light.secondaryText
-                  }
-                />
-              }
-              label="Settings"
-              onPress={() => handleNavigate("settings")}
-              isDark={isDark}
-            />
-            <MenuItem
-              icon={
-                <HelpCircle
-                  size={20}
-                  color={
-                    isDark
-                      ? Colors.dark.secondaryText
-                      : Colors.light.secondaryText
-                  }
-                />
-              }
-              label="Help & Support"
-              onPress={() => handleNavigate("help")}
-              isDark={isDark}
-            />
-            <MenuItem
-              icon={<LogOut size={20} color={Colors.common.error} />}
+              icon={<LogOut size={22} />}
               label="Logout"
               onPress={() => {}}
               isDark={isDark}
-              className={`${isDark ? "bg-dark-error/10" : "bg-light-error/10"}`}
+              index={6}
+              isDestructive
             />
           </ScrollView>
 
           {/* Footer */}
-          <View className="px-5 py-4 border-t border-black/10 dark:border-white/10">
+          <Animated.View
+            entering={FadeIn.delay(200)}
+            exiting={FadeOut}
+            className="px-6 py-4"
+          >
             <Text
-              className={`text-xs text-center ${
-                isDark ? "text-dark-secondaryText" : "text-light-secondaryText"
-              }`}
+              className={clsx(
+                "text-sm text-center",
+                isDark
+                  ? "text-dark-secondary-text"
+                  : "text-light-secondary-text"
+              )}
             >
               Version 1.0.0
             </Text>
-          </View>
+          </Animated.View>
         </Animated.View>
 
-        <TouchableOpacity
-          className="flex-1 bg-black/50 active:bg-black/60 dark:bg-white/10 dark:active:bg-white/20"
-          onPress={onClose}
-          activeOpacity={1}
-        />
+        <Animated.View style={[StyleSheet.absoluteFill, blurIntensity]}>
+          {Platform.OS === "ios" ? (
+            <BlurView
+              style={StyleSheet.absoluteFill}
+              intensity={40}
+              tint={isDark ? "dark" : "light"}
+            />
+          ) : (
+            <View className="flex-1 bg-black/50" />
+          )}
+          <TouchableOpacity
+            style={StyleSheet.absoluteFill}
+            onPress={onClose}
+            activeOpacity={1}
+          />
+        </Animated.View>
       </View>
     </Modal>
   );
 };
 
 interface MenuItemProps {
-  icon: React.ReactNode;
+  icon: React.ReactElement;
   label: string;
   onPress: () => void;
   isDark: boolean;
-  textColor?: string;
-  isActive?: boolean;
-  className?: string;
+  index: number;
+  isDestructive?: boolean;
 }
 
 const MenuItem: React.FC<MenuItemProps> = ({
@@ -201,31 +261,38 @@ const MenuItem: React.FC<MenuItemProps> = ({
   label,
   onPress,
   isDark,
-  textColor,
-  isActive = false,
+  index,
+  isDestructive = false,
 }) => {
+  const iconColor = isDestructive
+    ? Colors.common.error
+    : isDark
+    ? Colors.dark.text
+    : Colors.light.text;
+
   return (
-    <TouchableOpacity
-      className={`flex-row items-center py-3 px-5 mx-2 rounded-lg active:opacity-70 ${
-        isActive ? (isDark ? "bg-dark-primary/20" : "bg-light-primary/20") : ""
-      }`}
-      onPress={onPress}
-    >
-      <View
-        className={`w-8 h-8 rounded-lg items-center justify-center ${
-          isActive ? "bg-primary/10" : ""
-        }`}
+    <Animated.View entering={FadeIn.delay(100 + index * 30)} exiting={FadeOut}>
+      <TouchableOpacity
+        onPress={onPress}
+        className={clsx(
+          "flex-row items-center py-3 px-6 mx-4 rounded-xl active:opacity-70",
+          isDestructive && (isDark ? "bg-dark-error/10" : "bg-light-error/10")
+        )}
       >
-        {icon}
-      </View>
-      <Text
-        className={`text-sm ml-3 font-medium ${
-          textColor || (isDark ? "text-dark-text" : "text-light-text")
-        }`}
-      >
-        {label}
-      </Text>
-    </TouchableOpacity>
+        <View className="w-8 h-8 items-center justify-center">
+          {React.cloneElement(icon, { color: iconColor, size: 22 })}
+        </View>
+        <Text
+          className={clsx(
+            "ml-4 font-semibold text-base",
+            isDark ? "text-dark-text" : "text-light-text",
+            isDestructive && "text-error"
+          )}
+        >
+          {label}
+        </Text>
+      </TouchableOpacity>
+    </Animated.View>
   );
 };
 

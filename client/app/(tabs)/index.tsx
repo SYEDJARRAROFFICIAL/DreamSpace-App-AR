@@ -122,7 +122,9 @@ export default function HomeScreen() {
             >
               New Arrivals
             </Text>
-            <TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => router.push("/product/new-arrivals")}
+            >
               <Text className="text-primary font-semibold">See All</Text>
             </TouchableOpacity>
           </View>
@@ -148,7 +150,7 @@ export default function HomeScreen() {
             >
               Popular Products
             </Text>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push("/product/popular")}>
               <Text className="text-primary font-semibold">See All</Text>
             </TouchableOpacity>
           </View>

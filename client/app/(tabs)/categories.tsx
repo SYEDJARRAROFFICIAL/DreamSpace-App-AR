@@ -251,10 +251,10 @@ export default function CategoriesScreen(): React.ReactElement {
         >
           <Text
             className={
-              isDark ? "text-dark-secondaryText" : "text-light-secondaryText"
+              isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
             }
           >
-            $
+            Rs.
           </Text>
           <TextInput
             className={clsx(
@@ -293,7 +293,7 @@ export default function CategoriesScreen(): React.ReactElement {
               isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
             }
           >
-            $
+            Rs.
           </Text>
           <TextInput
             className={clsx(
@@ -553,8 +553,8 @@ export default function CategoriesScreen(): React.ReactElement {
                 className={clsx(
                   "text-center mb-6 px-4",
                   isDark
-                    ? "text-dark-secondaryText"
-                    : "text-light-secondaryText"
+                    ? "text-dark-secondary-text"
+                    : "text-light-secondary-text"
                 )}
               >
                 Try adjusting your search terms or filters
