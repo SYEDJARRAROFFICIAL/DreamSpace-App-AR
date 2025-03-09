@@ -26,6 +26,12 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="wishlist"
+        options={{
+          title: "Wishlist",
+        }}
+      />
+      <Tabs.Screen
         name="cart"
         options={{
           title: "Cart",

@@ -10,7 +10,7 @@ import {
   TextInput,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { ChevronLeft, Search, X, Filter } from "lucide-react-native";
+import { ChevronLeft, X, Filter } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
 import Header from "../../components/layout/Header";
@@ -20,8 +20,6 @@ import { ProductCard } from "../../components/home/ProductCard";
 import { categories, products } from "../../data/mockData";
 import { Category, Product } from "../../types";
 import clsx from "clsx";
-
-const { width } = Dimensions.get("window");
 
 export default function CategoriesScreen(): React.ReactElement {
   const { isDark } = useTheme();
@@ -292,7 +290,7 @@ export default function CategoriesScreen(): React.ReactElement {
         >
           <Text
             className={
-              isDark ? "text-dark-secondaryText" : "text-light-secondaryText"
+              isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
             }
           >
             $
@@ -337,7 +335,7 @@ export default function CategoriesScreen(): React.ReactElement {
               selectedCategory === category.id
                 ? "border-primary"
                 : "border-transparent",
-              isDark ? "bg-dark-inputBackground" : "bg-light-inputBackground"
+              isDark ? "bg-dark-input-bg" : "bg-light-input-bg"
             )}
             onPress={() => setSelectedCategory(category.id)}
           >

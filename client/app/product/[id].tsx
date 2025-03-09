@@ -50,7 +50,7 @@ export default function ProductScreen() {
 
   const handleAddToCart = () => {
     addToCart(product, quantity);
-    router.push("/(tabs)/cart");
+    router.replace("/(tabs)/cart");
   };
 
   const handleQuantityChange = (value: number) => {
@@ -162,7 +162,7 @@ export default function ProductScreen() {
           </Text>
           <Text
             className={`text-base leading-6 ${
-              isDark ? "text-dark-secondaryText" : "text-light-secondaryText"
+              isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
             }`}
           >
             {product.description}

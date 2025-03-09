@@ -1,6 +1,12 @@
 import React from "react";
 import { View, Text, TouchableOpacity, Platform } from "react-native";
-import { HomeIcon, LayoutGrid, ShoppingCart, User } from "lucide-react-native";
+import {
+  Heart,
+  HomeIcon,
+  LayoutGrid,
+  ShoppingCart,
+  User,
+} from "lucide-react-native";
 import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
 import { useCart } from "../../context/CartContext";
@@ -59,6 +65,8 @@ export const BottomTabBar: React.FC<TabBarProps> = ({
               return <HomeIcon size={size} color={color} />;
             case "categories":
               return <LayoutGrid size={size} color={color} />;
+            case "wishlist":
+              return <Heart size={size} color={color} />;
             case "cart":
               return (
                 <View className="relative">

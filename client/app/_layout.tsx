@@ -30,6 +30,14 @@ const AppLayout = () => {
           name="product/[id]"
           options={{ headerShown: false, presentation: "modal" }}
         />
+        <Stack.Screen
+          name="products/new-arrivals"
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="products/popular"
+          options={{ headerShown: false }}
+        />
         <Stack.Screen name="+not-found" options={{ headerShown: false }} />
       </Stack>
       <StatusBar style={isDark ? "light" : "dark"} />

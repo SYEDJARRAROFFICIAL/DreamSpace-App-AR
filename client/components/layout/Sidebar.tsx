@@ -160,7 +160,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               label="Logout"
               onPress={() => {}}
               isDark={isDark}
-              textColor={Colors.common.error}
+              className={`${isDark ? "bg-dark-error/10" : "bg-light-error/10"}`}
             />
           </ScrollView>
 
@@ -193,6 +193,7 @@ interface MenuItemProps {
   isDark: boolean;
   textColor?: string;
   isActive?: boolean;
+  className?: string;
 }
 
 const MenuItem: React.FC<MenuItemProps> = ({
