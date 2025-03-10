@@ -149,10 +149,9 @@ const TabBarItem: React.FC<TabBarItemProps> = ({
               <Animated.View
                 entering={FadeIn.duration(300)}
                 exiting={FadeOut.duration(200)}
-                className="absolute -top-1 -right-1"
+                className="absolute -top-2 -right-2"
               >
                 <Badge
-                  className="min-w-[22px] min-h-[22px] border-2 text-xs font-bold"
                   style={{
                     borderColor: isDark ? Colors.dark.card : Colors.light.card,
                     shadowColor: isDark ? Colors.dark.text : Colors.light.text,
@@ -160,7 +159,7 @@ const TabBarItem: React.FC<TabBarItemProps> = ({
                     shadowRadius: 3,
                     shadowOffset: { width: 0, height: 2 },
                   }}
-                  label={totalItems > 9 ? "9+" : totalItems.toString()}
+                  label={totalItems > 9 ? "10+" : totalItems.toString()}
                   variant="primary"
                   size="small"
                   labelStyle={{

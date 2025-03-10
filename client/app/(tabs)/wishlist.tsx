@@ -29,7 +29,7 @@ export default function WishlistScreen() {
 
   const handleProductPress = (productId: string) => {
     router.push({
-      pathname: "/product/[id]",
+      pathname: "/pages/[id]",
       params: { id: productId },
     });
   };

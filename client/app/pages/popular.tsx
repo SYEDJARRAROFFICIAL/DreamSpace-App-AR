@@ -3,17 +3,17 @@ import { View, Text, FlatList, TouchableOpacity, Platform } from "react-native";
 import { router } from "expo-router";
 import { ChevronLeft } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeContext";
+import Colors from "../../constants/Colors";
 import { ProductCard } from "../../components/home/ProductCard";
 import { products } from "../../data/mockData";
-import Colors from "@/constants/Colors";
 
-export default function NewArrivalsScreen() {
+export default function PopularProductsScreen() {
   const { isDark } = useTheme();
-  const newProducts = products.filter((product) => product.isNew);
+  const popularProducts = [...products].sort((a, b) => b.rating - a.rating);
 
   const handleProductPress = (productId: string) => {
     router.push({
-      pathname: "/product/[id]",
+      pathname: "/pages/[id]",
       params: { id: productId },
     });
   };
@@ -24,7 +24,7 @@ export default function NewArrivalsScreen() {
         isDark ? "bg-dark-background" : "bg-light-background"
       }`}
     >
-      {/* Header */}
+      {/* Header Section */}
       <View
         className={`flex-row items-center px-4 pb-4 ${
           Platform.OS === "web" ? "pt-6" : "pt-12"
@@ -46,13 +46,13 @@ export default function NewArrivalsScreen() {
             isDark ? "text-dark-text" : "text-light-text"
           }`}
         >
-          New Arrivals
+          Popular Products
         </Text>
       </View>
 
-      {/* Product Grid */}
+      {/* Products Grid */}
       <FlatList
-        data={newProducts}
+        data={popularProducts}
         renderItem={({ item }) => (
           <View className="w-1/2 p-2">
             <ProductCard
@@ -63,7 +63,7 @@ export default function NewArrivalsScreen() {
         )}
         keyExtractor={(item) => item.id}
         numColumns={2}
-        contentContainerStyle={{ padding: 16 }}
+        contentContainerStyle={{ padding: 8 }}
         showsVerticalScrollIndicator={false}
       />
     </View>

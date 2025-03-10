@@ -126,7 +126,7 @@ export const Badge: React.FC<BadgeProps> = ({
 
   return (
     <View
-      className="items-center justify-center"
+      className="items-center justify-center "
       style={[getBadgeStyle(), style]}
     >
       <Text className="font-medium" style={[getTextStyle(), textStyle]}>

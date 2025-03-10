@@ -1,4 +1,12 @@
+import {
+  CheckCircle,
+  Heart,
+  ShoppingCart,
+  Tag,
+  Truck,
+} from "lucide-react-native";
 import { Product, Category } from "../types";
+import Colors from "@/constants/Colors";
 
 export const categories: Category[] = [
   {
@@ -138,4 +146,57 @@ export const carouselImages = [
   "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
   "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
   "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+];
+
+export const MOCK_NOTIFICATIONS = [
+  {
+    id: "1",
+    type: "order",
+    title: "Order Delivered",
+    message: "Your order #ORD-2024-001 has been delivered successfully.",
+    time: "2 hours ago",
+    read: false,
+    icon: CheckCircle,
+    color: Colors.common.success,
+  },
+  {
+    id: "2",
+    type: "promotion",
+    title: "Special Offer",
+    message: "Get 20% off on all furniture this weekend!",
+    time: "5 hours ago",
+    read: false,
+    icon: Tag,
+    color: Colors.primary,
+  },
+  {
+    id: "3",
+    type: "wishlist",
+    title: "Price Drop Alert",
+    message: "Modern Sofa in your wishlist is now on sale!",
+    time: "1 day ago",
+    read: true,
+    icon: Heart,
+    color: Colors.common.error,
+  },
+  {
+    id: "4",
+    type: "cart",
+    title: "Items in Cart",
+    message: "Don't forget about the items in your cart!",
+    time: "2 days ago",
+    read: true,
+    icon: ShoppingCart,
+    color: Colors.common.warning,
+  },
+  {
+    id: "5",
+    type: "shipping",
+    title: "Order Shipped",
+    message: "Your order #ORD-2024-002 has been shipped.",
+    time: "3 days ago",
+    read: true,
+    icon: Truck,
+    color: Colors.primary,
+  },
 ];

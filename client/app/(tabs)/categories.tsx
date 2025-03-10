@@ -108,7 +108,7 @@ export default function CategoriesScreen(): React.ReactElement {
 
   const handleProductPress = (product: Product) => {
     router.push({
-      pathname: `/product/[id]`,
+      pathname: `/pages/[id]`,
       params: { id: product.id },
     });
   };

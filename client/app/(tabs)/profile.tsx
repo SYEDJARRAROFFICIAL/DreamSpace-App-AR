@@ -123,7 +123,9 @@ export default function ProfileScreen() {
           {renderMenuItem(
             <Heart size={24} color={Colors.primary} className="mr-4" />,
             "Wishlist",
-            () => {}
+            () => {
+              router.push("/(tabs)/wishlist");
+            }
           )}
 
           {renderMenuItem(
@@ -152,9 +154,8 @@ export default function ProfileScreen() {
           {renderMenuItem(
             <Bell size={24} color={Colors.primary} className="mr-4" />,
             "Notifications",
-            () => {}
+            () => router.push("/pages/notifications")
           )}
-
           {renderMenuItem(
             <HelpCircle size={24} color={Colors.primary} className="mr-4" />,
             "Help & Support",

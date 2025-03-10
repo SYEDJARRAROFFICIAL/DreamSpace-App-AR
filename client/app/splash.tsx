@@ -59,7 +59,7 @@ export default function SplashScreen() {
         duration: 500,
         easing: Easing.out(Easing.quad),
       });
-      router.replace("/(auth)/login");
+      router.replace("/(tabs)");
     }, 3000);
 
     return () => clearTimeout(timer);
@@ -92,23 +92,6 @@ export default function SplashScreen() {
         isDark ? "bg-dark-background" : "bg-light-background"
       }`}
     >
-      {/* Animated Particles */}
-      {[...Array(6)].map((_, index) => (
-        <Animated.View
-          key={index}
-          className="absolute w-2 h-2 rounded-full bg-primary/30"
-          style={[
-            {
-              transform: [
-                { translateX: Math.sin(index * 60) * 60 },
-                { translateY: Math.cos(index * 60) * 60 },
-              ],
-            },
-            logoStyle,
-          ]}
-        />
-      ))}
-
       {/* Main Logo Animation */}
       <Animated.View
         className="items-center justify-center"
@@ -116,10 +99,10 @@ export default function SplashScreen() {
         entering={FadeIn.duration(800).springify()}
         exiting={FadeOut.duration(500)}
       >
-        <View className="w-24 h-24 rounded-2xl bg-primary/20 backdrop-blur-lg items-center justify-center shadow-2xl shadow-primary/50">
-          <View className="w-20 h-20 rounded-xl bg-white/10 backdrop-blur-xl items-center justify-center border border-white/20 shadow-xl shadow-primary/60">
-            <Animated.View className="w-16 h-16 rounded-xl bg-primary items-center justify-center shadow-lg shadow-primary/80">
-              <Text className="text-4xl font-extrabold text-white">D</Text>
+        <View className="w-20 h-20 rounded-2xl bg-primary/20 backdrop-blur-lg items-center justify-center shadow-2xl shadow-primary/50">
+          <View className="w-16 h-16 rounded-xl bg-white/10 backdrop-blur-xl items-center justify-center border border-white/20 shadow-xl shadow-primary/60">
+            <Animated.View className="w-12 h-12 rounded-xl bg-primary items-center justify-center shadow-lg shadow-primary/80">
+              <Text className="text-3xl font-extrabold text-white">D</Text>
             </Animated.View>
           </View>
         </View>

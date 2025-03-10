@@ -34,7 +34,7 @@ export default function HomeScreen() {
 
   const handleProductPress = (product: Product) => {
     router.push({
-      pathname: "/product/[id]",
+      pathname: "/pages/[id]",
       params: { id: product.id },
     });
   };
@@ -123,7 +123,7 @@ export default function HomeScreen() {
               New Arrivals
             </Text>
             <TouchableOpacity
-              onPress={() => router.push("/product/new-arrivals")}
+              onPress={() => router.push("/pages/new-arrivals")}
             >
               <Text className="text-primary font-semibold">See All</Text>
             </TouchableOpacity>
@@ -150,7 +150,7 @@ export default function HomeScreen() {
             >
               Popular Products
             </Text>
-            <TouchableOpacity onPress={() => router.push("/product/popular")}>
+            <TouchableOpacity onPress={() => router.push("/pages/popular")}>
               <Text className="text-primary font-semibold">See All</Text>
             </TouchableOpacity>
           </View>
