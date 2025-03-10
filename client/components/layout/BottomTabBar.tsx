@@ -129,7 +129,6 @@ const TabBarItem: React.FC<TabBarItemProps> = ({
                   size="small"
                   labelStyle={{
                     color: Colors.light.text,
-                    marginTop: Platform.OS === "android" ? 1 : 0,
                   }}
                 />
               </Animated.View>
@@ -164,7 +163,6 @@ const TabBarItem: React.FC<TabBarItemProps> = ({
                   size="small"
                   labelStyle={{
                     color: Colors.light.text,
-                    marginTop: Platform.OS === "android" ? 1 : 0,
                   }}
                 />
               </Animated.View>

@@ -1,5 +1,12 @@
 import React, { useState } from "react";
-import { View, Text, Image, TouchableOpacity, ScrollView } from "react-native";
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  ScrollView,
+  Platform,
+} from "react-native";
 import { router } from "expo-router";
 import { Minus, Plus, Trash2 } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -140,26 +147,31 @@ export default function CartScreen(): React.ReactNode {
           <View className="flex-1">
             <ScrollView
               className="flex-1"
-              contentContainerStyle={{ paddingBottom: 160 }} // Space for sticky footer
+              contentContainerStyle={{
+                paddingBottom: 160,
+                paddingHorizontal: 16,
+              }} // Space for sticky footer
             >
               {items.map((item, index) => (
                 <Animated.View
                   key={item.product.id}
                   entering={FadeIn.delay(index * 50)}
                   exiting={FadeOut}
+                  className="mb-3"
                 >
                   {renderCartItem({ item })}
                 </Animated.View>
               ))}
-              {/* Additional spacing at the bottom */}
-              <View className="h-16" />
             </ScrollView>
 
             {/* Sticky Footer with safe area insets */}
             <Animated.View
               className="absolute bottom-0 left-0 right-0 pt-8 bg-gradient-to-t from-white/100 to-white/0 dark:from-dark-background/100 dark:to-dark-background/0"
               entering={FadeIn.delay(100)}
-              style={{ paddingBottom: insets.bottom + 16 }} // Add extra padding based on safe area
+              style={{
+                paddingBottom: insets.bottom + 16,
+                marginBottom: Platform.OS === "ios" ? 45 : 80,
+              }} // Add extra padding based on safe area
             >
               <View
                 className={clsx(
