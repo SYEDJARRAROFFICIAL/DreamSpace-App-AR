@@ -25,7 +25,9 @@ export const Badge: React.FC<BadgeProps> = ({
   const { isDark } = useTheme();
 
   const getBadgeStyle = () => {
-    let badgeStyle: ViewStyle = {};
+    let badgeStyle: ViewStyle = {
+      minWidth: 20,
+    };
 
     // Variant styles
     switch (variant) {
@@ -64,6 +66,7 @@ export const Badge: React.FC<BadgeProps> = ({
           paddingVertical: 2,
           paddingHorizontal: 6,
           borderRadius: 10,
+          minWidth: 20,
         };
         break;
       case "medium":
@@ -72,6 +75,7 @@ export const Badge: React.FC<BadgeProps> = ({
           paddingVertical: 4,
           paddingHorizontal: 8,
           borderRadius: 12,
+          minWidth: 24,
         };
         break;
       case "large":
@@ -80,6 +84,7 @@ export const Badge: React.FC<BadgeProps> = ({
           paddingVertical: 6,
           paddingHorizontal: 10,
           borderRadius: 14,
+          minWidth: 28,
         };
         break;
     }
@@ -90,6 +95,8 @@ export const Badge: React.FC<BadgeProps> = ({
   const getTextStyle = () => {
     let textStyleObj: TextStyle = {
       color: Colors.common.white,
+      textAlign: "center",
+      width: "100%",
     };
 
     if (variant === "secondary") {

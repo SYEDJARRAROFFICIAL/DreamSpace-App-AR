@@ -65,7 +65,7 @@ export default function CartScreen(): React.ReactNode {
             isDark ? "text-dark-text" : "text-light-text"
           )}
         >
-          ${item.product.price.toFixed(2)}
+          Rs. {item.product.price.toFixed(2)}
         </Text>
 
         <View className="flex-row items-center">
@@ -148,7 +148,6 @@ export default function CartScreen(): React.ReactNode {
             <ScrollView
               className="flex-1"
               contentContainerStyle={{
-                paddingBottom: 160,
                 paddingHorizontal: 16,
               }} // Space for sticky footer
             >
@@ -196,7 +195,7 @@ export default function CartScreen(): React.ReactNode {
                       isDark ? "text-dark-text" : "text-light-text"
                     )}
                   >
-                    ${totalPrice.toFixed(2)}
+                    Rs. {totalPrice.toFixed(2)}
                   </Text>
                 </View>
 
@@ -217,7 +216,7 @@ export default function CartScreen(): React.ReactNode {
                       isDark ? "text-dark-text" : "text-light-text"
                     )}
                   >
-                    $0.00
+                    Rs. 0.00
                   </Text>
                 </View>
 
@@ -243,7 +242,7 @@ export default function CartScreen(): React.ReactNode {
                       isDark ? "text-dark-text" : "text-light-text"
                     )}
                   >
-                    ${totalPrice.toFixed(2)}
+                    Rs. {totalPrice.toFixed(2)}
                   </Text>
                 </View>
 

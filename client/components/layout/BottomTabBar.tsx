@@ -111,7 +111,7 @@ const TabBarItem: React.FC<TabBarItemProps> = ({
               <Animated.View
                 entering={FadeIn.duration(300)}
                 exiting={FadeOut.duration(200)}
-                className="absolute -top-1 -right-1"
+                className="absolute -top-4 -right-4"
               >
                 <Badge
                   className="min-w-[22px] min-h-[22px] border-2 text-xs font-bold"
@@ -148,7 +148,7 @@ const TabBarItem: React.FC<TabBarItemProps> = ({
               <Animated.View
                 entering={FadeIn.duration(300)}
                 exiting={FadeOut.duration(200)}
-                className="absolute -top-2 -right-2"
+                className="absolute -top-4 -right-4"
               >
                 <Badge
                   style={{
