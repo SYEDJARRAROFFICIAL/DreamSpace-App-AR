@@ -1,7 +1,5 @@
 import React from "react";
 import { TouchableOpacity, Text, ActivityIndicator } from "react-native";
-import Colors from "../../constants/Colors";
-import { useTheme } from "../../context/ThemeContext";
 import clsx from "clsx";
 
 interface ButtonProps {
@@ -27,8 +25,6 @@ export const Button: React.FC<ButtonProps> = ({
   textClassName,
   ...rest
 }) => {
-  const { isDark } = useTheme();
-
   const buttonClasses = clsx(
     "rounded-lg items-center justify-center",
     // Variant styles

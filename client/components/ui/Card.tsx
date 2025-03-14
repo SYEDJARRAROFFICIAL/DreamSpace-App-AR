@@ -6,7 +6,6 @@ import {
   StyleProp,
   ViewStyle,
 } from "react-native";
-import Colors from "../../constants/Colors";
 import { useTheme } from "../../context/ThemeContext";
 import clsx from "clsx";
 
@@ -33,7 +32,7 @@ export const Card: React.FC<CardProps> = ({
       : "bg-light-card shadow-[0_2px_6px_rgba(0,0,0,0.1)]"
   );
 
-  const androidElevation = { elevation }; // Android-specific elevation
+  const androidElevation = { elevation };
 
   if (onPress) {
     return (

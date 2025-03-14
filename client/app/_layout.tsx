@@ -13,7 +13,6 @@ declare global {
   }
 }
 
-// Wrapper component to access theme context
 const AppLayout = () => {
   const { isDark } = useTheme();
 

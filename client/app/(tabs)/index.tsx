@@ -8,7 +8,6 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { useTheme } from "../../context/ThemeContext";
-import Colors from "../../constants/Colors";
 import Header from "../../components/layout/Header";
 import Sidebar from "../../components/layout/Sidebar";
 import SearchBar from "../../components/ui/SearchBar";

@@ -24,7 +24,6 @@ export default function PopularProductsScreen() {
         isDark ? "bg-dark-background" : "bg-light-background"
       }`}
     >
-      {/* Header Section */}
       <View
         className={`flex-row items-center px-4 pb-4 ${
           Platform.OS === "web" ? "pt-6" : "pt-12"
@@ -50,7 +49,6 @@ export default function PopularProductsScreen() {
         </Text>
       </View>
 
-      {/* Products Grid */}
       <FlatList
         data={popularProducts}
         renderItem={({ item }) => (

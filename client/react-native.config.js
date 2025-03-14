@@ -1,3 +1,1 @@
-module.exports = {
-  assets: ["node_modules/@ant-design/icons-react-native/fonts"],
-};
+export const assets = ["node_modules/@ant-design/icons-react-native/fonts"];

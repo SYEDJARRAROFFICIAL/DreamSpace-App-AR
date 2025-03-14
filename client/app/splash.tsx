@@ -92,7 +92,6 @@ export default function SplashScreen() {
         isDark ? "bg-dark-background" : "bg-light-background"
       }`}
     >
-      {/* Main Logo Animation */}
       <Animated.View
         className="items-center justify-center"
         style={logoStyle}
@@ -108,7 +107,6 @@ export default function SplashScreen() {
         </View>
       </Animated.View>
 
-      {/* Staggered Text Animation */}
       <View className="mt-5 flex-row">
         {"DreamSpace".split("").map((char, index) => (
           <Animated.Text

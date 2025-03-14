@@ -15,7 +15,6 @@ export default function OrDivider({ delay = 0 }: OrDividerProps) {
       className="flex-row items-center my-6"
       entering={FadeIn.delay(delay).duration(500)}
     >
-      {/* Left Line */}
       <View
         className="flex-1 h-[1]"
         style={{
@@ -23,7 +22,6 @@ export default function OrDivider({ delay = 0 }: OrDividerProps) {
         }}
       />
 
-      {/* OR Text */}
       <Text
         className="text-sm font-medium mx-4"
         style={{
@@ -35,7 +33,6 @@ export default function OrDivider({ delay = 0 }: OrDividerProps) {
         OR
       </Text>
 
-      {/* Right Line */}
       <View
         className="flex-1 h-[1]"
         style={{

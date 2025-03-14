@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { View, Text, Image, TouchableOpacity, Dimensions } from "react-native";
 import { Star, Heart, Scale } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeContext";
