@@ -1,0 +1,3 @@
+{"level":"info","message":"Server started successfully!","timestamp":"2025-03-17T17:19:01.346Z"}
+{"level":"warn","message":"This is a warning message.","timestamp":"2025-03-17T17:19:01.350Z"}
+{"level":"error","message":"Something went wrong! Test error","stack":"Error: Test error\n    at file:///C:/Users/adang/OneDrive/Documents/Personal%20Project/DreamSpaceApp/server/src/server.js:8:39\n    at ModuleJob.run (node:internal/modules/esm/module_job:271:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:547:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:116:5)","timestamp":"2025-03-17T17:19:01.351Z"}
