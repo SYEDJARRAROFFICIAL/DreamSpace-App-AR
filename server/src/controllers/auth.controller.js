@@ -1,24 +1,92 @@
-import Customer from "../models/Customer.js";
+import Customer from "../models/customer.model.js";
 import AppError from "../utils/appError.js";
 import catchAsync from "../utils/catchAsync.js";
 import generateOTP from "../utils/generateOTP.js";
 import sendEmail from "../utils/sendEmail.js";
 import jwt from "jsonwebtoken";
-import redisClient from "../config/redis.js";
+import logger from "../utils/logger.js";
+import RefreshToken from "../models/refreshToken.model.js";
 
-const signup = catchAsync(async (req, res, next) => {
+//access token
+const generateAccessToken = (id) => {
+  return jwt.sign({ id }, process.env.JWT_SECRET, {
+    expiresIn: "15m",
+  });
+};
+
+//refresh token
+const generateRefreshToken = async (id) => {
+  const refreshToken = jwt.sign({ id }, process.env.JWT_REFRESH_SECRET, {
+    expiresIn: "7d",
+  });
+  await RefreshToken.create({
+    customerId: id,
+    token: refreshToken,
+    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+  });
+  return refreshToken;
+};
+
+export const login = catchAsync(async (req, res, next) => {
+  const { email, password } = req.body;
+
+  if (!email || !password) {
+    return next(new AppError("Please provide email and password", 400));
+  }
+
+  const customer = await Customer.findOne({ email }).select("+password");
+
+  if (!customer) {
+    logger.warn(`Login failed: No user found with email ${email}`);
+    return next(new AppError("Invalid email or password", 401));
+  }
+
+  const isPasswordValid = await customer.comparePassword(password);
+  if (!isPasswordValid) {
+    logger.warn(`Login failed: Incorrect password for ${email}`);
+    return next(new AppError("Invalid email or password", 401));
+  }
+
+  const accessToken = generateAccessToken(customer._id);
+  const refreshToken = await generateRefreshToken(customer._id);
+
+  logger.info(`User logged in: ${email}`);
+
+  res.status(200).json({
+    status: "success",
+    message: "Login successful",
+    accessToken,
+    refreshToken,
+    user: {
+      id: customer._id,
+      username: customer.username,
+      email: customer.email,
+      avatar: customer.avatar,
+      isVerified: customer.isVerified,
+    },
+  });
+});
+
+export const signup = catchAsync(async (req, res, next) => {
   const { username, email, password } = req.body;
 
   if (!username || !email || !password) {
     return next(new AppError("Please provide all required fields", 400));
   }
 
-  const existingUser = await Customer.findOne({ email }).select("+password");
+  const existingUser = await Customer.findOne({ email });
   if (existingUser) return next(new AppError("Email already exists", 400));
 
   // Generate OTP & store in Redis
   const otp = generateOTP();
-  await redisClient.set(`otp:${email}`, otp, { EX: 300 }); // Expire in 5 min
+  const expiry = new Date(Date.now() + 5 * 60 * 1000);
+
+  const newCustomer = await Customer.create({
+    username,
+    email,
+    password,
+    otp: { code: otp, expiresAt: expiry },
+  });
 
   // Send OTP via email
   await sendEmail(email, "Your Verification Code", `Your OTP: ${otp}`);
@@ -30,32 +98,112 @@ const signup = catchAsync(async (req, res, next) => {
 });
 
 // OTP Verification & Account Creation
-const verifyOTP = catchAsync(async (req, res, next) => {
+export const verifyOTP = catchAsync(async (req, res, next) => {
   const { email, otp } = req.body;
 
-  // Get OTP from Redis
-  const storedOTP = await redisClient.get(`otp:${email}`);
-  if (!storedOTP || storedOTP !== otp) {
-    return next(new AppError("Invalid or expired OTP", 400));
+  const customer = await Customer.findOne({ email });
+  if (!customer) return next(new AppError("Invalid email", 400));
+
+  if (!customer.otp || customer.otp.code !== otp) {
+    return next(new AppError("Invalid OTP", 400));
   }
 
-  // Remove OTP from Redis
-  await redisClient.del(`otp:${email}`);
+  if (customer.otp.expiresAt < new Date()) {
+    return next(new AppError("OTP expired. Please request a new one.", 400));
+  }
 
-  // Create Customer
-  const newCustomer = await Customer.create(req.body);
+  customer.otp = undefined;
+  customer.isVerified = true;
+  await customer.save();
 
   // Generate JWT
-  const token = jwt.sign({ id: newCustomer._id }, process.env.JWT_SECRET, {
-    expiresIn: "7d",
-  });
+  const token = generateToken(customer._id);
 
   res.status(201).json({
     status: "success",
     message: "Account created successfully!",
     token,
-    user: newCustomer,
+    user: customer,
   });
 });
 
-export { signup, verifyOTP };
+export const resendOTP = catchAsync(async (req, res, next) => {
+  const { email } = req.body;
+
+  const customer = await Customer.findOne({
+    email,
+  });
+
+  if (!customer) {
+    logger.warn(`Resend OTP failed: No user found with email ${email}`);
+    return next(new AppError("user not Found", 400));
+  }
+
+  if (customer.isVerified) {
+    logger.warn(`Resend OTP failed: User already verified`);
+    return next(new AppError("User already verified", 400));
+  }
+
+  const newOTP = generateOTP();
+  logger.info(`New OTP is ${newOTP}`);
+  const expiry = new Date(Date.now() + 5 * 60 * 1000);
+  customer.otp = { code: newOTP, expiresAt: expiry };
+  await customer.save();
+
+  await sendEmail(email, "Your Verification Code", `Your OTP: ${newOTP}`);
+
+  logger.info(`Resend OTP: New OTP sent to ${email}`);
+
+  res.status(200).json({
+    status: "success",
+    message: "New OTP sent to your email",
+  });
+});
+
+export const refreshToken = catchAsync(async (req, res, next) => {
+  const { refreshToken } = req.body;
+  if (!refreshToken) return next(new AppError("Access denied", 401));
+
+  // Check if the refresh token is in the database
+  const storedToken = await RefreshToken.findOne({ token: refreshToken });
+  if (!storedToken)
+    return next(new AppError("Invalid or expired refresh token", 403));
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
+
+    //generate new access token
+    const accessToken = generateAccessToken(decoded.id);
+
+    logger.info("Token refreshed successfully");
+
+    res.status(200).json({
+      status: "success",
+      message: "Token refreshed successfully",
+      accessToken,
+    });
+  } catch (error) {
+    logger.error(`Error in token refresh: ${error.message}`);
+    return next(new AppError("Invalid token", 400));
+  }
+});
+
+export const logout = catchAsync(async (req, res, next) => {
+  const { refreshToken } = req.body;
+  if (!refreshToken)
+    return next(new AppError("No refresh token provided", 400));
+
+  const deletedToken = await RefreshToken.findOneAndDelete({
+    token: refreshToken,
+  });
+  if (!deletedToken) {
+    logger.warn("Attempt to logout with an invalid refresh token");
+    return next(new AppError("Invalid refresh token", 400));
+  }
+
+  logger.info(`User logged out and refresh token revoked`);
+
+  res
+    .status(200)
+    .json({ status: "success", message: "Logged out successfully" });
+});

@@ -1,13 +1,42 @@
-import logger from "./utils/logger.js";
 import express from "express";
+import dotenv from "dotenv";
+import connectDB from "./config/db.js";
+import authRoutes from "./routes/auth.routes.js";
+import cors from "cors";
+import logger from "./utils/logger.js"; // Winston logger
+import globalErrorHandler from "./middlewares/globalErrorhandler.js";
+import AppError from "./utils/appError.js";
+import chalk from "chalk";
+
+dotenv.config();
+connectDB();
 
 const app = express();
 
-logger.info("Server started successfully!");
-logger.warn("This is a warning message.");
-logger.error("Something went wrong!", new Error("Test error"));
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+app.use(cors());
 
+// Log every request
 app.use((req, res, next) => {
-  logger.http(`${req.method} ${req.url}`);
+  logger.info(`${req.method} ${req.originalUrl}`);
+  console.log(chalk.blue.bold(`${req.method} ${req.originalUrl}`));
   next();
+});
+
+// Routes
+app.use("/api/v1/auth", authRoutes);
+
+// Handle undefined routes
+app.all("*", (req, res, next) => {
+  next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));
+});
+
+// Global Error Handler
+app.use(globalErrorHandler);
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(chalk.green.bold(`Server running on port ${PORT}`));
+  logger.info(`Server running on port ${PORT}`);
 });

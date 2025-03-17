@@ -1,5 +1,5 @@
 import logger from "../utils/logger.js";
-import { clearUploadsFolder } from "./uploadMiddleware.js";
+// import { clearUploadsFolder } from "./uploadMiddleware.js";
 
 const globalErrorHandler = (err, req, res, next) => {
   const statusCode = err.statusCode || 500;

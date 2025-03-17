@@ -29,6 +29,10 @@ const customerSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    otp: {
+      code: String,
+      expiresAt: Date,
+    },
   },
   { timestamps: true }
 );
