@@ -1,10 +1,10 @@
 import jwt from "jsonwebtoken";
 import Customer from "../models/customer.model.js";
 import AppError from "../utils/appError.js";
-import catchAsync from "../utils/catchAsync.js";
 import logger from "../utils/logger.js";
+import tryCatch from "../utils/tryCatch.js";
 
-export const protect = catchAsync(async (req, res, next) => {
+export const protect = tryCatch(async (req, res, next) => {
   let token;
 
   if (

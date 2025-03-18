@@ -1,8 +1,19 @@
 import { createLogger, format, transports } from "winston";
-const { combine, timestamp, json, colorize, printf, errors } = format;
+const { combine, timestamp, json, printf, errors } = format;
+import DailyRotateFile from "winston-daily-rotate-file";
+import chalk from "chalk";
 
+const logColors = {
+  error: chalk.red.bold,
+  warn: chalk.yellow.bold,
+  info: chalk.blue.bold,
+  debug: chalk.green.bold,
+};
 const consoleFormat = printf(({ level, message, timestamp, stack }) => {
-  return `${timestamp} [${level}]: ${stack || message}`;
+  const colorLevels = logColors[level]
+    ? logColors[level](`${level.toUpperCase()}`)
+    : `${level.toUpperCase()}`;
+  return `${chalk.gray(timestamp)} [${colorLevels}]: ${stack || message}`;
 });
 
 const logger = createLogger({
@@ -14,10 +25,22 @@ const logger = createLogger({
   ),
   transports: [
     new transports.Console({
-      format: combine(colorize(), consoleFormat), // Colorized logs for console
+      format: consoleFormat,
     }),
-    new transports.File({ filename: "logs/app.log", level: "info" }), // Info logs
-    new transports.File({ filename: "logs/error.log", level: "error" }), // Separate error logs
+    new DailyRotateFile({
+      filename: "logs/app-%DATE%.log",
+      datePattern: "YYYY-MM-DD",
+      maxSize: "20m",
+      maxFiles: "7d",
+      level: "info",
+    }),
+    new DailyRotateFile({
+      filename: "logs/error-%DATE%.log",
+      datePattern: "YYYY-MM-DD",
+      maxSize: "20m",
+      maxFiles: "7d",
+      level: "error",
+    }),
   ],
 });
 

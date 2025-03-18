@@ -1,11 +1,11 @@
 import Customer from "../models/customer.model.js";
 import AppError from "../utils/appError.js";
-import catchAsync from "../utils/catchAsync.js";
 import generateOTP from "../utils/generateOTP.js";
 import sendEmail from "../utils/sendEmail.js";
 import jwt from "jsonwebtoken";
 import logger from "../utils/logger.js";
 import RefreshToken from "../models/refreshToken.model.js";
+import tryCatch from "../utils/tryCatch.js";
 
 //access token
 const generateAccessToken = (id) => {
@@ -27,7 +27,7 @@ const generateRefreshToken = async (id) => {
   return refreshToken;
 };
 
-export const login = catchAsync(async (req, res, next) => {
+export const login = tryCatch(async (req, res, next) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
@@ -39,6 +39,10 @@ export const login = catchAsync(async (req, res, next) => {
   if (!customer) {
     logger.warn(`Login failed: No user found with email ${email}`);
     return next(new AppError("Invalid email or password", 401));
+  }
+  if (!customer.isVerified) {
+    logger.warn(`Login failed: User ${email} is not verified`);
+    return next(new AppError("User not verified", 403));
   }
 
   const isPasswordValid = await customer.comparePassword(password);
@@ -67,25 +71,36 @@ export const login = catchAsync(async (req, res, next) => {
   });
 });
 
-export const signup = catchAsync(async (req, res, next) => {
+export const signup = tryCatch(async (req, res, next) => {
   const { username, email, password } = req.body;
 
   if (!username || !email || !password) {
     return next(new AppError("Please provide all required fields", 400));
   }
 
+  const existingUsername = await Customer.findOne({ username });
+  if (existingUsername) {
+    logger.warn(`Signup failed: Username ${username} already exists`);
+    return next(new AppError("Username already exists", 400));
+  }
   const existingUser = await Customer.findOne({ email });
-  if (existingUser) return next(new AppError("Email already exists", 400));
+  if (existingUser) {
+    logger.warn(`Signup failed: Email ${email} already exists`);
+    return next(new AppError("Email already exists", 400));
+  }
 
-  // Generate OTP & store in Redis
   const otp = generateOTP();
   const expiry = new Date(Date.now() + 5 * 60 * 1000);
+  logger.info(`New OTP is ${otp}`);
+  const deletionTime = new Date(Date.now() + 15 * 60 * 1000);
 
   const newCustomer = await Customer.create({
     username,
     email,
     password,
     otp: { code: otp, expiresAt: expiry },
+    isVerified: false,
+    expiresAt: deletionTime,
   });
 
   // Send OTP via email
@@ -98,7 +113,7 @@ export const signup = catchAsync(async (req, res, next) => {
 });
 
 // OTP Verification & Account Creation
-export const verifyOTP = catchAsync(async (req, res, next) => {
+export const verifyOTP = tryCatch(async (req, res, next) => {
   const { email, otp } = req.body;
 
   const customer = await Customer.findOne({ email });
@@ -112,22 +127,33 @@ export const verifyOTP = catchAsync(async (req, res, next) => {
     return next(new AppError("OTP expired. Please request a new one.", 400));
   }
 
-  customer.otp = undefined;
-  customer.isVerified = true;
-  await customer.save();
+  await Customer.findOneAndUpdate(
+    { _id: customer._id },
+    {
+      $unset: { otp: 1 },
+      $set: { isVerified: true, expiresAt: null }, // ✅ Correct placement
+    },
+    { new: true }
+  );
 
   // Generate JWT
-  const token = generateToken(customer._id);
+  const token = generateAccessToken(customer._id);
 
   res.status(201).json({
     status: "success",
     message: "Account created successfully!",
     token,
-    user: customer,
+    user: {
+      id: customer._id,
+      username: customer.username,
+      email: customer.email,
+      avatar: customer.avatar,
+      isVerified: customer.isVerified,
+    },
   });
 });
 
-export const resendOTP = catchAsync(async (req, res, next) => {
+export const resendOTP = tryCatch(async (req, res, next) => {
   const { email } = req.body;
 
   const customer = await Customer.findOne({
@@ -142,6 +168,10 @@ export const resendOTP = catchAsync(async (req, res, next) => {
   if (customer.isVerified) {
     logger.warn(`Resend OTP failed: User already verified`);
     return next(new AppError("User already verified", 400));
+  }
+  if (customer.otp && customer.otp.expiresAt > new Date()) {
+    logger.warn(`Resend OTP failed: OTP is still valid`);
+    return next(new AppError("OTP is still valid", 400));
   }
 
   const newOTP = generateOTP();
@@ -160,17 +190,22 @@ export const resendOTP = catchAsync(async (req, res, next) => {
   });
 });
 
-export const refreshToken = catchAsync(async (req, res, next) => {
+export const refreshToken = tryCatch(async (req, res, next) => {
   const { refreshToken } = req.body;
   if (!refreshToken) return next(new AppError("Access denied", 401));
 
   // Check if the refresh token is in the database
   const storedToken = await RefreshToken.findOne({ token: refreshToken });
+
   if (!storedToken)
     return next(new AppError("Invalid or expired refresh token", 403));
+  if (storedToken.expiresAt < new Date()) {
+    await RefreshToken.findOneAndDelete({ token: refreshToken });
+    return next(new AppError("Expired refresh token", 403));
+  }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
+    const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
 
     //generate new access token
     const accessToken = generateAccessToken(decoded.id);
@@ -188,7 +223,7 @@ export const refreshToken = catchAsync(async (req, res, next) => {
   }
 });
 
-export const logout = catchAsync(async (req, res, next) => {
+export const logout = tryCatch(async (req, res, next) => {
   const { refreshToken } = req.body;
   if (!refreshToken)
     return next(new AppError("No refresh token provided", 400));

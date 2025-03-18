@@ -1,11 +1,15 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
+import validator from "validator";
 
 const customerSchema = new mongoose.Schema(
   {
     username: {
       type: String,
       required: [true, "Username is required"],
+      unique: true,
+      minlength: [4, "Username must be at least 4 characters long"],
+      maxlength: [20, "Username can't be more than 20 characters"],
       trim: true,
     },
     email: {
@@ -14,11 +18,12 @@ const customerSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
+      validate: [validator.isEmail, "Please provide a valid email address"],
     },
     password: {
       type: String,
       required: [true, "Password is required"],
-      minlength: 8,
+      minlength: [8, "Password must be at least 8 characters long"],
       select: false,
     },
     avatar: {
@@ -32,6 +37,10 @@ const customerSchema = new mongoose.Schema(
     otp: {
       code: String,
       expiresAt: Date,
+    },
+    expiresAt: {
+      type: Date,
+      index: { expires: "15s" },
     },
   },
   { timestamps: true }
