@@ -1,11 +1,14 @@
 import express from "express";
 import {
+  forgotPassword,
   login,
   logout,
   refreshToken,
   resendOTP,
+  resetPassword,
   signup,
   verifyOTP,
+  verifyResetOTP,
 } from "../controllers/auth.controller.js";
 import { protect } from "../middlewares/auth.middleware.js";
 import {
@@ -15,6 +18,8 @@ import {
   validateResendOTP,
   validateRefreshToken,
   validateLogout,
+  validateForgotPassword,
+  validateResetPassword,
 } from "../middlewares/validator.js";
 import { apiLimiter, authLimiter } from "../middlewares/rateLimiter.js";
 
@@ -30,5 +35,24 @@ router.post("/verify-otp", authLimiter, validateVerifyOTP, verifyOTP);
 router.post("/resend-otp", authLimiter, validateResendOTP, resendOTP);
 
 router.post("/refresh-token", authLimiter, validateRefreshToken, refreshToken);
+
+router.post(
+  "/forgot-password",
+  authLimiter,
+  validateForgotPassword,
+  forgotPassword
+);
+router.post(
+  "/verify-reset-otp",
+  authLimiter,
+  validateVerifyOTP,
+  verifyResetOTP
+);
+router.post(
+  "/reset-password",
+  authLimiter,
+  validateResetPassword,
+  resetPassword
+);
 
 export default router;

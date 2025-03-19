@@ -242,3 +242,97 @@ export const logout = tryCatch(async (req, res, next) => {
     .status(200)
     .json({ status: "success", message: "Logged out successfully" });
 });
+
+export const forgotPassword = tryCatch(async (req, res, next) => {
+  const { email } = req.body;
+  logger.info(`Forgot password request for ${email}`);
+
+  const customer = await Customer.findOne({ email });
+  if (!customer) {
+    logger.warn(`Forgot password failed: No user found with email ${email}`);
+    return next(new AppError("User not found", 400));
+  }
+
+  const otp = generateOTP();
+  logger.info(`New reset OTP is ${otp}`);
+  const expiry = new Date(Date.now() + 5 * 60 * 1000);
+
+  customer.otp = { code: otp, expiresAt: expiry };
+  await customer.save();
+
+  await sendEmail(email, "Reset Password OTP", `Your OTP: ${otp}`);
+
+  res.status(200).json({
+    status: "success",
+    message: "OTP sent to your email for password reset.",
+  });
+});
+
+export const verifyResetOTP = tryCatch(async (req, res, next) => {
+  const { email, otp } = req.body;
+  logger.info(`Verifying reset OTP for ${email}`);
+
+  const customer = await Customer.findOne({ email });
+  if (!customer) {
+    logger.warn(
+      `Reset OTP verification failed: No user found with email: ${email}`
+    );
+    return next(new AppError("Invalid email", 400));
+  }
+
+  if (!customer.otp || customer.otp.code !== otp) {
+    logger.warn(`Reset OTP verification failed: Invalid OTP for ${email}`);
+    return next(new AppError("Invalid OTP", 400));
+  }
+
+  if (customer.otp.expiresAt < new Date()) {
+    logger.warn(`Reset OTP verification failed: OTP expired for ${email}`);
+    return next(new AppError("OTP expired. Please request a new one.", 400));
+  }
+
+  // Mark OTP as verified (optionally set a flag if needed)
+  customer.otpVerified = true;
+  logger.info(`Reset OTP verified = ${customer.otpVerified}`);
+  await customer.save();
+  logger.info(`Reset OTP verified for ${email}`);
+
+  res.status(200).json({
+    status: "success",
+    message: "OTP verified successfully. You can reset your password now.",
+  });
+});
+
+export const resetPassword = tryCatch(async (req, res, next) => {
+  const { email, password, confirmPassword } = req.body;
+  logger.info(`Resetting password for ${email}`);
+
+  const customer = await Customer.findOne({ email });
+
+  if (!customer) {
+    logger.warn(`Password reset failed: No user found with email: ${email}`);
+    return next(new AppError("User not found", 400));
+  }
+
+  if (!customer.otpVerified) {
+    logger.warn(`Password reset failed: OTP not verified for ${email}`);
+    return next(
+      new AppError("OTP verification required before resetting password.", 400)
+    );
+  }
+  if (password !== confirmPassword) {
+    logger.warn(`Password reset failed: Passwords do not match for ${email}`);
+    return next(new AppError("Passwords do not match.", 400));
+  }
+
+  // Set new password and remove OTP
+  customer.password = password;
+  customer.otp = undefined;
+  customer.otpVerified = false;
+  await customer.save();
+  logger.info(`Password reset successfully for ${email}`);
+
+  res.status(200).json({
+    status: "success",
+    message: "Password reset successfully. You can now log in.",
+  });
+});

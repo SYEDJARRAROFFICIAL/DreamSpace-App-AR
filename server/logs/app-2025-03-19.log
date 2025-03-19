@@ -195,3 +195,58 @@
 {"level":"info","message":"MongoDB Connected at cluster0-shard-00-01.31aia.mongodb.net","timestamp":"2025-03-19 01:53:29"}
 {"level":"info","message":"Server running on port 5000","timestamp":"2025-03-19 01:54:15"}
 {"level":"info","message":"MongoDB Connected at cluster0-shard-00-02.31aia.mongodb.net","timestamp":"2025-03-19 01:54:17"}
+{"level":"info","message":"Server running on port 5000","timestamp":"2025-03-19 15:51:44"}
+{"level":"info","message":"MongoDB Connected at cluster0-shard-00-00.31aia.mongodb.net","timestamp":"2025-03-19 15:51:45"}
+{"level":"error","message":"Unexpected error: Expected double-quoted property name in JSON at position 42 (line 6 column 1) - Stack: SyntaxError: Expected double-quoted property name in JSON at position 42 (line 6 column 1)\n    at JSON.parse (<anonymous>)\n    at parse (C:\\Users\\adang\\OneDrive\\Documents\\Personal Project\\DreamSpaceApp\\server\\node_modules\\body-parser\\lib\\types\\json.js:92:19)\n    at C:\\Users\\adang\\OneDrive\\Documents\\Personal Project\\DreamSpaceApp\\server\\node_modules\\body-parser\\lib\\read.js:128:18\n    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)\n    at invokeCallback (C:\\Users\\adang\\OneDrive\\Documents\\Personal Project\\DreamSpaceApp\\server\\node_modules\\raw-body\\index.js:238:16)\n    at done (C:\\Users\\adang\\OneDrive\\Documents\\Personal Project\\DreamSpaceApp\\server\\node_modules\\raw-body\\index.js:227:7)\n    at IncomingMessage.onEnd (C:\\Users\\adang\\OneDrive\\Documents\\Personal Project\\DreamSpaceApp\\server\\node_modules\\raw-body\\index.js:287:7)\n    at IncomingMessage.emit (node:events:524:28)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)","timestamp":"2025-03-19 15:51:50"}
+{"level":"info","message":"POST /api/v1/auth/forgot-password","timestamp":"2025-03-19 15:51:55"}
+{"level":"info","message":"Forgot password request for jarrar@gmail.com","timestamp":"2025-03-19 15:51:55"}
+{"level":"info","message":"New reset OTP is 696721","timestamp":"2025-03-19 15:51:55"}
+{"level":"info","message":"POST /api/v1/auth/verify-reset-otp","timestamp":"2025-03-19 15:52:33"}
+{"level":"info","message":"Verifying reset OTP for jarrar@gmail.com","timestamp":"2025-03-19 15:52:33"}
+{"level":"info","message":"Reset OTP verified for jarrar@gmail.com","timestamp":"2025-03-19 15:52:33"}
+{"level":"info","message":"POST /api/v1/auth/reset-password","timestamp":"2025-03-19 15:53:39"}
+{"level":"warn","message":"Validation Error: [\"Password must be at least 8 characters long\",\"Password must be at least 8 characters long\"] | POST /api/v1/auth/reset-password | IP: ::1","timestamp":"2025-03-19 15:53:39"}
+{"level":"info","message":"POST /api/v1/auth/reset-password","timestamp":"2025-03-19 15:53:54"}
+{"level":"warn","message":"Validation Error: [\"Password must be at least 8 characters long\",\"Password must be at least 8 characters long\"] | POST /api/v1/auth/reset-password | IP: ::1","timestamp":"2025-03-19 15:53:54"}
+{"level":"info","message":"Server running on port 5000","timestamp":"2025-03-19 15:56:15"}
+{"level":"info","message":"MongoDB Connected at cluster0-shard-00-00.31aia.mongodb.net","timestamp":"2025-03-19 15:56:16"}
+{"level":"info","message":"POST /api/v1/auth/reset-password","timestamp":"2025-03-19 15:56:34"}
+{"level":"info","message":"Resetting password for jarrar@gmail.com","timestamp":"2025-03-19 15:56:34"}
+{"level":"warn","message":"Password reset failed: OTP not verified for jarrar@gmail.com","timestamp":"2025-03-19 15:56:34"}
+{"level":"error","message":"Operational error: OTP verification required before resetting password.","timestamp":"2025-03-19 15:56:34"}
+{"level":"info","message":"POST /api/v1/auth/forgot-password","timestamp":"2025-03-19 15:56:56"}
+{"level":"info","message":"Forgot password request for jarrar@gmail.com","timestamp":"2025-03-19 15:56:56"}
+{"level":"info","message":"New reset OTP is 668645","timestamp":"2025-03-19 15:56:56"}
+{"level":"info","message":"POST /api/v1/auth/verify-reset-otp","timestamp":"2025-03-19 15:57:23"}
+{"level":"info","message":"Verifying reset OTP for jarrar@gmail.com","timestamp":"2025-03-19 15:57:23"}
+{"level":"info","message":"Reset OTP verified for jarrar@gmail.com","timestamp":"2025-03-19 15:57:23"}
+{"level":"info","message":"POST /api/v1/auth/verify-reset-otp","timestamp":"2025-03-19 15:57:40"}
+{"level":"warn","message":"Validation Error: [\"OTP is required\",\"Invalid OTP\"] | POST /api/v1/auth/verify-reset-otp | IP: ::1","timestamp":"2025-03-19 15:57:40"}
+{"level":"info","message":"POST /api/v1/auth/reset-password","timestamp":"2025-03-19 15:57:48"}
+{"level":"info","message":"Resetting password for jarrar@gmail.com","timestamp":"2025-03-19 15:57:48"}
+{"level":"warn","message":"Password reset failed: OTP not verified for jarrar@gmail.com","timestamp":"2025-03-19 15:57:52"}
+{"level":"error","message":"Operational error: OTP verification required before resetting password.","timestamp":"2025-03-19 15:57:52"}
+{"level":"info","message":"Server running on port 5000","timestamp":"2025-03-19 15:59:56"}
+{"level":"info","message":"MongoDB Connected at cluster0-shard-00-02.31aia.mongodb.net","timestamp":"2025-03-19 16:00:00"}
+{"level":"info","message":"POST /api/v1/auth/reset-password","timestamp":"2025-03-19 16:00:00"}
+{"level":"info","message":"Resetting password for jarrar@gmail.com","timestamp":"2025-03-19 16:00:00"}
+{"level":"warn","message":"Password reset failed: OTP not verified for jarrar@gmail.com","timestamp":"2025-03-19 16:00:01"}
+{"level":"error","message":"Operational error: OTP verification required before resetting password.","timestamp":"2025-03-19 16:00:01"}
+{"level":"error","message":"Unexpected error: Expected double-quoted property name in JSON at position 46 (line 7 column 1) - Stack: SyntaxError: Expected double-quoted property name in JSON at position 46 (line 7 column 1)\n    at JSON.parse (<anonymous>)\n    at parse (C:\\Users\\adang\\OneDrive\\Documents\\Personal Project\\DreamSpaceApp\\server\\node_modules\\body-parser\\lib\\types\\json.js:92:19)\n    at C:\\Users\\adang\\OneDrive\\Documents\\Personal Project\\DreamSpaceApp\\server\\node_modules\\body-parser\\lib\\read.js:128:18\n    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)\n    at invokeCallback (C:\\Users\\adang\\OneDrive\\Documents\\Personal Project\\DreamSpaceApp\\server\\node_modules\\raw-body\\index.js:238:16)\n    at done (C:\\Users\\adang\\OneDrive\\Documents\\Personal Project\\DreamSpaceApp\\server\\node_modules\\raw-body\\index.js:227:7)\n    at IncomingMessage.onEnd (C:\\Users\\adang\\OneDrive\\Documents\\Personal Project\\DreamSpaceApp\\server\\node_modules\\raw-body\\index.js:287:7)\n    at IncomingMessage.emit (node:events:524:28)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)","timestamp":"2025-03-19 16:00:41"}
+{"level":"info","message":"POST /api/v1/auth/forgot-password","timestamp":"2025-03-19 16:00:45"}
+{"level":"info","message":"Forgot password request for jarrar@gmail.com","timestamp":"2025-03-19 16:00:45"}
+{"level":"info","message":"New reset OTP is 843026","timestamp":"2025-03-19 16:00:45"}
+{"level":"info","message":"Server running on port 5000","timestamp":"2025-03-19 16:01:41"}
+{"level":"info","message":"MongoDB Connected at cluster0-shard-00-00.31aia.mongodb.net","timestamp":"2025-03-19 16:01:42"}
+{"level":"info","message":"POST /api/v1/auth/verify-reset-otp","timestamp":"2025-03-19 16:01:47"}
+{"level":"info","message":"Verifying reset OTP for jarrar@gmail.com","timestamp":"2025-03-19 16:01:48"}
+{"level":"info","message":"Reset OTP verified = true","timestamp":"2025-03-19 16:01:48"}
+{"level":"info","message":"Reset OTP verified for jarrar@gmail.com","timestamp":"2025-03-19 16:01:48"}
+{"level":"info","message":"POST /api/v1/auth/reset-password","timestamp":"2025-03-19 16:02:16"}
+{"level":"info","message":"Resetting password for jarrar@gmail.com","timestamp":"2025-03-19 16:02:16"}
+{"level":"info","message":"Password reset successfully for jarrar@gmail.com","timestamp":"2025-03-19 16:02:17"}
+{"level":"info","message":"POST /api/v1/auth/login","timestamp":"2025-03-19 16:02:34"}
+{"level":"info","message":"User logged in: jarrar@gmail.com","timestamp":"2025-03-19 16:02:35"}
+{"level":"info","message":"POST /api/v1/auth/login","timestamp":"2025-03-19 16:02:45"}
+{"level":"warn","message":"Login failed: Incorrect password for jarrar@gmail.com","timestamp":"2025-03-19 16:02:45"}
+{"level":"error","message":"Operational error: Invalid email or password","timestamp":"2025-03-19 16:02:45"}
