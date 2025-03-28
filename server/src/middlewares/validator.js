@@ -93,3 +93,19 @@ export const validateResetPassword = [
     }),
   handleValidationErrors,
 ];
+
+export const validateProduct = [
+  body("name").notEmpty().withMessage("Product name is required"),
+  body("description").notEmpty().withMessage("Product description is required"),
+  body("price")
+    .isFloat({ min: 0 })
+    .withMessage("Price must be a positive number"),
+  body("discount")
+    .optional()
+    .isFloat({ min: 0, max: 100 })
+    .withMessage("Discount must be between 0 and 100"),
+  body("stock")
+    .isInt({ min: 0 })
+    .withMessage("Stock must be a non-negative number"),
+  body("category").notEmpty().withMessage("Category is required"),
+];
