@@ -26,7 +26,7 @@ export const Badge: React.FC<BadgeProps> = ({
 
   const getBadgeStyle = () => {
     let badgeStyle: ViewStyle = {
-      minWidth: 20,
+      minWidth: 25,
     };
 
     // Variant styles

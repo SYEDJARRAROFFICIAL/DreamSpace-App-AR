@@ -62,7 +62,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuPress, onCartPress }) => {
         </View>
         <View className="flex-row">
           <Text
-            className={`text-2xl font-bold ${
+            className={`text-3xl font-bold ${
               isDark ? "text-white" : "text-black"
             }`}
           >
