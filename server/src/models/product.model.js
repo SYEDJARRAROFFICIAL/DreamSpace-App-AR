@@ -18,12 +18,7 @@ const productSchema = new mongoose.Schema(
       required: [true, "Product price is required"],
       min: [0, "Price must be a positive value"],
     },
-    discount: {
-      type: Number,
-      default: 0,
-      min: [0, "Discount must be a positive value"],
-      max: [100, "Discount cannot exceed 100%"],
-    },
+
     finalPrice: {
       type: Number,
       min: [0, "Final price must be a positive value"],
