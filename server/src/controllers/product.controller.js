@@ -59,51 +59,128 @@ export const createProduct = tryCatch(async (req, res, next) => {
 });
 
 export const getAllProducts = tryCatch(async (req, res, next) => {
-  // Pagination
-  const page = parseInt(req.query.page) || 1;
-  const limit = parseInt(req.query.limit) || 12;
-  const skip = (page - 1) * limit;
+  const {
+    page = 1,
+    limit = 20,
+    category,
+    brand,
+    isFeatured,
+    isNew,
+    isCarousel,
+    sort,
+    keyword,
+  } = req.query;
+
+  const query = {};
 
   // Filtering
-  const keyword = req.query.keyword || "";
-  const category = req.query.category;
-  const brand = req.query.brand;
-  const isFeatured = req.query.isFeatured;
-  const isNew = req.query.isNew;
-  const minPrice = parseFloat(req.query.minPrice) || 0;
-  const maxPrice = parseFloat(req.query.maxPrice) || Infinity;
-
-  // Sorting
-  const sortBy = req.query.sortBy || "createdAt";
-  const sortOrder = req.query.sortOrder === "asc" ? 1 : -1;
-
-  const filter = {
-    price: { $gte: minPrice, $lte: maxPrice },
-  };
+  if (category) query.category = category;
+  if (brand) query.brand = brand;
+  if (isFeatured) query.isFeatured = isFeatured === "true";
+  if (isNew) query.isNew = isNew === "true";
+  if (isCarousel) query.isCarousel = isCarousel === "true";
 
   if (keyword) {
-    filter.$text = { $search: keyword };
+    query.$text = { $search: keyword };
   }
 
-  if (category) filter.category = category;
-  if (brand) filter.brand = brand;
-  if (isFeatured !== undefined) filter.isFeatured = isFeatured === "true";
-  if (isNew !== undefined) filter.isNew = isNew === "true";
+  // Sorting
+  let sortOption = { createdAt: -1 }; // Default: newest first
+  if (sort === "price_asc") sortOption = { finalPrice: 1 };
+  else if (sort === "price_desc") sortOption = { finalPrice: -1 };
+  else if (sort === "sales") sortOption = { sales: -1 };
+  else if (sort === "rating") sortOption = { "ratings.average": -1 };
 
-  const total = await Product.countDocuments(filter);
+  const skip = (page - 1) * limit;
 
-  const products = await Product.find(filter)
-    .sort({ [sortBy]: sortOrder })
-    .skip(skip)
-    .limit(limit);
+  const [products, total] = await Promise.all([
+    Product.find(query)
+      .sort(sortOption)
+      .skip(skip)
+      .limit(Number(limit))
+      .select("-__v"),
+    Product.countDocuments(query),
+  ]);
 
-  logger.info(`Fetched ${products.length} products with filters`);
+  logger.info(
+    `Fetched ${
+      products.length
+    } products | Page: ${page} | Query: ${JSON.stringify(query)}`
+  );
 
   res.status(200).json({
     status: "success",
+    results: products.length,
     total,
-    page,
-    pages: Math.ceil(total / limit),
-    products,
+    page: Number(page),
+    totalPages: Math.ceil(total / limit),
+    data: products,
+  });
+});
+
+export const getProductById = tryCatch(async (req, res, next) => {
+  const { id } = req.params;
+
+  const product = await Product.findById(id);
+
+  if (!product) {
+    logger.warn(`Product not found | ID: ${id}`);
+    return next(new AppError("Product not found", 404));
+  }
+
+  logger.info(`Fetched product | ID: ${id}`);
+  res.status(200).json({
+    status: "success",
+    product,
+  });
+});
+
+export const toggleFavourite = tryCatch(async (req, res, next) => {
+  const customerId = req.customer._id;
+  const productId = req.params.id;
+
+  const product = await Product.findById(productId);
+  if (!product) {
+    logger.warn(`Favourite toggle failed - Product not found: ${productId}`);
+    return next(new AppError("Product not found", 404));
+  }
+
+  const isFavourite = product.favouriteBy.includes(customerId);
+
+  if (isFavourite) {
+    product.favouriteBy.pull(customerId);
+    logger.info(
+      `Product ${productId} removed from favourites by ${customerId}`
+    );
+  } else {
+    product.favouriteBy.push(customerId);
+    logger.info(`Product ${productId} added to favourites by ${customerId}`);
+  }
+
+  await product.save();
+
+  res.status(200).json({
+    status: "success",
+    message: isFavourite
+      ? "Product removed from favourites"
+      : "Product added to favourites",
+  });
+});
+
+export const getFavouriteProducts = tryCatch(async (req, res, next) => {
+  const customerId = req.customer._id;
+
+  const products = await Product.find({ favouriteBy: customerId }).select(
+    "-__v"
+  );
+
+  logger.info(
+    `Fetched ${products.length} favourite products for ${customerId}`
+  );
+
+  res.status(200).json({
+    status: "success",
+    count: products.length,
+    data: products,
   });
 });

@@ -3,7 +3,9 @@ import {
   createProduct,
   deleteProduct,
   getAllProducts,
+  getFavouriteProducts,
   getProductById,
+  toggleFavourite,
   updateProduct,
 } from "../controllers/product.controller.js";
 import { validateProduct } from "../middlewares/validator.js";
@@ -21,17 +23,11 @@ router.post(
   validateProduct,
   createProduct
 );
-router.put(
-  "/:id",
-  protect,
-  productRateLimiter,
-  upload.array("images"),
-  validateProduct,
-  updateProduct
-);
-router.delete("/:id", protect, productRateLimiter, deleteProduct);
 
 router.get("/", productRateLimiter, getAllProducts);
 router.get("/:id", productRateLimiter, getProductById);
+
+router.post("/:id/favourite", protect, toggleFavourite);
+router.get("/favourites", protect, getFavouriteProducts);
 
 export default router;
