@@ -9,6 +9,11 @@
             "date": 1743873238420,
             "name": "logs\\app-2025-04-05.log",
             "hash": "cf98addf381fdeb524ede5083e47378a2571659ee4a6390640e268ada1db6d60"
+        },
+        {
+            "date": 1743883634385,
+            "name": "logs\\app-2025-04-06.log",
+            "hash": "9000c30e1ddeef65bd274562db26f257740c2590a627b6a6a34ed3fe08a42b8a"
         }
     ],
     "hashType": "sha256"
