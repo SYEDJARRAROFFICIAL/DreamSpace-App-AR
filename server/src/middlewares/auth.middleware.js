@@ -22,7 +22,9 @@ export const protect = tryCatch(async (req, res, next) => {
   try {
     // Verify Token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const customer = await Customer.findById(decoded.id);
+    const customer = await Customer.findById(decoded.id).select(
+      "_id name email"
+    );
 
     if (!customer) {
       logger.warn("Unauthorized access attempt - User not found");

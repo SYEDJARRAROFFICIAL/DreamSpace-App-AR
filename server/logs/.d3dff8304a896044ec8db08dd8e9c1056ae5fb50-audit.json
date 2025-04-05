@@ -6,9 +6,9 @@
     "auditLog": "logs\\.d3dff8304a896044ec8db08dd8e9c1056ae5fb50-audit.json",
     "files": [
         {
-            "date": 1742326044759,
-            "name": "logs\\error-2025-03-19.log",
-            "hash": "0fd9956f94dc386a924e8556585598e91b63948406d00ee6e9a2ae7de5148130"
+            "date": 1743873238423,
+            "name": "logs\\error-2025-04-05.log",
+            "hash": "bdb055d7c2b4010bab3ac0f71a88f41f89117e77ea0bb82603ef141d2c822313"
         }
     ],
     "hashType": "sha256"

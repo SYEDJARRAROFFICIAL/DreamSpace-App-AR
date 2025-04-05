@@ -1,17 +1,15 @@
 import express from "express";
 import {
   createProduct,
-  deleteProduct,
   getAllProducts,
   getFavouriteProducts,
   getProductById,
   toggleFavourite,
-  updateProduct,
 } from "../controllers/product.controller.js";
 import { validateProduct } from "../middlewares/validator.js";
 import { protect } from "../middlewares/auth.middleware.js";
 import { productRateLimiter } from "../middlewares/rateLimiter.js";
-import upload from "../middlewares/uploadMiddleware.js"; // Assuming you have an upload middleware
+import { uploadMiddleware } from "../middlewares/upload.middleware.js";
 
 const router = express.Router();
 
@@ -19,7 +17,7 @@ router.post(
   "/",
   protect,
   productRateLimiter,
-  upload.array("images"),
+  uploadMiddleware,
   validateProduct,
   createProduct
 );
