@@ -1,0 +1,14 @@
+{"level":"info","message":"Cloudinary configured successfully","timestamp":"2025-04-07 02:28:22"}
+{"level":"info","message":"Server running on port 5000","timestamp":"2025-04-07 02:28:22"}
+{"level":"info","message":"MongoDB Connected at cluster0-shard-00-00.31aia.mongodb.net","timestamp":"2025-04-07 02:28:24"}
+{"level":"info","message":"Cloudinary configured successfully","timestamp":"2025-04-07 02:28:47"}
+{"level":"info","message":"Server running on port 5000","timestamp":"2025-04-07 02:28:47"}
+{"level":"info","message":"MongoDB Connected at cluster0-shard-00-00.31aia.mongodb.net","timestamp":"2025-04-07 02:28:48"}
+{"level":"info","message":"POST /api/v1/auth/signup","timestamp":"2025-04-07 03:17:57"}
+{"level":"warn","message":"Signup failed: Username Adan already exists","timestamp":"2025-04-07 03:17:57"}
+{"level":"error","message":"Operational error: Username already exists","timestamp":"2025-04-07 03:17:57"}
+{"level":"info","message":"POST /api/v1/auth/signup","timestamp":"2025-04-07 03:20:11"}
+{"level":"warn","message":"Signup failed: Username Adan already exists","timestamp":"2025-04-07 03:20:11"}
+{"level":"error","message":"Operational error: Username already exists","timestamp":"2025-04-07 03:20:11"}
+{"level":"info","message":"POST /api/v1/auth/signup","timestamp":"2025-04-07 03:20:53"}
+{"level":"info","message":"New OTP is 629968","timestamp":"2025-04-07 03:20:53"}

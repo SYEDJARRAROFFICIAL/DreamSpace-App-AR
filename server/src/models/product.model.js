@@ -77,7 +77,7 @@ const productSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    isNew: {
+    isRecent: {
       type: Boolean,
       default: false,
     },

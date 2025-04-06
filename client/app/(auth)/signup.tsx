@@ -8,6 +8,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Alert,
 } from "react-native";
 import { router } from "expo-router";
 import {
@@ -35,6 +36,7 @@ import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
 import SocialAuthButton from "@/components/ui/SocialAuthButton";
 import OrDivider from "@/components/ui/OrDivider";
+import { useAuthStore } from "@/store/authStore";
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -54,6 +56,7 @@ export default function SignupScreen() {
   const [passwordFocused, setPasswordFocused] = useState(false);
   const [confirmPasswordFocused, setConfirmPasswordFocused] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const { customer, signup } = useAuthStore();
 
   // Validation errors
   const [usernameError, setUsernameError] = useState("");
@@ -191,7 +194,7 @@ export default function SignupScreen() {
     }, 1500);
   };
 
-  const handleSignup = () => {
+  const handleSignup = async () => {
     const isUsernameValid = validateUsername(username);
     const isEmailValid = validateEmail(email);
     const isPasswordValid = validatePassword(password);
@@ -216,11 +219,15 @@ export default function SignupScreen() {
 
     setIsLoading(true);
 
-    // Simulate API call
-    setTimeout(() => {
+    const result = await signup(username, email, password);
+
+    if (!result.success) {
       setIsLoading(false);
-      router.replace("/(tabs)");
-    }, 1500);
+      Alert.alert(
+        "Signup Failed",
+        result.error || "An unknown error occurred."
+      );
+    }
   };
 
   const navigateToLogin = () => {
@@ -428,7 +435,9 @@ export default function SignupScreen() {
               />
 
               <AnimatedTextInput
-                className={`flex-1 text-lg h-full placeholder:ml-3 placeholder:mb-1.5`}
+                className={`flex-1 text-lg h-full placeholder:ml-3 placeholder:mb-1.5 ${
+                  isDark ? "text-dark-text" : "text-light-text"
+                }`}
                 placeholder="Enter your Username"
                 placeholderTextColor={
                   isDark
@@ -543,7 +552,9 @@ export default function SignupScreen() {
               />
 
               <AnimatedTextInput
-                className={`flex-1 text-lg h-full placeholder:ml-3 placeholder:mb-1.5`}
+                className={`flex-1 text-lg h-full placeholder:ml-3 placeholder:mb-1.5 ${
+                  isDark ? "text-dark-text" : "text-light-text"
+                }`}
                 placeholder="Enter your Email address"
                 placeholderTextColor={
                   isDark

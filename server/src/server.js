@@ -44,3 +44,4 @@ app.listen(PORT, () => {
   console.log(chalk.green.bold(`Server running on port ${PORT}`));
   logger.info(`Server running on port ${PORT}`);
 });
+
