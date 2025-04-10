@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { View, Text } from "react-native";
-import { router } from "expo-router";
+import { useRouter } from "expo-router";
 import { useTheme } from "../context/ThemeContext";
 import Animated, {
   FadeIn,
@@ -13,23 +13,19 @@ import Animated, {
   withDelay,
   Easing,
 } from "react-native-reanimated";
-import { useAuthStore } from "@/store/authStore";
 
 export default function SplashScreen() {
-  const { customer, token, checkAuth } = useAuthStore();
   const { isDark } = useTheme();
   const logoScale = useSharedValue(0.8);
   const logoOpacity = useSharedValue(1);
   const logoRotate = useSharedValue(0);
   const textProgress = useSharedValue(0);
+  const router = useRouter();
 
   useEffect(() => {
-    // Logo animation sequence
+    // Animations
     logoScale.value = withSequence(
-      withTiming(1.2, {
-        duration: 600,
-        easing: Easing.out(Easing.exp),
-      }),
+      withTiming(1.2, { duration: 600, easing: Easing.out(Easing.exp) }),
       withRepeat(
         withTiming(1.1, {
           duration: 1000,
@@ -49,13 +45,11 @@ export default function SplashScreen() {
       true
     );
 
-    // Text reveal animation
     textProgress.value = withDelay(
       400,
       withTiming(1, { duration: 1200, easing: Easing.out(Easing.exp) })
     );
 
-    // Navigation timeout
     const timer = setTimeout(() => {
       logoOpacity.value = withTiming(0, {
         duration: 500,
@@ -66,12 +60,6 @@ export default function SplashScreen() {
 
     return () => clearTimeout(timer);
   }, []);
-
-  useEffect(() => {
-    if (token) {
-      checkAuth(token, customer);
-    }
-  }, [token, customer]);
 
   const logoStyle = useAnimatedStyle(() => ({
     transform: [
@@ -100,6 +88,7 @@ export default function SplashScreen() {
         isDark ? "bg-dark-background" : "bg-light-background"
       }`}
     >
+      {/* Wrapped the animated logo inside Animated.View only */}
       <Animated.View
         className="items-center justify-center"
         style={logoStyle}
@@ -108,6 +97,7 @@ export default function SplashScreen() {
       >
         <View className="w-20 h-20 rounded-2xl bg-primary/20 backdrop-blur-lg items-center justify-center shadow-2xl shadow-primary/50">
           <View className="w-16 h-16 rounded-xl bg-white/10 backdrop-blur-xl items-center justify-center border border-white/20 shadow-xl shadow-primary/60">
+            {/* ✅ Clean: move animation wrapper outside Text */}
             <Animated.View className="w-12 h-12 rounded-xl bg-primary items-center justify-center shadow-lg shadow-primary/80">
               <Text className="text-3xl font-extrabold text-white">D</Text>
             </Animated.View>
@@ -117,16 +107,19 @@ export default function SplashScreen() {
 
       <View className="mt-5 flex-row">
         {"DreamSpace".split("").map((char, index) => (
-          <Animated.Text
-            key={index}
-            className={`text-4xl font-bold ${
-              index >= 5 ? "text-primary" : isDark ? "text-white" : "text-black"
-            }`}
-            style={letterStyle(index)}
-            entering={FadeIn.delay(200 + index * 50)}
-          >
-            {char}
-          </Animated.Text>
+          <Animated.View key={index} style={letterStyle(index)}>
+            <Text
+              className={`text-4xl font-bold ${
+                index >= 5
+                  ? "text-primary"
+                  : isDark
+                    ? "text-white"
+                    : "text-black"
+              }`}
+            >
+              {char}
+            </Text>
+          </Animated.View>
         ))}
       </View>
     </View>

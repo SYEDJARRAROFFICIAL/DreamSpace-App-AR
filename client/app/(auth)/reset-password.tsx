@@ -24,6 +24,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
+import { useAuthStore } from "@/store/authStore";
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -37,8 +38,8 @@ export default function ResetPasswordScreen() {
   const [passwordError, setPasswordError] = useState("");
   const [confirmError, setConfirmError] = useState("");
   const [passwordStrength, setPasswordStrength] = useState(0);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
+  const { resetPassword, customer, isLoading, resetEmail } = useAuthStore();
+  const email = customer?.email || resetEmail;
   // Animation values
   const newPassFocus = useSharedValue(0);
   const confirmPassFocus = useSharedValue(0);
@@ -104,15 +105,26 @@ export default function ResetPasswordScreen() {
       return;
     }
 
-    setIsSubmitting(true);
     try {
-      // Add your password reset logic here
-      Alert.alert("Success", "Password has been reset successfully!");
-      router.back();
+      console.log("Resetting password for email:", email);
+
+      if (!email) {
+        Alert.alert("Error", "Reset process not initialized properly");
+        return;
+      }
+
+      const result = await resetPassword(email, newPassword, confirmPassword);
+      if (result.success) {
+        Alert.alert("Success", "Password has been reset successfully!");
+        router.back();
+      } else {
+        Alert.alert(
+          "Error",
+          result.error || "Failed to reset password. Please try again."
+        );
+      }
     } catch (error) {
       Alert.alert("Error", "Failed to reset password. Please try again.");
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -125,8 +137,8 @@ export default function ResetPasswordScreen() {
         passwordError || passwordStrength < 3
           ? Colors.common.error
           : isDark
-          ? Colors.dark.border
-          : Colors.light.border,
+            ? Colors.dark.border
+            : Colors.light.border,
         passwordError || passwordStrength < 3
           ? Colors.common.error
           : Colors.primary,
@@ -146,8 +158,8 @@ export default function ResetPasswordScreen() {
         confirmError
           ? Colors.common.error
           : isDark
-          ? Colors.dark.border
-          : Colors.light.border,
+            ? Colors.dark.border
+            : Colors.light.border,
         confirmError ? Colors.common.error : Colors.primary,
       ]
     ),
@@ -237,10 +249,10 @@ export default function ResetPasswordScreen() {
                       ? Colors.common.error
                       : Colors.primary
                     : passwordError || passwordStrength < 3
-                    ? Colors.common.error
-                    : isDark
-                    ? Colors.dark.secondaryText
-                    : Colors.light.secondaryText
+                      ? Colors.common.error
+                      : isDark
+                        ? Colors.dark.secondaryText
+                        : Colors.light.secondaryText
                 }
                 className="mr-3"
               />
@@ -326,8 +338,8 @@ export default function ResetPasswordScreen() {
                             ? "text-dark-text"
                             : "text-light-text"
                           : isDark
-                          ? "text-dark-secondary-text"
-                          : "text-light-secondary-text"
+                            ? "text-dark-secondary-text"
+                            : "text-light-secondary-text"
                       }`}
                     >
                       {req.text}
@@ -354,15 +366,15 @@ export default function ResetPasswordScreen() {
                     passwordStrength < 2
                       ? "text-common-error"
                       : passwordStrength < 4
-                      ? "text-common-warning"
-                      : "text-common-success"
+                        ? "text-common-warning"
+                        : "text-common-success"
                   }`}
                 >
                   {passwordStrength < 2
                     ? "Weak"
                     : passwordStrength < 4
-                    ? "Good"
-                    : "Strong"}
+                      ? "Good"
+                      : "Strong"}
                 </Text>
               </View>
               <View className="w-full h-2 bg-gray-300 rounded-full overflow-hidden">
@@ -401,10 +413,10 @@ export default function ResetPasswordScreen() {
                       ? Colors.common.error
                       : Colors.primary
                     : confirmError
-                    ? Colors.common.error
-                    : isDark
-                    ? Colors.dark.secondaryText
-                    : Colors.light.secondaryText
+                      ? Colors.common.error
+                      : isDark
+                        ? Colors.dark.secondaryText
+                        : Colors.light.secondaryText
                 }
                 className="mr-3"
               />
@@ -463,16 +475,16 @@ export default function ResetPasswordScreen() {
           {/* Submit Button */}
           <AnimatedPressable
             className={`h-16 rounded-xl items-center justify-center bg-primary ${
-              isSubmitting ? "opacity-80" : "opacity-100"
+              isLoading ? "opacity-80" : "opacity-100"
             }`}
             style={useAnimatedStyle(() => ({
               transform: [{ scale: buttonScale.value }],
             }))}
             onPress={handleSubmit}
-            disabled={isSubmitting}
+            disabled={isLoading}
           >
             <Text className="text-white text-lg font-semibold">
-              {isSubmitting ? "Resetting..." : "Reset Password"}
+              {isLoading ? "Resetting..." : "Reset Password"}
             </Text>
           </AnimatedPressable>
         </Animated.View>

@@ -16,21 +16,12 @@ import CategoryCard from "../../components/home/CategoryCard";
 import { ProductCard } from "../../components/home/ProductCard";
 import { categories, products, carouselImages } from "../../data/mockData";
 import { Category, Product } from "../../types";
-import { useAuthStore } from "@/store/authStore";
 
 export default function HomeScreen() {
   const { isDark } = useTheme();
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const { customer, token, checkAuth } = useAuthStore();
 
-  useEffect(() => {
-    if (token) {
-      checkAuth(token, customer);
-    } else {
-      router.push("/(auth)/login");
-    }
-  }, [token, customer]);
   const newProducts = products.filter((product) => product.isNew);
 
   const handleCategoryPress = (category: Category) => {

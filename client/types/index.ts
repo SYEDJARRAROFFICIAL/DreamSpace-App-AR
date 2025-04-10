@@ -10,7 +10,6 @@ export interface Customer {
   avatar: string;
   isVerified: boolean;
   otp?: OtpInfo;
-  otpVerified: boolean;
   expiresAt?: Date;
   createdAt: string;
   updatedAt: string;

@@ -26,6 +26,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
+import { useAuthStore } from "@/store/authStore";
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -34,7 +35,7 @@ export default function ForgotPasswordScreen() {
   const { isDark } = useTheme();
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { isLoading, forgotPassword } = useAuthStore();
 
   // Animation values
   const emailFocus = useSharedValue(0);
@@ -67,20 +68,17 @@ export default function ForgotPasswordScreen() {
       );
       return;
     }
-
-    setIsSubmitting(true);
-    try {
-      // Add your password reset logic here
-      Alert.alert(
-        "Reset Email Sent",
-        "Check your inbox for further instructions"
-      );
-      router.push("/(auth)/reset-otp");
-    } catch (error) {
-      Alert.alert("Error", "Failed to send reset email. Please try again.");
-    } finally {
-      setIsSubmitting(false);
+    const result = await forgotPassword(email);
+    if (result.error) {
+      Alert.alert("Error", result.error);
+      return;
     }
+    useAuthStore.setState({ resetEmail: email });
+    Alert.alert(
+      "Reset Email Sent",
+      "Check your inbox for further instructions"
+    );
+    router.push("/(auth)/reset-otp-verification");
   };
 
   const goBack = () => router.back();
@@ -105,7 +103,7 @@ export default function ForgotPasswordScreen() {
 
   const buttonStyle = useAnimatedStyle(() => ({
     transform: [{ scale: buttonScale.value }],
-    backgroundColor: isSubmitting ? Colors.primaryDark : Colors.primary,
+    backgroundColor: isLoading ? Colors.primaryDark : Colors.primary,
   }));
 
   return (
@@ -218,12 +216,12 @@ export default function ForgotPasswordScreen() {
               className={`h-16 rounded-xl items-center justify-center mb-6`}
               style={buttonStyle}
               onPress={handleSubmit}
-              disabled={isSubmitting}
+              disabled={isLoading}
               onPressIn={() => (buttonScale.value = withTiming(0.95))}
               onPressOut={() => (buttonScale.value = withTiming(1))}
             >
               <Text className="text-common-white text-lg font-semibold">
-                {isSubmitting ? "Sending..." : "Send Reset Link"}
+                {isLoading ? "Sending..." : "Send Reset Link"}
               </Text>
             </AnimatedPressable>
           </Animated.View>

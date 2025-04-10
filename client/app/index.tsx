@@ -1,6 +1,8 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { View } from "react-native";
+import { useRouter } from "expo-router";
 import { useAuthStore } from "@/store/authStore";
-import { Redirect } from "expo-router";
+import SplashScreen from "./splash";
 import {
   configureReanimatedLogger,
   ReanimatedLogLevel,
@@ -10,6 +12,29 @@ configureReanimatedLogger({
   level: ReanimatedLogLevel.warn,
   strict: false,
 });
+
 export default function Index() {
-  return <Redirect href="/splash" />;
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(true);
+  const { checkAuth } = useAuthStore();
+
+  useEffect(() => {
+    const timer = setTimeout(async () => {
+      await checkAuth();
+      const { token } = useAuthStore.getState();
+
+      if (token) {
+        router.replace("/(tabs)");
+      } else {
+        router.replace("/(auth)/login");
+      }
+
+      setIsLoading(false);
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (isLoading) return <SplashScreen />;
+  return null;
 }

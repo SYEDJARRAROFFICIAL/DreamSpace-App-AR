@@ -231,6 +231,7 @@ export const refreshToken = tryCatch(async (req, res, next) => {
 
 export const logout = tryCatch(async (req, res, next) => {
   const { refreshToken } = req.body;
+  logger.info(`Logout request body: ${JSON.stringify(req.body)}`);
   if (!refreshToken)
     return next(new AppError("No refresh token provided", 400));
 
@@ -310,6 +311,8 @@ export const verifyResetOTP = tryCatch(async (req, res, next) => {
 
 export const resetPassword = tryCatch(async (req, res, next) => {
   const { email, password, confirmPassword } = req.body;
+  console.log(req.body);
+
   logger.info(`Resetting password for ${email}`);
 
   const customer = await Customer.findOne({ email });
@@ -319,12 +322,6 @@ export const resetPassword = tryCatch(async (req, res, next) => {
     return next(new AppError("User not found", 400));
   }
 
-  if (!customer.otpVerified) {
-    logger.warn(`Password reset failed: OTP not verified for ${email}`);
-    return next(
-      new AppError("OTP verification required before resetting password.", 400)
-    );
-  }
   if (password !== confirmPassword) {
     logger.warn(`Password reset failed: Passwords do not match for ${email}`);
     return next(new AppError("Passwords do not match.", 400));

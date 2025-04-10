@@ -24,6 +24,11 @@
             "date": 1744283077846,
             "name": "logs\\app-2025-04-10.log",
             "hash": "468c58a10700bd1ad5fbbd8540649b05189560a79a1efa9858057cf62c996de1"
+        },
+        {
+            "date": 1744316516207,
+            "name": "logs\\app-2025-04-11.log",
+            "hash": "d250a35dbcae0df435398d324fac3e91644ddd9c2a7dbb967229a18282bae46a"
         }
     ],
     "hashType": "sha256"

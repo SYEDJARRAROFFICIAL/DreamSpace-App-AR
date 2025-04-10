@@ -80,28 +80,6 @@ export const validateForgotPassword = [
   handleValidationErrors,
 ];
 
-export const validateLogout = [
-  body("refreshToken").notEmpty().withMessage("Refresh token is required"),
-
-  handleValidationErrors,
-];
-
-export const validateResetPassword = [
-  body("password")
-    .isLength({ min: 8 })
-    .withMessage("Password must be at least 8 characters long"),
-  body("confirmPassword")
-    .isLength({ min: 8 })
-    .withMessage("Password must be at least 8 characters long")
-    .custom((value, { req }) => {
-      if (value !== req.body.password) {
-        throw new Error("Passwords do not match");
-      }
-      return true;
-    }),
-  handleValidationErrors,
-];
-
 export const validateProduct = [
   body("name").notEmpty().withMessage("Product name is required"),
   body("description").notEmpty().withMessage("Product description is required"),

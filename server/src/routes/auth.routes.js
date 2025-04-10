@@ -17,9 +17,7 @@ import {
   validateVerifyOTP,
   validateResendOTP,
   validateRefreshToken,
-  validateLogout,
   validateForgotPassword,
-  validateResetPassword,
 } from "../middlewares/validator.js";
 import { apiLimiter, authLimiter } from "../middlewares/rateLimiter.js";
 
@@ -29,7 +27,7 @@ router.post("/login", authLimiter, login);
 
 router.post("/signup", authLimiter, validateSignup, signup);
 
-router.post("/logout", apiLimiter, validateLogout, logout);
+router.post("/logout", apiLimiter, logout);
 
 router.post("/verify-otp", authLimiter, validateVerifyOTP, verifyOTP);
 router.post("/resend-otp", authLimiter, validateResendOTP, resendOTP);
@@ -48,11 +46,6 @@ router.post(
   validateVerifyOTP,
   verifyResetOTP
 );
-router.post(
-  "/reset-password",
-  authLimiter,
-  validateResetPassword,
-  resetPassword
-);
+router.post("/reset-password", authLimiter, resetPassword);
 
 export default router;
