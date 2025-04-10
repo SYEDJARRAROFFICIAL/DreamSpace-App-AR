@@ -13,8 +13,10 @@ import Animated, {
   withDelay,
   Easing,
 } from "react-native-reanimated";
+import { useAuthStore } from "@/store/authStore";
 
 export default function SplashScreen() {
+  const { customer, token, checkAuth } = useAuthStore();
   const { isDark } = useTheme();
   const logoScale = useSharedValue(0.8);
   const logoOpacity = useSharedValue(1);
@@ -64,6 +66,12 @@ export default function SplashScreen() {
 
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (token) {
+      checkAuth(token, customer);
+    }
+  }, [token, customer]);
 
   const logoStyle = useAnimatedStyle(() => ({
     transform: [

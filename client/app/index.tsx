@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { useAuthStore } from "@/store/authStore";
 import { Redirect } from "expo-router";
 import {
   configureReanimatedLogger,

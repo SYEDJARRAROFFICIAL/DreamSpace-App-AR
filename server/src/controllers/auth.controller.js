@@ -61,7 +61,7 @@ export const login = tryCatch(async (req, res, next) => {
     message: "Login successful",
     accessToken,
     refreshToken,
-    user: {
+    customer: {
       id: customer._id,
       username: customer.username,
       email: customer.email,
@@ -106,9 +106,13 @@ export const signup = tryCatch(async (req, res, next) => {
   // Send OTP via email
   await sendEmail(email, "Your Verification Code", `Your OTP: ${otp}`);
 
+  const token = generateAccessToken(newCustomer);
+
   res.status(200).json({
     status: "success",
     message: "OTP sent to your email. Please verify.",
+    token,
+    customer: newCustomer,
   });
 });
 
@@ -117,7 +121,9 @@ export const verifyOTP = tryCatch(async (req, res, next) => {
   const { email, otp } = req.body;
 
   const customer = await Customer.findOne({ email });
-  if (!customer) return next(new AppError("Invalid email", 400));
+  console.log(customer);
+
+  if (!customer) return next(new AppError("Invalid email 400", 400));
 
   if (!customer.otp || customer.otp.code !== otp) {
     return next(new AppError("Invalid OTP", 400));

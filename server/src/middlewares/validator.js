@@ -1,6 +1,13 @@
 import { body, validationResult } from "express-validator";
 import logger from "../utils/logger.js";
 
+const logValidation = (req, res, next) => {
+  logger.info(
+    `Validating request: ${req.method} ${req.originalUrl} | IP: ${req.ip}`
+  );
+  next();
+};
+
 export const handleValidationErrors = (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -38,6 +45,7 @@ export const validateSignup = [
 ];
 
 export const validateLogin = [
+  logValidation,
   body("email").normalizeEmail().isEmail().withMessage("Invalid email format"),
 
   body("password").notEmpty().withMessage("Password is required"),

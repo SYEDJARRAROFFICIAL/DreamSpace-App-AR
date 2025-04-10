@@ -15,10 +15,12 @@ import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
 import Header from "../../components/layout/Header";
 import Sidebar from "../../components/layout/Sidebar";
+import { useAuthStore } from "@/store/authStore";
 
 export default function ProfileScreen() {
   const { isDark } = useTheme();
   const [sidebarVisible, setSidebarVisible] = useState(false);
+  const { logout, isLoading } = useAuthStore();
 
   const handleNavigate = (screen: string) => {
     const routes = {
@@ -28,6 +30,11 @@ export default function ProfileScreen() {
       profile: "/(tabs)/profile",
     };
     router.push((routes[screen as keyof typeof routes] || "/(tabs)") as any);
+  };
+  const handleLogout = () => {
+    logout();
+
+    router.push("/(auth)/login");
   };
 
   const renderMenuItem = (
@@ -168,6 +175,7 @@ export default function ProfileScreen() {
           className={`flex-row items-center py-4 px-4 mx-4 mb-2 rounded-xl ${
             isDark ? "bg-dark-card" : "bg-light-card"
           }`}
+          onPress={handleLogout}
         >
           <LogOut size={24} color={Colors.common.error} />
           <View className="ml-4">
@@ -176,7 +184,7 @@ export default function ProfileScreen() {
                 isDark ? "text-dark-text" : "text-light-text"
               }`}
             >
-              Logout
+              {isLoading ? "Logging out..." : "Logout"}
             </Text>
           </View>
         </TouchableOpacity>

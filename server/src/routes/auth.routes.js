@@ -25,7 +25,7 @@ import { apiLimiter, authLimiter } from "../middlewares/rateLimiter.js";
 
 const router = express.Router();
 
-router.post("/login", authLimiter, validateLogin, login);
+router.post("/login", authLimiter, login);
 
 router.post("/signup", authLimiter, validateSignup, signup);
 

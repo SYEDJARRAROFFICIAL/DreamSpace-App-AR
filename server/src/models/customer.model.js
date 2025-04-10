@@ -38,10 +38,6 @@ const customerSchema = new mongoose.Schema(
       code: String,
       expiresAt: Date,
     },
-    otpVerified: {
-      type: Boolean,
-      default: false,
-    },
     expiresAt: {
       type: Date,
       index: { expires: "15s" },

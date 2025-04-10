@@ -55,8 +55,7 @@ export default function SignupScreen() {
   const [emailFocused, setEmailFocused] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
   const [confirmPasswordFocused, setConfirmPasswordFocused] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const { customer, signup } = useAuthStore();
+  const { isLoading, signup } = useAuthStore();
 
   // Validation errors
   const [usernameError, setUsernameError] = useState("");
@@ -184,15 +183,7 @@ export default function SignupScreen() {
     }
   };
 
-  const handleSocialSignup = (provider: "google" | "facebook" | "apple") => {
-    setIsLoading(true);
-
-    // Simulate social authentication
-    setTimeout(() => {
-      setIsLoading(false);
-      router.replace("/(tabs)");
-    }, 1500);
-  };
+  const handleSocialSignup = (provider: "google" | "facebook" | "apple") => {};
 
   const handleSignup = async () => {
     const isUsernameValid = validateUsername(username);
@@ -217,16 +208,13 @@ export default function SignupScreen() {
       return;
     }
 
-    setIsLoading(true);
-
     const result = await signup(username, email, password);
 
-    if (!result.success) {
-      setIsLoading(false);
-      Alert.alert(
-        "Signup Failed",
-        result.error || "An unknown error occurred."
-      );
+    if (result.success) {
+      Alert.alert("Success", "Account created successfully!");
+      router.push("/(auth)/otp-verification");
+    } else {
+      Alert.alert("Error", result.error || "Failed to create account.");
     }
   };
 
@@ -703,7 +691,7 @@ export default function SignupScreen() {
             <Animated.View
               className=" flex-row items-center rounded-xl px-4 h-16"
               style={[
-                passwordContainerStyle,
+                confirmPasswordContainerStyle,
                 {
                   borderColor: isDark
                     ? Colors.dark.border

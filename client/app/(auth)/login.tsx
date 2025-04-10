@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Alert,
 } from "react-native";
 import { router } from "expo-router";
 import { Eye, EyeOff, Mail, Lock, ArrowLeft } from "lucide-react-native";
@@ -28,8 +29,8 @@ import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
 import SocialAuthButton from "@/components/ui/SocialAuthButton";
 import OrDivider from "@/components/ui/OrDivider";
+import { useAuthStore } from "@/store/authStore";
 
-const { width } = Dimensions.get("window");
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 const AnimatedTouchableOpacity =
@@ -43,7 +44,7 @@ export default function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [emailFocused, setEmailFocused] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const { login, isLoading } = useAuthStore();
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
 
@@ -107,7 +108,7 @@ export default function LoginScreen() {
     }
   };
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     const isEmailValid = validateEmail(email);
     const isPasswordValid = validatePassword(password);
 
@@ -123,27 +124,25 @@ export default function LoginScreen() {
       return;
     }
 
-    setIsLoading(true);
-
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
-      router.replace("/(tabs)");
-    }, 1500);
+    try {
+      const result = await login(email, password);
+      if (result.success) {
+        router.push("/(tabs)");
+      } else {
+        setEmailError(result.error || "Login failed. Please try again.");
+      }
+    } catch (error) {
+      setEmailError("An unexpected error occurred. Please try again.");
+    }
   };
 
-  const handleSocialLogin = (provider: "google" | "facebook" | "apple") => {
-    setIsLoading(true);
-
-    // Simulate social authentication
-    setTimeout(() => {
-      setIsLoading(false);
-      router.replace("/(tabs)");
-    }, 1500);
-  };
+  const handleSocialLogin = (provider: "google" | "facebook" | "apple") => {};
 
   const navigateToSignup = () => {
     router.push("/(auth)/signup");
+  };
+  const navigateToForgotPassword = () => {
+    router.push("/(auth)/forgot-password");
   };
 
   const goBack = () => {
@@ -448,6 +447,7 @@ export default function LoginScreen() {
           <AnimatedTouchableOpacity
             className="items-end mb-6"
             entering={FadeInUp.delay(600).duration(800)}
+            onPress={navigateToForgotPassword}
           >
             <Text className="text-primary text-md font-semibold">
               Forgot Password?
