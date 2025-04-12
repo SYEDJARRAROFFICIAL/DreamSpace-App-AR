@@ -416,7 +416,7 @@ export default function LoginScreen() {
               onPressOut={() => (buttonScale.value = withTiming(1))}
             >
               <Text className="text-common-white text-lg font-semibold">
-                {true ? <Loader /> : "Sign In"}
+                {isLoading ? <Loader /> : "Sign In"}
               </Text>
             </AnimatedPressable>
           </Animated.View>

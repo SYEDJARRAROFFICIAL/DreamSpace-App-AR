@@ -1,7 +1,0 @@
-{"level":"error","message":"Operational error: Not authorized, please log in","timestamp":"2025-04-05 22:20:04"}
-{"level":"error","message":"Operational error: Can't find /api/v1/login on this server!","timestamp":"2025-04-05 22:20:17"}
-{"level":"error","message":"Operational error: Can't find /api/v1/auth/login on this server!","timestamp":"2025-04-05 22:20:30"}
-{"level":"error","message":"Operational error: Can't find /api/v1/auth/login on this server!","timestamp":"2025-04-05 22:20:41"}
-{"level":"error","message":"Operational error: Invalid email or password","timestamp":"2025-04-05 22:21:12"}
-{"level":"error","message":"Operational error: Invalid OTP","timestamp":"2025-04-05 22:22:03"}
-{"level":"error","message":"Operational error: Not authorized, please log in","timestamp":"2025-04-05 22:22:43"}

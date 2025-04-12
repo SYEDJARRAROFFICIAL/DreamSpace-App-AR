@@ -1,0 +1,36 @@
+{"level":"info","message":"Cloudinary configured successfully","timestamp":"2025-04-12 22:51:58"}
+{"level":"info","message":"Server running on port 5000","timestamp":"2025-04-12 22:51:58"}
+{"level":"info","message":"MongoDB Connected at cluster0-shard-00-00.31aia.mongodb.net","timestamp":"2025-04-12 22:52:00"}
+{"level":"info","message":"POST /api/v1/auth/login","timestamp":"2025-04-12 22:53:34"}
+{"level":"warn","message":"Login failed: Incorrect password for adanghuman23@gmail.com","timestamp":"2025-04-12 22:53:35"}
+{"level":"error","message":"Operational error: Invalid email or password","timestamp":"2025-04-12 22:53:35"}
+{"level":"info","message":"POST /api/v1/auth/login","timestamp":"2025-04-12 22:53:43"}
+{"level":"warn","message":"Login failed: Incorrect password for adanghuman23@gmail.com","timestamp":"2025-04-12 22:53:44"}
+{"level":"error","message":"Operational error: Invalid email or password","timestamp":"2025-04-12 22:53:44"}
+{"level":"info","message":"POST /api/v1/auth/login","timestamp":"2025-04-12 22:53:47"}
+{"level":"info","message":"User logged in: adanghuman23@gmail.com","timestamp":"2025-04-12 22:53:48"}
+{"level":"info","message":"POST /api/v1/auth/login","timestamp":"2025-04-12 22:54:00"}
+{"level":"info","message":"User logged in: adanghuman23@gmail.com","timestamp":"2025-04-12 22:54:00"}
+{"level":"info","message":"POST /api/v1/auth/login","timestamp":"2025-04-12 22:54:06"}
+{"level":"info","message":"User logged in: adanghuman23@gmail.com","timestamp":"2025-04-12 22:54:07"}
+{"level":"info","message":"POST /api/v1/auth/login","timestamp":"2025-04-12 22:54:57"}
+{"level":"info","message":"User logged in: adanghuman23@gmail.com","timestamp":"2025-04-12 22:54:58"}
+{"level":"info","message":"POST /api/v1/auth/login","timestamp":"2025-04-12 22:55:01"}
+{"level":"info","message":"User logged in: adanghuman23@gmail.com","timestamp":"2025-04-12 22:55:02"}
+{"level":"info","message":"POST /api/v1/auth/logout","timestamp":"2025-04-12 22:55:05"}
+{"level":"info","message":"Logout request body: {\"refreshToken\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY3ZjdjOWM2MDY5OGIxNTY1MzlmMzE5NyIsImlhdCI6MTc0NDQ4MDUwMiwiZXhwIjoxNzQ1MDg1MzAyfQ.ubpjjghtjxJsM0NBUi1o_xLKKFPMNcSQuz2XkCzUSSM\"}","timestamp":"2025-04-12 22:55:05"}
+{"level":"info","message":"User logged out and refresh token revoked","timestamp":"2025-04-12 22:55:05"}
+{"level":"info","message":"POST /api/v1/auth/login","timestamp":"2025-04-12 23:05:43"}
+{"level":"info","message":"User logged in: adanghuman23@gmail.com","timestamp":"2025-04-12 23:05:44"}
+{"level":"info","message":"POST /api/v1/auth/login","timestamp":"2025-04-12 23:06:02"}
+{"level":"info","message":"User logged in: adanghuman23@gmail.com","timestamp":"2025-04-12 23:06:02"}
+{"level":"info","message":"POST /api/v1/auth/login","timestamp":"2025-04-12 23:08:11"}
+{"level":"info","message":"User logged in: Adanghuman23@gmail.com","timestamp":"2025-04-12 23:08:11"}
+{"level":"info","message":"POST /api/v1/auth/login","timestamp":"2025-04-12 23:09:20"}
+{"level":"info","message":"User logged in: Adanghuman23@gmail.com","timestamp":"2025-04-12 23:09:21"}
+{"level":"info","message":"POST /api/v1/auth/login","timestamp":"2025-04-12 23:11:16"}
+{"level":"info","message":"User logged in: Adanghuman23@gmail.com","timestamp":"2025-04-12 23:11:16"}
+{"level":"info","message":"POST /api/v1/auth/login","timestamp":"2025-04-12 23:27:15"}
+{"level":"info","message":"User logged in: Adanghuman23@gmail.com","timestamp":"2025-04-12 23:27:15"}
+{"level":"info","message":"POST /api/v1/auth/login","timestamp":"2025-04-12 23:27:54"}
+{"level":"info","message":"User logged in: adanghuman23@gmail.com","timestamp":"2025-04-12 23:27:55"}
