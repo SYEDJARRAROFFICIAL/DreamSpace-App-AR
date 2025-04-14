@@ -110,7 +110,7 @@ export const signup = tryCatch(async (req, res, next) => {
 
   res.status(200).json({
     status: "success",
-    message: "OTP sent to your email. Please verify.",
+    message: "6-digit OTP sent to your email. Please verify.",
     token,
     customer: newCustomer,
   });
