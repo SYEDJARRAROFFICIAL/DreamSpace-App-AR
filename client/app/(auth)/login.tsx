@@ -29,6 +29,7 @@ import SocialAuthButton from "@/components/ui/SocialAuthButton";
 import OrDivider from "@/components/ui/OrDivider";
 import { useAuthStore } from "@/store/authStore";
 import Loader from "@/components/ui/Loader";
+import { useToast } from "@/components/ui/Toast/ToastManager";
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -38,6 +39,7 @@ const AnimatedTouchableOpacity =
 export default function LoginScreen() {
   const { isDark } = useTheme();
   const { login, isLoading } = useAuthStore();
+  const toast = useToast();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -111,6 +113,7 @@ export default function LoginScreen() {
       const result = await login(email, password);
       if (!result.success) {
         setTimeout(() => {}, 10000);
+        toast.show("Login successful!", "success", 3000);
       } else {
         setEmailError(result.error || "Login failed");
       }

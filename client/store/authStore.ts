@@ -142,7 +142,7 @@ export const useAuthStore = create<AuthState>()(
           return { success: true };
         } catch (error: any) {
           set({ isLoading: false });
-          console.error(error);
+          // console.error(error);
           return { success: false, error: error.message };
         }
       },

@@ -6,6 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { ThemeProvider, useTheme } from "@/context/ThemeContext";
 import { CartProvider } from "@/context/CartContext";
 import { WishlistProvider } from "@/context/WishlistContext";
+import { ToastProvider } from "@/components/ui/Toast/ToastManager";
 
 declare global {
   interface Window {
@@ -49,7 +50,9 @@ export default function RootLayout() {
       <ThemeProvider>
         <CartProvider>
           <WishlistProvider>
-            <ThemedSafeAreaView />
+            <ToastProvider>
+              <ThemedSafeAreaView />
+            </ToastProvider>
           </WishlistProvider>
         </CartProvider>
       </ThemeProvider>
