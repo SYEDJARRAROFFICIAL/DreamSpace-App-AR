@@ -155,3 +155,23 @@ export const logoutApi = async () => {
     throw new Error(error.message);
   }
 };
+export const googleLoginApi = async (idToken: string) => {
+  try {
+    const response = await fetch(
+      "http://192.168.100.7:5000/api/v1/auth/google-login",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken }),
+      }
+    );
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.message || "Google login error");
+    }
+    return data;
+  } catch (error: any) {
+    throw new Error(error.message);
+  }
+};

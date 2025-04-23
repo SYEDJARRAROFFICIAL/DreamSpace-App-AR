@@ -2,6 +2,7 @@ import Product from "../models/product.model.js";
 import AppError from "../utils/appError.js";
 import tryCatch from "../utils/tryCatch.js";
 import logger from "../utils/logger.js";
+import Category from "../models/category.model.js";
 
 export const createProduct = tryCatch(async (req, res, next) => {
   const {
@@ -58,65 +59,78 @@ export const createProduct = tryCatch(async (req, res, next) => {
   });
 });
 
-export const getAllProducts = tryCatch(async (req, res, next) => {
-  const {
-    page = 1,
-    limit = 20,
-    category,
-    brand,
-    isFeatured,
-    isNew,
-    isCarousel,
-    sort,
-    keyword,
-  } = req.query;
+export const getProducts = async (req, res) => {
+  console.log("Fetching products...");
 
-  const query = {};
+  try {
+    const {
+      page = 1,
+      limit = 12,
+      keyword = "",
+      category,
+      brand,
+      isFeatured,
+      isCarousel,
+      isNew,
+      sort,
+    } = req.query;
 
-  // Filtering
-  if (category) query.category = category;
-  if (brand) query.brand = brand;
-  if (isFeatured) query.isFeatured = isFeatured === "true";
-  if (isNew) query.isNew = isNew === "true";
-  if (isCarousel) query.isCarousel = isCarousel === "true";
+    const filters = {};
 
-  if (keyword) {
-    query.$text = { $search: keyword };
-  }
+    // Search
+    if (keyword) {
+      filters.$text = { $search: keyword };
+    }
 
-  // Sorting
-  let sortOption = { createdAt: -1 }; // Default: newest first
-  if (sort === "price_asc") sortOption = { finalPrice: 1 };
-  else if (sort === "price_desc") sortOption = { finalPrice: -1 };
-  else if (sort === "sales") sortOption = { sales: -1 };
-  else if (sort === "rating") sortOption = { "ratings.average": -1 };
+    // Filters
+    if (category) {
+      filters.category = category;
+    }
+    if (brand) {
+      filters.brand = brand;
+    }
+    if (isFeatured) {
+      filters.isFeatured = isFeatured === "true";
+    }
+    if (isCarousel) {
+      filters.isCarousel = isCarousel === "true";
+    }
+    if (isNew) {
+      filters.isNew = isNew === "true";
+    }
 
-  const skip = (page - 1) * limit;
+    // Sorting logic
+    let sortOption = { createdAt: -1 }; // default: newest first
+    if (sort === "price_low") sortOption = { price: 1 };
+    if (sort === "price_high") sortOption = { price: -1 };
+    if (sort === "newest") sortOption = { createdAt: -1 };
+    if (sort === "oldest") sortOption = { createdAt: 1 };
 
-  const [products, total] = await Promise.all([
-    Product.find(query)
+    const skip = (Number(page) - 1) * Number(limit);
+
+    const products = await Product.find(filters)
+      .populate("category", "name")
       .sort(sortOption)
       .skip(skip)
-      .limit(Number(limit))
-      .select("-__v"),
-    Product.countDocuments(query),
-  ]);
+      .limit(Number(limit));
 
-  logger.info(
-    `Fetched ${
-      products.length
-    } products | Page: ${page} | Query: ${JSON.stringify(query)}`
-  );
+    const total = await Product.countDocuments(filters);
 
-  res.status(200).json({
-    status: "success",
-    results: products.length,
-    total,
-    page: Number(page),
-    totalPages: Math.ceil(total / limit),
-    data: products,
-  });
-});
+    res.status(200).json({
+      success: true,
+      total,
+      page: Number(page),
+      pages: Math.ceil(total / limit),
+      products,
+    });
+  } catch (err) {
+    console.error("Error in getProducts:", err);
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch products",
+    });
+  }
+};
 
 export const getProductById = tryCatch(async (req, res, next) => {
   const { id } = req.params;

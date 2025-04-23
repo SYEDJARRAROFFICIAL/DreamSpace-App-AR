@@ -55,7 +55,7 @@ export default function SplashScreen() {
         duration: 500,
         easing: Easing.out(Easing.quad),
       });
-      router.replace("/(auth)/login");
+      router.replace("/(tabs)");
     }, 3000);
 
     return () => clearTimeout(timer);

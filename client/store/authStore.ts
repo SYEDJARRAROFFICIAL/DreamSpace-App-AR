@@ -9,6 +9,7 @@ import {
   resetPasswordApi,
   verifyResetOTPApi,
   logoutApi,
+  googleLoginApi,
 } from "@/api/auth";
 import { Customer } from "@/types";
 
@@ -25,6 +26,9 @@ type AuthState = {
     username: string,
     email: string,
     password: string
+  ) => Promise<{ success: boolean; error?: string }>;
+  googleLogin: (
+    idToken: string
   ) => Promise<{ success: boolean; error?: string }>;
   login: (
     email: string,
@@ -109,6 +113,31 @@ export const useAuthStore = create<AuthState>()(
           set({
             isAuthenticated: true,
             token: data.token,
+            customer: data.customer,
+            isLoading: false,
+          });
+
+          return { success: true };
+        } catch (error: any) {
+          set({ isLoading: false });
+          console.error(error);
+          return { success: false, error: error.message };
+        }
+      },
+      googleLogin: async (idToken: string) => {
+        set({ isLoading: true });
+        try {
+          const data = await googleLoginApi(idToken);
+
+          await SecureStore.setItemAsync(
+            "customer",
+            JSON.stringify(data.customer)
+          );
+          await SecureStore.setItemAsync("token", data.accessToken);
+          await SecureStore.setItemAsync("refreshToken", data.refreshToken);
+          set({
+            isAuthenticated: true,
+            token: data.accessToken,
             customer: data.customer,
             isLoading: false,
           });

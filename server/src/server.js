@@ -28,7 +28,7 @@ app.use((req, res, next) => {
 
 // Routes
 app.use("/api/v1/auth", authRoutes);
-app.use("/api/v1/product", productRoutes);
+app.use("/api/v1/products", productRoutes);
 app.use("/api/v1/cart", cartRoutes);
 
 // Handle undefined routes
@@ -44,4 +44,3 @@ app.listen(PORT, () => {
   console.log(chalk.green.bold(`Server running on port ${PORT}`));
   logger.info(`Server running on port ${PORT}`);
 });
-

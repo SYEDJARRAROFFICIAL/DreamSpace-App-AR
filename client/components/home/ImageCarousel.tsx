@@ -13,6 +13,7 @@ import { BlurView } from "expo-blur";
 import clsx from "clsx";
 import { useTheme } from "@/context/ThemeContext";
 import Colors from "@/constants/Colors";
+import { useProductStore } from "@/store/productStore";
 
 const { width } = Dimensions.get("window");
 const IMAGE_WIDTH = width * 0.75;
@@ -37,12 +38,26 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
   const flatListRef = useRef<FlatList>(null);
   const autoPlayRef = useRef<NodeJS.Timeout | null>(null);
   const activeIndexRef = useRef(activeIndex);
+  const { products, fetchProducts, isLoading } = useProductStore();
+  const [carouselImages, setCarouselImages] = useState<string[]>([]);
 
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {
       scrollX.value = event.contentOffset.x;
     },
   });
+
+  useEffect(() => {
+    fetchProducts("?limit=5");
+  }, []);
+
+  useEffect(() => {
+    if (products?.length) {
+      const imgs = products.map((p) => p.images?.[0]?.url).filter(Boolean);
+      console.log(imgs);
+      setCarouselImages(imgs as string[]);
+    }
+  }, [products]);
 
   useEffect(() => {
     activeIndexRef.current = activeIndex;
@@ -79,7 +94,7 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
     <View className="w-full my-5" style={{ height: IMAGE_HEIGHT + 40 }}>
       <Animated.FlatList
         ref={flatListRef}
-        data={images}
+        data={carouselImages}
         horizontal
         showsHorizontalScrollIndicator={false}
         keyExtractor={(_, index) => index.toString()}
@@ -124,7 +139,7 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
           shadowRadius: 8,
         }}
       >
-        {images.map((_, index) => (
+        {carouselImages.map((_, index) => (
           <Pressable
             key={index}
             onPress={() => scrollToIndex(index)}

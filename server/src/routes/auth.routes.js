@@ -1,6 +1,7 @@
 import express from "express";
 import {
   forgotPassword,
+  googleLogin,
   login,
   logout,
   refreshToken,
@@ -20,6 +21,7 @@ import {
   validateForgotPassword,
 } from "../middlewares/validator.js";
 import { apiLimiter, authLimiter } from "../middlewares/rateLimiter.js";
+import passport from "passport";
 
 const router = express.Router();
 
@@ -47,5 +49,12 @@ router.post(
   verifyResetOTP
 );
 router.post("/reset-password", authLimiter, resetPassword);
+
+router.post(
+  "/google-login",
+  authLimiter,
+  passport.authenticate("google-id-token", { session: false }),
+  googleLogin
+);
 
 export default router;

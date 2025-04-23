@@ -16,17 +16,6 @@ export interface Customer {
   password?: string;
 }
 
-export interface Product {
-  id: string;
-  name: string;
-  price: number;
-  image: string;
-  category: string;
-  description: string;
-  rating: number;
-  isNew?: boolean;
-}
-
 export interface Category {
   id: string;
   name: string;
@@ -39,3 +28,16 @@ export interface CartItem {
 }
 
 export type ThemeType = "light" | "dark";
+
+export type Product = {
+  _id: string;
+  name: string;
+  slug: string;
+  price: number;
+  description: string;
+  category: string;
+  images: { url: string; public_id: string }[];
+  isFeatured: boolean;
+  isNew: boolean;
+  createdAt: string;
+};

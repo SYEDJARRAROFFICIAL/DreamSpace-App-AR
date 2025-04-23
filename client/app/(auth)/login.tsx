@@ -22,7 +22,8 @@ import Animated, {
   FadeInDown,
   FadeInUp,
 } from "react-native-reanimated";
-
+import { useGoogleAuth } from "@/utils/GoogleAuthHelper";
+import Constants from "expo-constants";
 import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
 import SocialAuthButton from "@/components/ui/SocialAuthButton";
@@ -41,6 +42,10 @@ export default function LoginScreen() {
   const { login, isLoading } = useAuthStore();
   const toast = useToast();
 
+  // Google Auth
+  const webClientId = Constants.expoConfig?.extra?.webClientId;
+  const { request, response, promptAsync } = useGoogleAuth();
+  const googleLogin = useAuthStore((state) => state.googleLogin);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -79,19 +84,28 @@ export default function LoginScreen() {
     return () => clearInterval(pulse);
   }, []);
 
+  useEffect(() => {
+    if (response?.type === "success") {
+      const id_token = (response.authentication as any)?.id_token;
+      googleLogin(id_token);
+    }
+  }, [response]);
+
   const validateEmail = (text: string) => {
-    setEmail(text);
-    if (!text.trim()) return setEmailError("Email is required"), false;
-    if (!/^\S+@\S+\.\S+$/.test(text))
+    const trimmed = text.trim();
+    setEmail(trimmed);
+    if (!trimmed) return setEmailError("Email is required"), false;
+    if (!/^\S+@\S+\.\S+$/.test(trimmed))
       return setEmailError("Enter a valid email"), false;
     setEmailError("");
     return true;
   };
 
   const validatePassword = (text: string) => {
-    setPassword(text);
-    if (!text.trim()) return setPasswordError("Password is required"), false;
-    if (text.length < 6) return setPasswordError("Min 6 characters"), false;
+    const trimmed = text.trim();
+    setPassword(trimmed);
+    if (!trimmed) return setPasswordError("Password is required"), false;
+    if (trimmed.length < 6) return setPasswordError("Min 6 characters"), false;
     setPasswordError("");
     return true;
   };
@@ -111,8 +125,7 @@ export default function LoginScreen() {
 
     try {
       const result = await login(email, password);
-      if (!result.success) {
-        setTimeout(() => {}, 10000);
+      if (result.success) {
         toast.show("Login successful!", "success", 3000);
       } else {
         setEmailError(result.error || "Login failed");
@@ -365,7 +378,7 @@ export default function LoginScreen() {
                 className="p-1"
               >
                 {showPassword ? (
-                  <EyeOff
+                  <Eye
                     size={20}
                     color={
                       isDark
@@ -374,7 +387,7 @@ export default function LoginScreen() {
                     }
                   />
                 ) : (
-                  <Eye
+                  <EyeOff
                     size={20}
                     color={
                       isDark
@@ -433,7 +446,7 @@ export default function LoginScreen() {
           >
             <SocialAuthButton
               provider="google"
-              onPress={() => {}}
+              onPress={() => promptAsync()}
               delay={850}
             />
             <SocialAuthButton

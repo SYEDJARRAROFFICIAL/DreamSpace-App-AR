@@ -6,6 +6,7 @@ import jwt from "jsonwebtoken";
 import logger from "../utils/logger.js";
 import RefreshToken from "../models/refreshToken.model.js";
 import tryCatch from "../utils/tryCatch.js";
+import passport from "passport";
 
 //access token
 const generateAccessToken = (id) => {
@@ -26,6 +27,34 @@ const generateRefreshToken = async (id) => {
   });
   return refreshToken;
 };
+
+export const googleLogin = tryCatch(async (req, res, next) => {
+  const user = req.user;
+
+  if (!user) {
+    logger.warn("Google login failed: No user found in request");
+    return next(new AppError("User not found", 400));
+  }
+
+  const accessToken = generateAccessToken(user._id);
+  const refreshToken = await generateRefreshToken(user._id);
+
+  logger.info(`User logged in via Google: ${user.email}`);
+
+  res.status(200).json({
+    status: "success",
+    message: "Google login successful",
+    accessToken,
+    refreshToken,
+    customer: {
+      id: user._id,
+      username: user.username,
+      email: user.email,
+      avatar: user.avatar,
+      isVerified: user.isVerified,
+    },
+  });
+});
 
 export const login = tryCatch(async (req, res, next) => {
   const { email, password } = req.body;

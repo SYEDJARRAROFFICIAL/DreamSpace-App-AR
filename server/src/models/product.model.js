@@ -18,20 +18,12 @@ const productSchema = new mongoose.Schema(
       required: [true, "Product price is required"],
       min: [0, "Price must be a positive value"],
     },
-
-    finalPrice: {
-      type: Number,
-      min: [0, "Final price must be a positive value"],
-    },
     stock: {
       type: Number,
       required: [true, "Stock quantity is required"],
       min: [0, "Stock cannot be negative"],
     },
-    inStock: {
-      type: Boolean,
-      default: true,
-    },
+
     category: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Category",
@@ -63,21 +55,17 @@ const productSchema = new mongoose.Schema(
     tags: {
       type: [String],
       default: [],
-      index: true, // Optimized search performance
+      index: true,
     },
     isFeatured: {
       type: Boolean,
       default: false,
     },
-    isPublished: {
-      type: Boolean,
-      default: true,
-    },
     isCarousel: {
       type: Boolean,
       default: false,
     },
-    isRecent: {
+    isNew: {
       type: Boolean,
       default: false,
     },
