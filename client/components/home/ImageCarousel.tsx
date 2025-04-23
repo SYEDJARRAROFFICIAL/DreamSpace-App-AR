@@ -54,7 +54,7 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
   useEffect(() => {
     if (products?.length) {
       const imgs = products.map((p) => p.images?.[0]?.url).filter(Boolean);
-      console.log(imgs);
+      // console.log(imgs);
       setCarouselImages(imgs as string[]);
     }
   }, [products]);
