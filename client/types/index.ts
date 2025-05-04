@@ -36,8 +36,15 @@ export type Product = {
   price: number;
   description: string;
   category: string;
-  images: { url: string; public_id: string }[];
+  images: Array<{url: string}>;
+  image: string;
   isFeatured: boolean;
-  isNew: boolean;
+  isRecent: boolean;
   createdAt: string;
+  updatedAt: string;
+  isCarousel: boolean;
+  ratings: {
+    average: number;
+    count: number;
+  };
 };

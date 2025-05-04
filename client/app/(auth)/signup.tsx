@@ -209,6 +209,7 @@ export default function SignupScreen() {
     }
 
     const result = await signup(username, email, password);
+    console.log("Signup result:", result);
 
     if (result.success) {
       Alert.alert("Success", "Account created successfully!");
@@ -416,8 +417,8 @@ export default function SignupScreen() {
                   usernameFocused
                     ? Colors.primary
                     : isDark
-                    ? Colors.dark.secondaryText
-                    : Colors.light.secondaryText
+                      ? Colors.dark.secondaryText
+                      : Colors.light.secondaryText
                 }
                 className="mr-3"
               />
@@ -533,8 +534,8 @@ export default function SignupScreen() {
                   emailFocused
                     ? Colors.primary
                     : isDark
-                    ? Colors.dark.secondaryText
-                    : Colors.light.secondaryText
+                      ? Colors.dark.secondaryText
+                      : Colors.light.secondaryText
                 }
                 className="mr-3"
               />
@@ -613,8 +614,8 @@ export default function SignupScreen() {
                   passwordFocused
                     ? Colors.primary
                     : isDark
-                    ? Colors.dark.secondaryText
-                    : Colors.light.secondaryText
+                      ? Colors.dark.secondaryText
+                      : Colors.light.secondaryText
                 }
                 className="mr-3"
               />
@@ -705,8 +706,8 @@ export default function SignupScreen() {
                   passwordFocused
                     ? Colors.primary
                     : isDark
-                    ? Colors.dark.secondaryText
-                    : Colors.light.secondaryText
+                      ? Colors.dark.secondaryText
+                      : Colors.light.secondaryText
                 }
                 className="mr-3"
               />

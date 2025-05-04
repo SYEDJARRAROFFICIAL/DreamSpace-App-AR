@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, {useState} from "react";
 import {
   View,
   Text,
@@ -11,8 +11,8 @@ import {
   ScrollView,
   Alert,
 } from "react-native";
-import { router } from "expo-router";
-import { Mail, ArrowLeft } from "lucide-react-native";
+import {router} from "expo-router";
+import {Mail, ArrowLeft} from "lucide-react-native";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -24,18 +24,18 @@ import Animated, {
   FadeInUp,
   interpolateColor,
 } from "react-native-reanimated";
-import { useTheme } from "../../context/ThemeContext";
+import {useTheme} from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
-import { useAuthStore } from "@/store/authStore";
+import {useAuthStore} from "@/store/authStore";
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export default function ForgotPasswordScreen() {
-  const { isDark } = useTheme();
+  const {isDark} = useTheme();
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState("");
-  const { isLoading, forgotPassword } = useAuthStore();
+  const {isLoading, forgotPassword} = useAuthStore();
 
   // Animation values
   const emailFocus = useSharedValue(0);
@@ -60,11 +60,11 @@ export default function ForgotPasswordScreen() {
     const isValid = validateEmail(email);
     if (!isValid) {
       buttonScale.value = withSequence(
-        withTiming(1.05, { duration: 100 }),
-        withTiming(0.95, { duration: 100 }),
-        withTiming(1.05, { duration: 100 }),
-        withTiming(0.95, { duration: 100 }),
-        withTiming(1, { duration: 100 })
+        withTiming(1.05, {duration: 100}),
+        withTiming(0.95, {duration: 100}),
+        withTiming(1.05, {duration: 100}),
+        withTiming(0.95, {duration: 100}),
+        withTiming(1, {duration: 100})
       );
       return;
     }
@@ -73,7 +73,7 @@ export default function ForgotPasswordScreen() {
       Alert.alert("Error", result.error);
       return;
     }
-    useAuthStore.setState({ resetEmail: email });
+    useAuthStore.setState({resetEmail: email});
     Alert.alert(
       "Reset Email Sent",
       "Check your inbox for further instructions"
@@ -96,13 +96,11 @@ export default function ForgotPasswordScreen() {
     backgroundColor: isDark
       ? Colors.dark.inputBackground
       : Colors.light.inputBackground,
-    transform: [
-      { scale: withTiming(emailError ? 1.02 : 1, { duration: 200 }) },
-    ],
+    transform: [{scale: withTiming(emailError ? 1.02 : 1, {duration: 200})}],
   }));
 
   const buttonStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: buttonScale.value }],
+    transform: [{scale: buttonScale.value}],
     backgroundColor: isLoading ? Colors.primaryDark : Colors.primary,
   }));
 

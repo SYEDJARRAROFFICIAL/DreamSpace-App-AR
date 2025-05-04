@@ -1,5 +1,12 @@
-// src/api/auth.ts
+import axios from "axios";
 import * as SecureStore from "expo-secure-store";
+
+const api = axios.create({
+  baseURL: "http://192.168.100.7:3000/api/v1/auth",
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
 
 export const signupApi = async (
   username: string,
@@ -7,85 +14,39 @@ export const signupApi = async (
   password: string
 ) => {
   try {
-    const response = await fetch(
-      "http://192.168.100.7:5000/api/v1/auth/signup",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, email, password }),
-      }
-    );
-
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.message || "Signup error");
-    }
-    return data;
+    console.log("signupApi called with:", { username, email, password });
+    const response = await api.post("/signup", { username, email, password });
+    return response.data;
   } catch (error: any) {
-    throw new Error(error.message);
+    throw new Error(error.response?.data?.message || "Signup error");
   }
 };
 
 export const loginApi = async (email: string, password: string) => {
   try {
-    const response = await fetch(
-      "http://192.168.100.7:5000/api/v1/auth/login",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      }
-    );
-
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.message || "Login error");
-    }
-    return data;
+    console.log("Login API called with:", email, password);
+    const response = await api.post("/login", { email, password });
+    return response.data;
   } catch (error: any) {
-    throw new Error(error.message);
+    throw new Error(error.response?.data?.message || "Login error");
   }
 };
 
 export const verifyOTPApi = async (email: string, otp: string) => {
   try {
-    const response = await fetch(
-      "http://192.168.100.7:5000/api/v1/auth/verify-otp",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, otp }),
-      }
-    );
-
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.message || "Verify OTP error");
-    }
-    return data;
+    const response = await api.post("/verify-otp", { email, otp });
+    return response.data;
   } catch (error: any) {
-    throw new Error(error.message);
+    throw new Error(error.response?.data?.message || "Verify OTP error");
   }
 };
 
 export const forgotPasswordApi = async (email: string) => {
   try {
-    const response = await fetch(
-      "http://192.168.100.7:5000/api/v1/auth/forgot-password",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      }
-    );
-
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.message || "Forgot password error");
-    }
-    return data;
+    const response = await api.post("/forgot-password", { email });
+    return response.data;
   } catch (error: any) {
-    throw new Error(error.message);
+    throw new Error(error.response?.data?.message || "Forgot password error");
   }
 };
 
@@ -95,83 +56,41 @@ export const resetPasswordApi = async (
   confirmPassword: string
 ) => {
   try {
-    const data = await fetch(
-      "http://192.168.100.7:5000/api/v1/auth/reset-password",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, confirmPassword }),
-      }
-    );
-    if (!data.ok) {
-      const errorData = await data.json();
-      throw new Error(errorData.message || "Reset password error");
-    }
-    return await data.json();
+    const response = await api.post("/reset-password", {
+      email,
+      password,
+      confirmPassword,
+    });
+    return response.data;
   } catch (error: any) {
-    throw new Error(error.message);
+    throw new Error(error.response?.data?.message || "Reset password error");
   }
 };
 
 export const verifyResetOTPApi = async (email: string, otp: string) => {
   try {
-    const response = await fetch(
-      "http://192.168.100.7:5000/api/v1/auth/verify-reset-otp",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, otp }),
-      }
-    );
-
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.message || "Reset OTP error");
-    }
-    return data;
+    const response = await api.post("/verify-reset-otp", { email, otp });
+    return response.data;
   } catch (error: any) {
-    throw new Error(error.message);
+    throw new Error(error.response?.data?.message || "Reset OTP error");
   }
 };
 
 export const logoutApi = async () => {
   try {
-    const response = await fetch(
-      "http://192.168.100.7:5000/api/v1/auth/logout",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          refreshToken: await SecureStore.getItemAsync("refreshToken"),
-        }),
-      }
-    );
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.message || "Logout error");
-    }
-    return data;
+    const refreshToken = await SecureStore.getItemAsync("refreshToken");
+    const response = await api.post("/logout", { refreshToken });
+    return response.data;
   } catch (error: any) {
-    throw new Error(error.message);
+    throw new Error(error.response?.data?.message || "Logout error");
   }
 };
+
 export const googleLoginApi = async (idToken: string) => {
   try {
-    const response = await fetch(
-      "http://192.168.100.7:5000/api/v1/auth/google-login",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken }),
-      }
-    );
-
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.message || "Google login error");
-    }
-    return data;
+    const response = await api.post("/google-login", { idToken });
+    return response.data;
   } catch (error: any) {
-    throw new Error(error.message);
+    throw new Error(error.response?.data?.message || "Google login error");
   }
 };

@@ -1,44 +1,50 @@
-import React, { useEffect, useRef, useState } from "react";
-import { View, Image, Dimensions, FlatList, Pressable } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
+import React, {useEffect, useRef, useState} from "react";
+import {
+  View,
+  Image,
+  Dimensions,
+  FlatList,
+  Pressable,
+  Text,
+  ScrollView,
+} from "react-native";
+import {LinearGradient} from "expo-linear-gradient";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
   interpolate,
-  withSpring,
   useAnimatedScrollHandler,
   Extrapolate,
 } from "react-native-reanimated";
-import { BlurView } from "expo-blur";
+import {BlurView} from "expo-blur";
 import clsx from "clsx";
-import { useTheme } from "@/context/ThemeContext";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import {useTheme} from "@/context/ThemeContext";
 import Colors from "@/constants/Colors";
-import { useProductStore } from "@/store/productStore";
+import {useProductStore} from "@/store/productStore";
 
-const { width } = Dimensions.get("window");
+const {width} = Dimensions.get("window");
 const IMAGE_WIDTH = width * 0.75;
 const IMAGE_HEIGHT = IMAGE_WIDTH * 0.6;
 const IMAGE_GAP = 16;
 const VISIBLE_OFFSET = (width - IMAGE_WIDTH) / 2;
 
 interface ImageCarouselProps {
-  images: string[];
   autoPlay?: boolean;
   interval?: number;
 }
 
 const ImageCarousel: React.FC<ImageCarouselProps> = ({
-  images,
   autoPlay = true,
   interval = 3500,
 }) => {
-  const isDark = useTheme();
+  const {isDark} = useTheme();
   const [activeIndex, setActiveIndex] = useState(0);
   const scrollX = useSharedValue(0);
   const flatListRef = useRef<FlatList>(null);
-  const autoPlayRef = useRef<NodeJS.Timeout | null>(null);
+  const autoPlayRef = useRef<number | null>(null);
   const activeIndexRef = useRef(activeIndex);
-  const { products, fetchProducts, isLoading } = useProductStore();
+  const {products, fetchProducts, isLoading, error} = useProductStore();
   const [carouselImages, setCarouselImages] = useState<string[]>([]);
 
   const scrollHandler = useAnimatedScrollHandler({
@@ -48,60 +54,129 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
   });
 
   useEffect(() => {
-    fetchProducts("?limit=5");
-  }, []);
+    const initialize = async () => {
+      console.log("ImageCarousel: Clearing persisted state...");
+      await AsyncStorage.removeItem("product-store");
+      console.log("ImageCarousel: Fetching products...");
+      fetchProducts("?limit=50&isCarousel=true");
+    };
+    initialize();
+  }, [fetchProducts]);
 
   useEffect(() => {
     if (products?.length) {
-      const imgs = products.map((p) => p.images?.[0]?.url).filter(Boolean);
-      // console.log(imgs);
-      setCarouselImages(imgs as string[]);
+      console.log("ImageCarousel: Total products:", products.length);
+      const carouselProducts = products.filter((p) => {
+        const isCarousel = p.isCarousel === true; // Handle string "true"
+        console.log(
+          `Product ${p.name}: isCarousel=${
+            p.isCarousel
+          } (type: ${typeof p.isCarousel})`
+        );
+        return isCarousel;
+      });
+      console.log("ImageCarousel: Carousel products:", carouselProducts);
+      const imgs = carouselProducts
+        .map(
+          (p) =>
+            p.images?.[0]?.url ||
+            "https://via.placeholder.com/300x300?text=Fallback"
+        )
+        .filter((url): url is string => Boolean(url));
+      console.log("ImageCarousel: Carousel images:", imgs);
+      setCarouselImages(imgs);
+    } else {
+      console.log("ImageCarousel: No products available");
+      setCarouselImages([]);
     }
   }, [products]);
 
+  // Sync activeIndex with ref for autoPlay
   useEffect(() => {
     activeIndexRef.current = activeIndex;
   }, [activeIndex]);
 
+  // Handle autoPlay
   useEffect(() => {
-    if (autoPlay && images.length > 1) {
+    if (autoPlay && carouselImages.length > 1) {
       startAutoPlay();
     }
     return () => stopAutoPlay();
-  }, [autoPlay, images.length, activeIndex]);
+  }, [autoPlay, carouselImages.length, activeIndex]);
 
   const startAutoPlay = () => {
     stopAutoPlay();
     autoPlayRef.current = setInterval(() => {
-      const nextIndex = (activeIndexRef.current + 1) % images.length;
+      const nextIndex = (activeIndexRef.current + 1) % carouselImages.length;
       scrollToIndex(nextIndex);
     }, interval);
   };
 
   const stopAutoPlay = () => {
-    autoPlayRef.current && clearInterval(autoPlayRef.current);
-    autoPlayRef.current = null;
+    if (autoPlayRef.current) {
+      clearInterval(autoPlayRef.current);
+      autoPlayRef.current = null;
+    }
   };
 
   const scrollToIndex = (index: number) => {
-    if (flatListRef.current && index >= 0 && index < images.length) {
-      flatListRef.current.scrollToIndex({ index, animated: true });
+    if (flatListRef.current && index >= 0 && index < carouselImages.length) {
+      flatListRef.current.scrollToIndex({index, animated: true});
       setActiveIndex(index);
     }
   };
 
+  // Loading state
+  if (isLoading) {
+    return (
+      <View
+        className="w-full my-5 justify-center items-center"
+        style={{height: IMAGE_HEIGHT + 40}}
+      >
+        <View className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+      </View>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <View
+        className="w-full my-5 justify-center items-center"
+        style={{height: IMAGE_HEIGHT + 40}}
+      >
+        <Text className="text-red-500">{error}</Text>
+        <Pressable onPress={() => fetchProducts("?limit=50")} className="mt-2">
+          <Text className="text-primary">Retry</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  // Empty state
+  if (!carouselImages.length) {
+    return (
+      <View
+        className="w-full my-5 justify-center items-center"
+        style={{height: IMAGE_HEIGHT + 40}}
+      >
+        <Text className="text-gray-500">No carousel products available</Text>
+      </View>
+    );
+  }
+
   return (
-    <View className="w-full my-5" style={{ height: IMAGE_HEIGHT + 40 }}>
+    <View className="w-full my-5" style={{height: IMAGE_HEIGHT + 40}}>
       <Animated.FlatList
         ref={flatListRef}
         data={carouselImages}
         horizontal
         showsHorizontalScrollIndicator={false}
         keyExtractor={(_, index) => index.toString()}
-        renderItem={({ item, index }) => (
+        renderItem={({item, index}) => (
           <CarouselItem item={item} index={index} scrollX={scrollX} />
         )}
-        ItemSeparatorComponent={() => <View style={{ width: IMAGE_GAP }} />}
+        ItemSeparatorComponent={() => <View style={{width: IMAGE_GAP}} />}
         snapToInterval={IMAGE_WIDTH + IMAGE_GAP}
         snapToAlignment="start"
         decelerationRate="fast"
@@ -111,14 +186,16 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
           offset: (IMAGE_WIDTH + IMAGE_GAP) * index,
           index,
         })}
-        contentContainerStyle={{ paddingLeft: VISIBLE_OFFSET }}
+        contentContainerStyle={{paddingLeft: VISIBLE_OFFSET}}
         onScroll={scrollHandler}
         scrollEventThrottle={16}
         onMomentumScrollEnd={(event) => {
           const newIndex = Math.round(
             event.nativeEvent.contentOffset.x / (IMAGE_WIDTH + IMAGE_GAP)
           );
-          newIndex !== activeIndex && setActiveIndex(newIndex);
+          if (newIndex !== activeIndex) {
+            setActiveIndex(newIndex);
+          }
         }}
         onTouchStart={stopAutoPlay}
         onTouchEnd={() => autoPlay && startAutoPlay()}
@@ -126,46 +203,52 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
 
       <BlurView
         className={clsx(
-          "absolute bottom-4 self-center flex-row p-2 rounded-full overflow-hidden",
+          "absolute bottom-4 self-center p-2 rounded-full overflow-hidden",
           isDark ? "bg-[rgba(0,0,0,0.15)]" : "bg-[rgba(255,255,255,0.15)]"
         )}
         intensity={isDark ? 30 : 80}
         tint={isDark ? "dark" : "light"}
         style={{
-          // If needed, you can keep or adjust these shadow styles
           shadowColor: isDark ? Colors.dark.text : Colors.light.text,
-          shadowOffset: { width: 0, height: 2 },
+          shadowOffset: {width: 0, height: 2},
           shadowOpacity: 0.1,
           shadowRadius: 8,
         }}
       >
-        {carouselImages.map((_, index) => (
-          <Pressable
-            key={index}
-            onPress={() => scrollToIndex(index)}
-            className="mx-1.5 active:opacity-70"
-          >
-            <View className="relative items-center justify-center h-7 w-7">
-              <View
-                className={`
-            h-2 rounded-full absolute transition-all duration-300 
-            ${activeIndex === index ? "w-6" : "w-2"} 
-            ${isDark ? "bg-white/30" : "bg-light-border/30"}
-          `}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{paddingHorizontal: 8}}
+        >
+          <View className="flex-row">
+            {carouselImages.map((_, index) => (
+              <Pressable
+                key={index}
+                onPress={() => scrollToIndex(index)}
+                className="mx-1.5 active:opacity-70"
               >
-                <Animated.View
-                  key={`pagination-dot-${index}`}
-                  className={clsx(
-                    "absolute inset-0 rounded-full bg-primary shadow-lg shadow-primary/30",
-                    activeIndex !== index &&
-                      (isDark ? "bg-white/30" : "bg-black/30"),
-                    activeIndex !== index && "shadow-transparent"
-                  )}
-                />
-              </View>
-            </View>
-          </Pressable>
-        ))}
+                <View className="relative items-center justify-center h-7 w-7">
+                  <View
+                    className={`
+                h-2 rounded-full absolute transition-all duration-300 
+                ${activeIndex === index ? "w-6" : "w-2"} 
+                ${isDark ? "bg-white/30" : "bg-light-border/30"}
+              `}
+                  >
+                    <Animated.View
+                      className={clsx(
+                        "absolute inset-0 rounded-full bg-primary shadow-lg shadow-primary/30",
+                        activeIndex !== index &&
+                          (isDark ? "bg-white/30" : "bg-black/30"),
+                        activeIndex !== index && "shadow-transparent"
+                      )}
+                    />
+                  </View>
+                </View>
+              </Pressable>
+            ))}
+          </View>
+        </ScrollView>
       </BlurView>
     </View>
   );
@@ -204,7 +287,7 @@ const CarouselItem = ({
           Extrapolate.CLAMP
         ),
       },
-      { perspective: 1000 },
+      {perspective: 1000},
       {
         rotateY: `${interpolate(
           scrollX.value,
@@ -225,10 +308,10 @@ const CarouselItem = ({
   return (
     <Animated.View
       className="w-[300px] h-[180px] bg-white/10 rounded-3xl overflow-hidden justify-center items-center border border-white/15"
-      style={[{ width: IMAGE_WIDTH, height: IMAGE_HEIGHT }, animatedStyle]}
+      style={[{width: IMAGE_WIDTH, height: IMAGE_HEIGHT}, animatedStyle]}
     >
       <Image
-        source={{ uri: item }}
+        source={{uri: item}}
         className="w-full h-full"
         resizeMode="cover"
       />

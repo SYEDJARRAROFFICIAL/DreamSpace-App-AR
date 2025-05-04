@@ -1,13 +1,13 @@
 import React from "react";
-import { View, Text, Image, TouchableOpacity, Dimensions } from "react-native";
-import { Star, Heart, Scale } from "lucide-react-native";
-import { useTheme } from "../../context/ThemeContext";
+import {View, Text, Image, TouchableOpacity, Dimensions} from "react-native";
+import {Star, Heart, Scale} from "lucide-react-native";
+import {useTheme} from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
-import { Product } from "../../types";
+import {Product} from "../../types";
 import Badge from "../ui/Badge";
 import clsx from "clsx";
-import { useCart } from "@/context/CartContext";
-import { useWishlist } from "@/context/WishlistContext";
+import {useCart} from "@/context/CartContext";
+import {useWishlist} from "@/context/WishlistContext";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -16,7 +16,7 @@ import Animated, {
 
 const AnimatedHeart = Animated.createAnimatedComponent(Heart);
 
-const { width } = Dimensions.get("window");
+const {width} = Dimensions.get("window");
 const CARD_WIDTH = (width - 32) / 2 - 8;
 
 interface ProductCardProps {
@@ -30,9 +30,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onPress,
   className,
 }) => {
-  const { isDark } = useTheme();
-  const { addToCart } = useCart();
-  const { toggleWishlist, isInWishlist } = useWishlist();
+  const {isDark} = useTheme();
+  const {addToCart} = useCart();
+  const {toggleWishlist, isInWishlist} = useWishlist();
   const scale = useSharedValue(1);
   const heartScale = useSharedValue(1);
 
@@ -50,11 +50,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   };
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
+    transform: [{scale: scale.value}],
   }));
 
   const heartStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: heartScale.value }],
+    transform: [{scale: heartScale.value}],
   }));
   return (
     <Animated.View style={animatedStyle}>
@@ -68,16 +68,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         )}
         onPress={() => onPress(product)}
         activeOpacity={0.9}
-        style={{ width: CARD_WIDTH }}
+        style={{width: CARD_WIDTH}}
       >
         {/* Image Container */}
         <View className="w-full aspect-square relative bg-light-secondary/10">
           <Image
-            source={{ uri: product.image }}
+            source={{
+              uri:
+                product.images?.[0]?.url ||
+                "https://via.placeholder.com/300x300",
+            }}
             className="w-full h-full"
             resizeMode="cover"
           />
-          {product.isNew && (
+          {product.isRecent && (
             <View className="absolute top-2 left-2 z-10">
               <Badge label="NEW" variant="primary" size="small" />
             </View>
@@ -88,9 +92,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           >
             <AnimatedHeart
               size={20}
-              color={isInWishlist(product.id) ? Colors.common.error : "white"}
+              color={isInWishlist(product._id) ? Colors.common.error : "white"}
               fill={
-                isInWishlist(product.id) ? Colors.common.error : "transparent"
+                isInWishlist(product._id) ? Colors.common.error : "transparent"
               }
               style={heartStyle}
             />
@@ -126,7 +130,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                     : "text-light-secondary-text"
                 )}
               >
-                {product.rating.toFixed(1)}
+                {product.ratings?.average?.toFixed(1) || "0.0"}
               </Text>
             </View>
 
@@ -145,7 +149,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   isDark ? "text-dark-text" : "text-light-text"
                 )}
               >
-                {product.price.toLocaleString()}
+                {(product.price || 0).toLocaleString()}
               </Text>
             </View>
           </View>

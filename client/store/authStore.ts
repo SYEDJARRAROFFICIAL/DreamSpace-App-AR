@@ -1,5 +1,5 @@
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import {create} from "zustand";
+import {persist} from "zustand/middleware";
 import * as SecureStore from "expo-secure-store";
 import {
   signupApi,
@@ -11,7 +11,7 @@ import {
   logoutApi,
   googleLoginApi,
 } from "@/api/auth";
-import { Customer } from "@/types";
+import {Customer} from "@/types";
 
 type AuthState = {
   isLoading: boolean;
@@ -26,30 +26,30 @@ type AuthState = {
     username: string,
     email: string,
     password: string
-  ) => Promise<{ success: boolean; error?: string }>;
-  googleLogin: (
-    idToken: string
-  ) => Promise<{ success: boolean; error?: string }>;
+  ) => Promise<{success: boolean; error?: string}>;
+  // googleLogin: (
+  //   idToken: string
+  // ) => Promise<{ success: boolean; error?: string }>;
   login: (
     email: string,
     password: string
-  ) => Promise<{ success: boolean; error?: string }>;
+  ) => Promise<{success: boolean; error?: string}>;
   verifyOTP: (
     email: string,
     otp: string
-  ) => Promise<{ success: boolean; error?: string }>;
+  ) => Promise<{success: boolean; error?: string}>;
   forgotPassword: (
     email: string
-  ) => Promise<{ success: boolean; error?: string }>;
+  ) => Promise<{success: boolean; error?: string}>;
   resetPassword: (
     email: string,
     password: string,
     confirmPassword: string
-  ) => Promise<{ success: boolean; error?: string }>;
+  ) => Promise<{success: boolean; error?: string}>;
   verifyResetOTP: (
     email: string,
     otp: string
-  ) => Promise<{ success: boolean; error?: string }>;
+  ) => Promise<{success: boolean; error?: string}>;
 };
 
 export const useAuthStore = create<AuthState>()(
@@ -76,11 +76,11 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: async () => {
-        set({ isLoading: true });
+        set({isLoading: true});
         try {
           const data = await logoutApi();
           if (!data.success) {
-            set({ isLoading: false });
+            set({isLoading: false});
             return;
           }
           await SecureStore.deleteItemAsync("customer");
@@ -94,13 +94,13 @@ export const useAuthStore = create<AuthState>()(
             });
           }, 1000);
         } catch (error: any) {
-          set({ isLoading: false });
+          set({isLoading: false});
           console.error(error);
         }
       },
 
       signup: async (username: string, email: string, password: string) => {
-        set({ isLoading: true });
+        set({isLoading: true});
         try {
           const data = await signupApi(username, email, password);
 
@@ -117,40 +117,40 @@ export const useAuthStore = create<AuthState>()(
             isLoading: false,
           });
 
-          return { success: true };
+          return {success: true};
         } catch (error: any) {
-          set({ isLoading: false });
+          set({isLoading: false});
           console.error(error);
-          return { success: false, error: error.message };
+          return {success: false, error: error.message};
         }
       },
-      googleLogin: async (idToken: string) => {
-        set({ isLoading: true });
-        try {
-          const data = await googleLoginApi(idToken);
+      // googleLogin: async (idToken: string) => {
+      //   set({ isLoading: true });
+      //   try {
+      //     const data = await googleLoginApi(idToken);
 
-          await SecureStore.setItemAsync(
-            "customer",
-            JSON.stringify(data.customer)
-          );
-          await SecureStore.setItemAsync("token", data.accessToken);
-          await SecureStore.setItemAsync("refreshToken", data.refreshToken);
-          set({
-            isAuthenticated: true,
-            token: data.accessToken,
-            customer: data.customer,
-            isLoading: false,
-          });
+      //     await SecureStore.setItemAsync(
+      //       "customer",
+      //       JSON.stringify(data.customer)
+      //     );
+      //     await SecureStore.setItemAsync("token", data.accessToken);
+      //     await SecureStore.setItemAsync("refreshToken", data.refreshToken);
+      //     set({
+      //       isAuthenticated: true,
+      //       token: data.accessToken,
+      //       customer: data.customer,
+      //       isLoading: false,
+      //     });
 
-          return { success: true };
-        } catch (error: any) {
-          set({ isLoading: false });
-          console.error(error);
-          return { success: false, error: error.message };
-        }
-      },
+      //     return { success: true };
+      //   } catch (error: any) {
+      //     set({ isLoading: false });
+      //     console.error(error);
+      //     return { success: false, error: error.message };
+      //   }
+      // },
       login: async (email: string, password: string) => {
-        set({ isLoading: true });
+        set({isLoading: true});
         try {
           const data = await loginApi(email, password);
 
@@ -168,15 +168,15 @@ export const useAuthStore = create<AuthState>()(
             customer: data.customer,
             isLoading: false,
           });
-          return { success: true };
+          return {success: true};
         } catch (error: any) {
-          set({ isLoading: false });
+          set({isLoading: false});
           // console.error(error);
-          return { success: false, error: error.message };
+          return {success: false, error: error.message};
         }
       },
       verifyOTP: async (email: string, otp: string) => {
-        set({ isLoading: true });
+        set({isLoading: true});
         try {
           const data = await verifyOTPApi(email, otp);
 
@@ -188,11 +188,11 @@ export const useAuthStore = create<AuthState>()(
             customer: data.user,
             isLoading: false,
           });
-          return { success: true };
+          return {success: true};
         } catch (error: any) {
-          set({ isLoading: false });
+          set({isLoading: false});
           console.error(error);
-          return { success: false, error: error.message };
+          return {success: false, error: error.message};
         }
       },
       resetPassword: async (
@@ -200,43 +200,43 @@ export const useAuthStore = create<AuthState>()(
         password: string,
         confirmPassword: string
       ) => {
-        set({ isLoading: true });
+        set({isLoading: true});
         try {
           const data = await resetPasswordApi(email, password, confirmPassword);
-          set({ isLoading: false });
-          return { success: true };
+          set({isLoading: false});
+          return {success: true};
         } catch (error: any) {
-          set({ isLoading: false });
+          set({isLoading: false});
           console.error(error);
-          return { success: false, error: error.message };
+          return {success: false, error: error.message};
         }
       },
       forgotPassword: async (email: string) => {
-        set({ isLoading: true });
+        set({isLoading: true});
         try {
           const data = await forgotPasswordApi(email);
-          set({ isLoading: false });
-          return { success: true };
+          set({isLoading: false});
+          return {success: true};
         } catch (error: any) {
-          set({ isLoading: false });
+          set({isLoading: false});
           console.error(error);
-          return { success: false, error: error.message };
+          return {success: false, error: error.message};
         }
       },
       resetEmail: null,
       setResetEmail: (email: string) => {
-        set({ resetEmail: email });
+        set({resetEmail: email});
       },
       verifyResetOTP: async (email: string, otp: string) => {
-        set({ isLoading: true });
+        set({isLoading: true});
         try {
           const data = await verifyResetOTPApi(email, otp);
-          set({ isLoading: false });
-          return { success: true };
+          set({isLoading: false});
+          return {success: true};
         } catch (error: any) {
-          set({ isLoading: false });
+          set({isLoading: false});
           console.error(error);
-          return { success: false, error: error.message };
+          return {success: false, error: error.message};
         }
       },
     }),

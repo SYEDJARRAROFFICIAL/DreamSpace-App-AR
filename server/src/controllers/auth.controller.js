@@ -103,6 +103,9 @@ export const login = tryCatch(async (req, res, next) => {
 export const signup = tryCatch(async (req, res, next) => {
   const { username, email, password } = req.body;
 
+  logger.info(`Signup request body: ${JSON.stringify(req.body)}`);
+  logger.info(`Signup request headers: ${JSON.stringify(req.headers)}`);
+
   if (!username || !email || !password) {
     return next(new AppError("Please provide all required fields", 400));
   }

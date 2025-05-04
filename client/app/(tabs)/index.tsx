@@ -1,40 +1,60 @@
-import React, { useEffect, useState } from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  FlatList,
-} from "react-native";
-import { router } from "expo-router";
-import { useTheme } from "../../context/ThemeContext";
+import React, {useEffect, useState} from "react";
+import {View, Text, ScrollView, TouchableOpacity, FlatList} from "react-native";
+import {router} from "expo-router";
+import {useTheme} from "../../context/ThemeContext";
 import Header from "../../components/layout/Header";
 import Sidebar from "../../components/layout/Sidebar";
 import SearchBar from "../../components/ui/SearchBar";
 import ImageCarousel from "../../components/home/ImageCarousel";
 import CategoryCard from "../../components/home/CategoryCard";
-import { ProductCard } from "../../components/home/ProductCard";
-import { categories, products, carouselImages } from "../../data/mockData";
-import { Category, Product } from "../../types";
+import {ProductCard} from "../../components/home/ProductCard";
+import {categories, products, carouselImages} from "../../data/mockData";
+import {Category, Product} from "../../types";
+import {useProductStore} from "@/store/productStore";
 
 export default function HomeScreen() {
-  const { isDark } = useTheme();
+  const {isDark} = useTheme();
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const {products, fetchProducts, isLoading, error} = useProductStore(); // Add store access
+  const [newProducts, setNewProducts] = useState<Product[]>([]);
 
-  const newProducts = products.filter((product) => product.isNew);
+  useEffect(() => {
+    const initialize = async () => {
+      try {
+        await fetchProducts("?isRecent=true");
+        console.log("Products fetched successfully:", products);
+      } catch (error) {
+        console.error("Error fetching new products:", error);
+      }
+    };
+    initialize();
+  }, [fetchProducts]);
 
+  useEffect(() => {
+    if (products?.length) {
+      const filteredProducts = products.filter((product) => {
+        const isRecent = product.isRecent === true;
+        return isRecent;
+      });
+      console.log("Filtered new products:", filteredProducts);
+
+      setNewProducts(filteredProducts);
+    }
+  }, [products]);
   const handleCategoryPress = (category: Category) => {
     router.push({
       pathname: "/(tabs)/categories",
-      params: { category: category.id },
+      params: {category: category.id},
     });
   };
 
   const handleProductPress = (product: Product) => {
+    console.log("Product pressed:", product);
+
     router.push({
+      params: {id: product._id},
       pathname: "/pages/[id]",
-      params: { id: product.id },
     });
   };
 
@@ -84,7 +104,7 @@ export default function HomeScreen() {
         </View>
 
         <View className="px-4 mb-6">
-          <ImageCarousel images={carouselImages} />
+          <ImageCarousel autoPlay={true} interval={3500} />
         </View>
 
         <View className="mb-6">
@@ -130,10 +150,10 @@ export default function HomeScreen() {
 
           <FlatList
             data={newProducts}
-            renderItem={({ item }) => (
+            renderItem={({item}) => (
               <ProductCard product={item} onPress={handleProductPress} />
             )}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item) => item._id}
             horizontal
             showsHorizontalScrollIndicator={false}
             className="pl-4 pr-2"
@@ -156,10 +176,10 @@ export default function HomeScreen() {
 
           <FlatList
             data={products.slice(3, 7)}
-            renderItem={({ item }) => (
+            renderItem={({item}) => (
               <ProductCard product={item} onPress={handleProductPress} />
             )}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item) => item._id}
             horizontal
             showsHorizontalScrollIndicator={false}
             className="pl-4 pr-2"

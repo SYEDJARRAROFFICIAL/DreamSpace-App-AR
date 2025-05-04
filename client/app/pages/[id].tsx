@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, {useState} from "react";
 import {
   View,
   Text,
@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   Dimensions,
 } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import {router, useLocalSearchParams} from "expo-router";
 import {
   ChevronLeft,
   Heart,
@@ -16,24 +16,26 @@ import {
   Plus,
   ShoppingCart,
 } from "lucide-react-native";
-import { useTheme } from "../../context/ThemeContext";
+import {useTheme} from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
 import Button from "../../components/ui/Button";
-import { products } from "../../data/mockData";
-import { useCart } from "../../context/CartContext";
 
-const { width } = Dimensions.get("window");
+import {useCart} from "../../context/CartContext";
+import {useProductStore} from "@/store/productStore";
+
+const {width} = Dimensions.get("window");
 
 export default function ProductScreen() {
-  const { isDark } = useTheme();
-  const { addToCart } = useCart();
+  const {isDark} = useTheme();
+  const {addToCart} = useCart();
   const [quantity, setQuantity] = useState(1);
   const [isFavorite, setIsFavorite] = useState(false);
+  const {products} = useProductStore();
 
   const params = useLocalSearchParams();
   const productId = params.id as string;
 
-  const product = products.find((p) => p.id === productId);
+  const product = products.find((p) => p._id === productId);
 
   if (!product) {
     return (
@@ -100,7 +102,7 @@ export default function ProductScreen() {
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         {/* Product Image */}
         <Image
-          source={{ uri: product.image }}
+          source={{uri: product.images[0].url}}
           className="w-full h-96"
           resizeMode="cover"
         />
@@ -124,7 +126,7 @@ export default function ProductScreen() {
                   size={18}
                   color={Colors.common.warning}
                   fill={
-                    star <= Math.floor(product.rating)
+                    star <= Math.floor(product.ratings.average)
                       ? Colors.common.warning
                       : "none"
                   }
@@ -139,7 +141,7 @@ export default function ProductScreen() {
                   : "text-light-secondary-text"
               }`}
             >
-              ({product.rating})
+              ({product.ratings.count} reviews)
             </Text>
           </View>
 

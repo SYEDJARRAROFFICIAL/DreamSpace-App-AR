@@ -16,7 +16,7 @@ export const createProduct = tryCatch(async (req, res, next) => {
     isFeatured,
     isPublished,
     isCarousel,
-    isNew,
+    isRecent,
   } = req.body;
 
   if (!name || !description || !price || !stock || !category || !brand) {
@@ -47,7 +47,7 @@ export const createProduct = tryCatch(async (req, res, next) => {
     isFeatured: isFeatured || false,
     isPublished: isPublished || true,
     isCarousel: isCarousel || false,
-    isNew: isNew || false,
+    isRecent: isRecent || false,
   });
 
   logger.info(`Product created: ${newProduct.name}`);
@@ -71,7 +71,7 @@ export const getProducts = async (req, res) => {
       brand,
       isFeatured,
       isCarousel,
-      isNew,
+      isRecent,
       sort,
     } = req.query;
 
@@ -95,8 +95,8 @@ export const getProducts = async (req, res) => {
     if (isCarousel) {
       filters.isCarousel = isCarousel === "true";
     }
-    if (isNew) {
-      filters.isNew = isNew === "true";
+    if (isRecent) {
+      filters.isRecent = isRecent === "true";
     }
 
     // Sorting logic
