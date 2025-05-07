@@ -30,6 +30,7 @@ export interface CartItem {
 export type ThemeType = "light" | "dark";
 
 export type Product = {
+  id: any;
   _id: string;
   name: string;
   slug: string;
