@@ -40,14 +40,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     addToCart(product);
     scale.value = withSpring(0.95, {}, () => (scale.value = withSpring(1)));
   };
-  const handleWishlist = () => {
-    toggleWishlist(product);
-    heartScale.value = withSpring(
-      0.8,
-      {},
-      () => (heartScale.value = withSpring(1))
-    );
-  };
+  // In your ProductCard.tsx, update the handleWishlist function:
+const handleWishlist = async () => {
+  try {
+    await toggleWishlist(product);
+    heartScale.value = withSpring(0.8, {}, () => (heartScale.value = withSpring(1)));
+  } catch (error) {
+    console.error("Failed to toggle wishlist:", error);
+  }
+};
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{scale: scale.value}],
@@ -91,13 +92,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             onPress={handleWishlist}
           >
             <AnimatedHeart
-              size={20}
-              color={isInWishlist(product._id) ? Colors.common.error : "white"}
-              fill={
-                isInWishlist(product._id) ? Colors.common.error : "transparent"
-              }
-              style={heartStyle}
-            />
+  size={20}
+  color={isInWishlist(product._id) ? Colors.common.error : "white"}
+  fill={isInWishlist(product._id) ? Colors.common.error : "transparent"}
+  style={heartStyle}
+/>
           </TouchableOpacity>
         </View>
 
