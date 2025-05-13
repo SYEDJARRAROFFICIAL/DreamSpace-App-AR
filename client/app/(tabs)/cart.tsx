@@ -74,7 +74,7 @@ export default function CartScreen(): React.ReactNode {
               "w-7 h-7 rounded-full items-center justify-center mr-2",
               isDark ? "bg-dark-inputBackground" : "bg-light-inputBackground"
             )}
-            onPress={() => updateQuantity(item.product.id, item.quantity - 1)}
+            onPress={() => updateQuantity(item.product._id, item.quantity - 1)}
           >
             <Minus
               size={16}
@@ -96,7 +96,7 @@ export default function CartScreen(): React.ReactNode {
               "w-7 h-7 rounded-full items-center justify-center",
               isDark ? "bg-dark-inputBackground" : "bg-light-inputBackground"
             )}
-            onPress={() => updateQuantity(item.product.id, item.quantity + 1)}
+            onPress={() => updateQuantity(item.product._id, item.quantity + 1)}
           >
             <Plus
               size={16}
@@ -108,7 +108,7 @@ export default function CartScreen(): React.ReactNode {
 
       <TouchableOpacity
         className="p-2 self-start"
-        onPress={() => removeFromCart(item.product.id)}
+        onPress={() => removeFromCart(item.product._id)}
       >
         <Trash2 size={20} color={Colors.common.error} />
       </TouchableOpacity>
@@ -153,7 +153,7 @@ export default function CartScreen(): React.ReactNode {
             >
               {items.map((item, index) => (
                 <Animated.View
-                  key={item.product.id}
+                  key={item.product._id}
                   entering={FadeIn.delay(index * 50)}
                   exiting={FadeOut}
                   className="mb-3"

@@ -1,20 +1,20 @@
-import React, { useState } from "react";
-import { View, Text, FlatList, Image, Pressable } from "react-native";
-import { router } from "expo-router";
-import { Heart, ShoppingCart, Trash2 } from "lucide-react-native";
-import { useTheme } from "../../context/ThemeContext";
+import React, {useState} from "react";
+import {View, Text, FlatList, Image, Pressable} from "react-native";
+import {router} from "expo-router";
+import {Heart, ShoppingCart, Trash2} from "lucide-react-native";
+import {useTheme} from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
 import Header from "../../components/layout/Header";
 import Sidebar from "../../components/layout/Sidebar";
 import Button from "../../components/ui/Button";
-import { useWishlist } from "../../context/WishlistContext";
-import { useCart } from "../../context/CartContext";
+import {useWishlist} from "../../context/WishlistContext";
+import {useCart} from "../../context/CartContext";
 import clsx from "clsx";
 
 export default function WishlistScreen() {
-  const { isDark } = useTheme();
-  const { wishlist, removeFromWishlist, clearWishlist } = useWishlist();
-  const { items, addToCart } = useCart(); // using items from CartContext
+  const {isDark} = useTheme();
+  const {wishlist, removeFromWishlist, clearWishlist} = useWishlist();
+  const {items, addToCart} = useCart(); // using items from CartContext
   const [sidebarVisible, setSidebarVisible] = useState(false);
 
   const handleNavigate = (screen: string) => {
@@ -30,13 +30,13 @@ export default function WishlistScreen() {
   const handleProductPress = (productId: string) => {
     router.push({
       pathname: "/pages/[id]",
-      params: { id: productId },
+      params: {id: productId},
     });
   };
 
-  const renderWishlistItem = ({ item }: { item: any }) => {
+  const renderWishlistItem = ({item}: {item: any}) => {
     // Check if this product is in the cart by matching product id
-    const inCart = items.some((cartItem) => cartItem.product.id === item.id);
+    const inCart = items.some((cartItem) => cartItem.product._id === item.id);
 
     return (
       <View
@@ -46,7 +46,7 @@ export default function WishlistScreen() {
         )}
       >
         <Image
-          source={{ uri: item.image }}
+          source={{uri: item.image}}
           className="w-20 h-20 rounded-lg"
           resizeMode="cover"
         />
@@ -99,7 +99,7 @@ export default function WishlistScreen() {
                     ? "bg-dark-inputBackground"
                     : "bg-light-inputBackground"
                 )}
-                style={({ pressed }) => pressed && { opacity: 0.75 }}
+                style={({pressed}) => pressed && {opacity: 0.75}}
               >
                 <ShoppingCart
                   size={16}
@@ -122,7 +122,7 @@ export default function WishlistScreen() {
                 "w-10 h-10 rounded-full items-center justify-center",
                 isDark ? "bg-dark-inputBackground" : "bg-light-inputBackground"
               )}
-              style={({ pressed }) => pressed && { opacity: 0.75 }}
+              style={({pressed}) => pressed && {opacity: 0.75}}
             >
               <Trash2 size={16} color={Colors.common.error} />
             </Pressable>
@@ -168,7 +168,7 @@ export default function WishlistScreen() {
                 "py-2 px-4 rounded-full",
                 isDark ? "bg-dark-danger" : "bg-light-danger"
               )}
-              style={({ pressed }) => pressed && { opacity: 0.85 }}
+              style={({pressed}) => pressed && {opacity: 0.85}}
             >
               <Text className="text-white font-semibold">Clear All</Text>
             </Pressable>
@@ -179,8 +179,8 @@ export default function WishlistScreen() {
           <FlatList
             data={wishlist}
             renderItem={renderWishlistItem}
-            keyExtractor={(item) => item.id}
-            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}
+            keyExtractor={(item) => item._id}
+            contentContainerStyle={{paddingHorizontal: 16, paddingBottom: 16}}
             showsVerticalScrollIndicator={false}
           />
         ) : (
