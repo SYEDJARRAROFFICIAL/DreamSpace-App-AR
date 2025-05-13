@@ -2,7 +2,7 @@ import axios from "axios";
 import * as SecureStore from "expo-secure-store";
 
 const api = axios.create({
-  baseURL: "http://192.168.100.7:3000/api/v1/auth",
+  baseURL: "http://192.168.1.12:3000/api/v1/auth",
   headers: {
     "Content-Type": "application/json",
   },
