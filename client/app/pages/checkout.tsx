@@ -188,11 +188,22 @@ export default function CheckoutScreen() {
     return chunks ? chunks.join(" ") : cleaned;
   };
 
+  // const handlePlaceOrder = async () => {
+  //   if (validateStep2()) {
+  //     setLoading(true);
+  //     setTimeout(() => {
+  //       clearCart();
+  //       router.push("/(tabs)/cart");
+  //       setLoading(false);
+  //     }, 2000);
+  //   }
+  // };
+
   const handlePlaceOrder = async () => {
     if (validateStep2()) {
       setLoading(true);
+      await clearCart();
       setTimeout(() => {
-        clearCart();
         router.push("/(tabs)/cart");
         setLoading(false);
       }, 2000);
@@ -209,10 +220,32 @@ export default function CheckoutScreen() {
     setTouched((prev) => ({ ...prev, [name]: true }));
   };
 
+  // const handleFieldChange = (name: keyof FormData, text: string) => {
+  //   setTouched((prev) => ({ ...prev, [name]: true }));
+  //   setFormData((prev) => ({ ...prev, [name]: text }));
+  //   setErrors((prev) => ({ ...prev, [name]: validateField(name, text) }));
+  // };
+
   const handleFieldChange = (name: keyof FormData, text: string) => {
+    let value = text;
+  
+    // Auto-insert slash for cardExpiry
+    if (name === "cardExpiry") {
+      // Remove all non-digits and slashes
+      value = value.replace(/[^\d]/g, "");
+      if (value.length > 2) {
+        value = value.slice(0, 2) + "/" + value.slice(2, 4);
+      } else if (value.length > 0 && value.length <= 2) {
+        value = value;
+        if (value.length === 2 && !text.includes("/")) {
+          value += "/";
+        }
+      }
+    }
+  
     setTouched((prev) => ({ ...prev, [name]: true }));
-    setFormData((prev) => ({ ...prev, [name]: text }));
-    setErrors((prev) => ({ ...prev, [name]: validateField(name, text) }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
   };
 
   const getBorderColor = (name: keyof FormData) => {
