@@ -32,7 +32,11 @@ export const useProductStore = create<ProductState>()(
         set({isLoading: true, error: null});
         try {
           const res = await axios.get(
+<<<<<<< HEAD
             `http://192.168.10.2:3000/api/v1/products${queryParams}`
+=======
+            `http://192.168.1.12:3000/api/v1/products${queryParams}`
+>>>>>>> bef8663fd377c94159de802292d741b722bed093
           );
           const {products, total, page, pages} = res.data;
 

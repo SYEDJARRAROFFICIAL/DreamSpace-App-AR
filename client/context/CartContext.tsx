@@ -442,11 +442,19 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
+<<<<<<< HEAD
 interface CartProviderProps {
   children: ReactNode;
 }
 
 export const CartProvider = ({ children }: CartProviderProps) => {
+=======
+//SUnyan Cake CArt
+
+export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+>>>>>>> bef8663fd377c94159de802292d741b722bed093
   const [items, setItems] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(false);
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);

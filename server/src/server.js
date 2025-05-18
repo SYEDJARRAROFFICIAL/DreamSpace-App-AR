@@ -9,6 +9,7 @@ import logger from "./utils/logger.js"; // Winston logger
 import globalErrorHandler from "./middlewares/globalErrorhandler.js";
 import AppError from "./utils/appError.js";
 import chalk from "chalk";
+import wishlistRoutes from "./routes/wishlist.routes.js";
 
 dotenv.config();
 connectDB();
@@ -30,6 +31,7 @@ app.use((req, res, next) => {
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/products", productRoutes);
 app.use("/api/v1/cart", cartRoutes);
+app.use("/api/v1/wishlist", wishlistRoutes);
 
 // Handle undefined routes
 app.all("*", (req, res, next) => {
