@@ -7,6 +7,8 @@ import { ThemeProvider, useTheme } from "@/context/ThemeContext";
 import { CartProvider } from "@/context/CartContext";
 import { WishlistProvider } from "@/context/WishlistContext";
 import { ToastProvider } from "@/components/ui/Toast/ToastManager";
+import { StripeProvider } from '@stripe/stripe-react-native';
+
 
 declare global {
   interface Window {
@@ -24,7 +26,9 @@ const AppLayout = () => {
   }, []);
 
   return (
-    <>
+    <><StripeProvider publishableKey="pk_test_51QVcy1B33eFrjZ70ulSNSqmlOPHezuB24sfA3tDuEq2KGZ7ECQ7YugGzykUMgsv1KSgY1eKVofIcSiwAqSqiQQIK00oaMhBdCz">
+    
+  
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
@@ -40,6 +44,7 @@ const AppLayout = () => {
         <Stack.Screen name="+not-found" options={{ headerShown: false }} />
       </Stack>
       <StatusBar style={isDark ? "light" : "dark"} />
+      </StripeProvider>
     </>
   );
 };

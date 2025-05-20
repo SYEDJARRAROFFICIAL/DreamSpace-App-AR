@@ -130,7 +130,7 @@
 // //         return;
 // //       }
   
-// //       const res = await axios.get("http://192.168.10.2:3000/api/v1/cart", {
+// //       const res = await axios.get("http://192.168.10.5:3000/api/v1/cart", {
 // //         headers: {
 // //           Authorization: `Bearer ${token}`,
 // //         },
@@ -156,7 +156,7 @@
 // //   const addToCart = async (product: Product, quantity: number) => {
 // //   const token = await SecureStore.getItemAsync("token");
 // //   const res = await axios.post(
-// //     "http://192.168.10.2:3000/api/v1/cart/add",
+// //     "http://192.168.10.5:3000/api/v1/cart/add",
 // //     { productId: product._id, quantity },
 // //     {
 // //       headers: {
@@ -177,7 +177,7 @@
 // //       console.log(productId);
 // //       console.log(quantity);
 // //       const res = await axios.put(
-// //         "http://192.168.10.2:3000/api/v1/cart/update",
+// //         "http://192.168.10.5:3000/api/v1/cart/update",
 // //         { productId, quantity },
 // //         {
 // //           headers: {
@@ -200,7 +200,7 @@
 
 // // const removeFromCart = async (productId: string) => {
 // //   const token = await SecureStore.getItemAsync("token");
-// //   const res = await axios.delete(`http://192.168.10.2:3000/api/v1/cart/remove/${productId}`, {
+// //   const res = await axios.delete(`http://192.168.10.5:3000/api/v1/cart/remove/${productId}`, {
 // //     headers: {
 // //       Authorization: `Bearer ${token}`, // 👈 Include token
 // //     },
@@ -288,7 +288,7 @@
 //         return;
 //       }
   
-//       const res = await axios.get("http://192.168.10.2:3000/api/v1/cart", {
+//       const res = await axios.get("http://192.168.10.5:3000/api/v1/cart", {
 //         headers: {
 //           Authorization: `Bearer ${token}`,
 //         },
@@ -318,7 +318,7 @@
 //         throw new Error("No authentication token found");
 //       }
 //       const res = await axios.post(
-//         "http://192.168.10.2:3000/api/v1/cart/add",
+//         "http://192.168.10.5:3000/api/v1/cart/add",
 //         { productId: product._id, quantity },
 //         {
 //           headers: {
@@ -346,7 +346,7 @@
 //       console.log(productId);
 //       console.log(quantity);
 //       const res = await axios.put(
-//         "http://192.168.10.2:3000/api/v1/cart/update",
+//         "http://192.168.10.5:3000/api/v1/cart/update",
 //         { productId, quantity },
 //         {
 //           headers: {
@@ -371,7 +371,7 @@
 //       if (!token) {
 //         throw new Error("No authentication token found");
 //       }
-//       const res = await axios.delete(`http://192.168.10.2:3000/api/v1/cart/remove/${productId}`, {
+//       const res = await axios.delete(`http://192.168.10.5:3000/api/v1/cart/remove/${productId}`, {
 //         headers: {
 //           Authorization: `Bearer ${token}`,
 //         },
@@ -461,7 +461,7 @@ export const CartProvider = ({ children }: CartProviderProps) => {
         return;
       }
   
-      const res = await axios.get("http://192.168.10.2:3000/api/v1/cart", {
+      const res = await axios.get("http://192.168.10.5:3000/api/v1/cart", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -511,7 +511,7 @@ export const CartProvider = ({ children }: CartProviderProps) => {
       console.log("addToCart payload:", { productId: product._id, quantity, variant: null });
       // === CHANGE END ===
       const res = await axios.post(
-        "http://192.168.10.2:3000/api/v1/cart/add",
+        "http://192.168.10.5:3000/api/v1/cart/add",
         { productId: product._id, quantity, variant: null },
         {
           headers: {
@@ -564,7 +564,7 @@ export const CartProvider = ({ children }: CartProviderProps) => {
         throw new Error("No authentication token found");
       }
       const res = await axios.put(
-        "http://192.168.10.2:3000/api/v1/cart/update",
+        "http://192.168.10.5:3000/api/v1/cart/update",
         { productId, quantity },
         {
           headers: {
@@ -607,7 +607,7 @@ export const CartProvider = ({ children }: CartProviderProps) => {
       if (!token) {
         throw new Error("No authentication token found");
       }
-      const res = await axios.delete(`http://192.168.10.2:3000/api/v1/cart/remove/${productId}`, {
+      const res = await axios.delete(`http://192.168.10.5:3000/api/v1/cart/remove/${productId}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -647,7 +647,7 @@ export const CartProvider = ({ children }: CartProviderProps) => {
       if (!token) {
         throw new Error("No authentication token found");
       }
-      await axios.delete("http://192.168.10.2:3000/api/v1/cart/clear", {
+      await axios.delete("http://192.168.10.5:3000/api/v1/cart/clear", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -675,9 +675,9 @@ export const CartProvider = ({ children }: CartProviderProps) => {
     0
   );
 
-  // useEffect(() => {
-  //   fetchCart();
-  // }, []);
+  useEffect(() => {
+    fetchCart();
+  }, []);
 
   return (
     <CartContext.Provider
