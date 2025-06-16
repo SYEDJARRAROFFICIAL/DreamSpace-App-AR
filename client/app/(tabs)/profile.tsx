@@ -124,7 +124,9 @@ export default function ProfileScreen() {
           {renderMenuItem(
             <ShoppingBag size={24} color={Colors.primary} className="mr-4" />,
             "Orders",
-            () => {}
+            () => {
+              router.push("/pages/OrderPage");
+            }
           )}
 
           {renderMenuItem(

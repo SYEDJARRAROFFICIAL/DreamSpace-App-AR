@@ -8,8 +8,7 @@ import { CartProvider } from "@/context/CartContext";
 import { WishlistProvider } from "@/context/WishlistContext";
 import { ToastProvider } from "@/components/ui/Toast/ToastManager";
 import { StripeProvider } from '@stripe/stripe-react-native';
-
-
+import { OrderProvider } from "@/context/OrderContext";
 declare global {
   interface Window {
     frameworkReady?: () => void;
@@ -41,6 +40,7 @@ const AppLayout = () => {
         />
         <Stack.Screen name="pages/popular" options={{ headerShown: false }} />
         <Stack.Screen name="pages/checkout" options={{ headerShown: false }} />
+        
         <Stack.Screen name="+not-found" options={{ headerShown: false }} />
       </Stack>
       <StatusBar style={isDark ? "light" : "dark"} />
@@ -54,11 +54,13 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider>
         <CartProvider>
+          <OrderProvider>
           <WishlistProvider>
             <ToastProvider>
               <ThemedSafeAreaView />
             </ToastProvider>
-          </WishlistProvider>
+            </WishlistProvider>
+          </OrderProvider>
         </CartProvider>
       </ThemeProvider>
     </SafeAreaProvider>
