@@ -9,7 +9,7 @@ import { products } from "../../data/mockData";
 
 export default function PopularProductsScreen() {
   const { isDark } = useTheme();
-  const popularProducts = [...products].sort((a, b) => b.rating - a.rating);
+  const popularProducts = [...products].sort((a, b) => b.ratings.count - a.ratings.count);
 
   const handleProductPress = (productId: string) => {
     router.push({

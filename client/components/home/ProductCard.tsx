@@ -37,7 +37,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const heartScale = useSharedValue(1);
 
   const handleAddToCart = () => {
-    addToCart(product);
+    addToCart(product,1);
     scale.value = withSpring(0.95, {}, () => (scale.value = withSpring(1)));
   };
   // In your ProductCard.tsx, update the handleWishlist function:

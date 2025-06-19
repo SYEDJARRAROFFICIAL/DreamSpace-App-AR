@@ -9,16 +9,7 @@ import {
   KeyboardAvoidingView,
 } from "react-native";
 import { router } from "expo-router";
-import {
-  ChevronLeft,
-  CreditCard,
-  MapPin,
-  Truck,
-  Shield,
-  X,
-  CheckCircle,
-  AlertCircle,
-} from "lucide-react-native";
+import { ChevronLeft, MapPin, CreditCard, X, CheckCircle, AlertCircle } from "lucide-react-native";
 import Animated, { FadeInRight, SlideInDown } from "react-native-reanimated";
 import { useTheme } from "../../context/ThemeContext";
 import { useCart } from "../../context/CartContext";
@@ -29,12 +20,9 @@ interface FormData {
   fullName: string;
   email: string;
   phone: string;
-  address: string; // Street Address
+  address: string;
   city: string;
   zipCode: string;
-  cardNumber: string;
-  cardExpiry: string;
-  cardCVV: string;
 }
 
 interface FormErrors {
@@ -43,7 +31,7 @@ interface FormErrors {
 
 export default function CheckoutScreen() {
   const { isDark } = useTheme();
-  const { totalPrice, clearCart } = useCart();
+  const { totalPrice } = useCart();
   const [formData, setFormData] = useState<FormData>({
     fullName: "",
     email: "",
@@ -51,20 +39,14 @@ export default function CheckoutScreen() {
     address: "",
     city: "",
     zipCode: "",
-    cardNumber: "",
-    cardExpiry: "",
-    cardCVV: "",
   });
   const [errors, setErrors] = useState<FormErrors>({});
-  const [step, setStep] = useState(1);
-  const [loading, setLoading] = useState(false);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [focused, setFocused] = useState<Record<string, boolean>>({});
 
   // Revalidate whenever formData changes.
   useEffect(() => {
-    if (step === 1) validateStep1(true);
-    if (step === 2) validateStep2(true);
+    validateStep1(true);
   }, [formData]);
 
   const validateField = (name: keyof FormData, value: string) => {
@@ -83,7 +65,7 @@ export default function CheckoutScreen() {
       case "phone":
         if (!value) error = "Phone number is required";
         else if (/^\d{1,10}$/.test(value))
-          error = "Invalid phone number (Atleast 11 digits required)";
+          error = "Invalid phone number (At least 11 digits required)";
         break;
       case "address":
         if (!value) error = "Street address is required";
@@ -94,34 +76,12 @@ export default function CheckoutScreen() {
       case "zipCode":
         if (!value) error = "ZIP code is required";
         else if (/^\d{0,4}$/.test(value))
-          error = "Invalid ZIP code (Atleast 5 digits required)";
-        break;
-      case "cardNumber":
-        if (!value) {
-          error = "Card number is required";
-        } else if (!/^\d{16}$/.test(value.replace(/\s/g, ""))) {
-          error = "Invalid card number";
-        }
-        break;
-      case "cardExpiry":
-        if (!value) {
-          error = "Expiry date is required";
-        } else if (!/^\d{2}\/\d{2}$/.test(value)) {
-          error = "Invalid expiry date (MM/YY)";
-        }
-        break;
-      case "cardCVV":
-        if (!value) {
-          error = "CVV is required";
-        } else if (!/^\d{3,4}$/.test(value)) {
-          error = "Invalid CVV";
-        }
+          error = "Invalid ZIP code (At least 5 digits required)";
         break;
     }
     return error;
   };
 
-  // Update state and errors for step 1 fields
   const validateStep1 = (realtime = false) => {
     const newErrors: FormErrors = {};
     const fields: (keyof FormData)[] = [
@@ -140,19 +100,6 @@ export default function CheckoutScreen() {
     return Object.keys(newErrors).length === 0;
   };
 
-  // Update state and errors for step 2 fields
-  const validateStep2 = (realtime = false) => {
-    const newErrors: FormErrors = {};
-    const fields: (keyof FormData)[] = ["cardNumber", "cardExpiry", "cardCVV"];
-    fields.forEach((field) => {
-      const error = validateField(field, formData[field]);
-      if (error && (realtime || touched[field])) newErrors[field] = error;
-    });
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  // Pure helper functions to check validity (without side effects)
   const isStep1Valid = () => {
     const fields: (keyof FormData)[] = [
       "fullName",
@@ -167,36 +114,8 @@ export default function CheckoutScreen() {
     );
   };
 
-  const isStep2Valid = () => {
-    const fields: (keyof FormData)[] = ["cardNumber", "cardExpiry", "cardCVV"];
-    return fields.every(
-      (field) => validateField(field, formData[field]) === ""
-    );
-  };
-
-  const handleNext = () => {
-    if (step === 1 && validateStep1()) setStep(2);
-  };
-
   const handleBack = () => {
-    step === 2 ? setStep(1) : router.back();
-  };
-
-  const formatCardNumber = (text: string) => {
-    const cleaned = text.replace(/\s/g, "");
-    const chunks = cleaned.match(/.{1,4}/g);
-    return chunks ? chunks.join(" ") : cleaned;
-  };
-
-  const handlePlaceOrder = async () => {
-    if (validateStep2()) {
-      setLoading(true);
-      setTimeout(() => {
-        clearCart();
-        router.push("/(tabs)/cart");
-        setLoading(false);
-      }, 2000);
-    }
+    router.back();
   };
 
   const handleFocus = (name: keyof FormData) => {
@@ -216,20 +135,17 @@ export default function CheckoutScreen() {
   };
 
   const getBorderColor = (name: keyof FormData) => {
-    // When the field is focused, show red if not valid, else green.
     if (focused[name]) {
       return validateField(name, formData[name]) === ""
         ? Colors.common.success
         : Colors.common.error;
     }
-    // When not focused: if empty, default grey; if filled, then show red if error, else green.
-    if (formData[name] === "") return "#808080"; // Default grey
+    if (formData[name] === "") return "#808080";
     return validateField(name, formData[name]) === ""
       ? Colors.common.success
       : Colors.common.error;
   };
 
-  // Render an input field with an inline clear button.
   const renderInput = (
     label: string,
     name: keyof FormData,
@@ -301,6 +217,17 @@ export default function CheckoutScreen() {
     </View>
   );
 
+  const handleContinueToPayment = () => {
+    if (validateStep1()) {
+      router.push({
+        pathname: "/pages/paymentscreen",
+        params: {
+          shippingData: JSON.stringify(formData),
+        },
+      });
+    }
+  };
+
   return (
     <KeyboardAvoidingView
       className="flex-1"
@@ -351,7 +278,7 @@ export default function CheckoutScreen() {
                   style={{
                     marginRight: stepNum === 1 ? 8 : 0,
                     backgroundColor:
-                      stepNum > step
+                      stepNum > 1
                         ? isDark
                           ? Colors.dark.border
                           : Colors.light.border
@@ -366,13 +293,13 @@ export default function CheckoutScreen() {
                   <Animated.View
                     entering={FadeInRight.duration(300)}
                     className={`w-12 h-12 rounded-full items-center justify-center shadow-sm border-2 top-[-10px]  ${
-                      step > index
+                      index === 0
                         ? "bg-primary"
                         : isDark
                         ? "bg-dark-card"
                         : "bg-light-card"
                     } ${
-                      step === index + 1
+                      index === 0
                         ? "border-primary"
                         : "border-transparent"
                     }`}
@@ -381,14 +308,14 @@ export default function CheckoutScreen() {
                       <MapPin
                         size={20}
                         color={
-                          step > index ? Colors.common.white : Colors.primary
+                          index === 0 ? Colors.common.white : Colors.primary
                         }
                       />
                     ) : (
                       <CreditCard
                         size={20}
                         color={
-                          step > index ? Colors.common.white : Colors.primary
+                          index === 0 ? Colors.common.white : Colors.primary
                         }
                       />
                     )}
@@ -408,117 +335,44 @@ export default function CheckoutScreen() {
 
         {/* Form Content */}
         <View className="flex-1 p-4">
-          {step === 1 ? (
-            <Animated.View entering={FadeInRight.duration(300)}>
-              <Text
-                className={`text-2xl font-bold mb-6 ${
-                  isDark ? "text-dark-text" : "text-light-text"
-                }`}
-              >
-                Shipping Details
-              </Text>
-              {renderInput("Full Name", "fullName", formData.fullName)}
-              {renderInput(
-                "Email Address",
-                "email",
-                formData.email,
-                "email-address"
-              )}
-              {renderInput(
-                "Phone Number",
-                "phone",
-                formData.phone,
-                "phone-pad",
-                13
-              )}
-              {renderInput("Street Address", "address", formData.address)}
-              <View className="flex-row gap-4">
-                <View className="flex-1">
-                  {renderInput("City", "city", formData.city)}
-                </View>
-                <View className="flex-1">
-                  {renderInput(
-                    "ZIP Code",
-                    "zipCode",
-                    formData.zipCode,
-                    "numeric",
-                    10
-                  )}
-                </View>
+          <Animated.View entering={FadeInRight.duration(300)}>
+            <Text
+              className={`text-2xl font-bold mb-6 ${
+                isDark ? "text-dark-text" : "text-light-text"
+              }`}
+            >
+              Shipping Details
+            </Text>
+            {renderInput("Full Name", "fullName", formData.fullName)}
+            {renderInput(
+              "Email Address",
+              "email",
+              formData.email,
+              "email-address"
+            )}
+            {renderInput(
+              "Phone Number",
+              "phone",
+              formData.phone,
+              "phone-pad",
+              13
+            )}
+            {renderInput("Street Address", "address", formData.address)}
+            <View className="flex-row gap-4">
+              <View className="flex-1">
+                {renderInput("City", "city", formData.city)}
               </View>
-            </Animated.View>
-          ) : (
-            <Animated.View entering={FadeInRight.duration(300)}>
-              <Text
-                className={`text-xl font-bold mb-6 ${
-                  isDark ? "text-dark-text" : "text-light-text"
-                }`}
-              >
-                Payment Information
-              </Text>
-              {renderInput(
-                "Card Number",
-                "cardNumber",
-                formatCardNumber(formData.cardNumber),
-                "numeric",
-                19
-              )}
-              <View className="flex-row gap-4">
-                <View className="flex-1">
-                  {renderInput(
-                    "Expiration (MM/YY)",
-                    "cardExpiry",
-                    formData.cardExpiry,
-                    "numeric",
-                    5
-                  )}
-                </View>
-                <View className="flex-1">
-                  {renderInput(
-                    "CVV",
-                    "cardCVV",
-                    formData.cardCVV,
-                    "numeric",
-                    4
-                  )}
-                </View>
+              <View className="flex-1">
+                {renderInput(
+                  "ZIP Code",
+                  "zipCode",
+                  formData.zipCode,
+                  "numeric",
+                  10
+                )}
               </View>
-              <View className="mt-8 space-y-4">
-                <View
-                  className={`p-4 rounded-xl ${
-                    isDark ? "bg-dark-card" : "bg-light-card"
-                  }`}
-                >
-                  <View className="flex-row items-center space-x-3">
-                    <Shield size={24} color={Colors.primary} />
-                    <Text
-                      className={`font-medium ${
-                        isDark ? "text-dark-text" : "text-light-text"
-                      }`}
-                    >
-                      Secure SSL Encryption
-                    </Text>
-                  </View>
-                </View>
-                <View
-                  className={`p-4 rounded-xl ${
-                    isDark ? "bg-dark-card" : "bg-light-card"
-                  }`}
-                >
-                  <View className="flex-row items-center space-x-3">
-                    <Truck size={24} color={Colors.primary} />
-                    <Text
-                      className={`font-medium ${
-                        isDark ? "text-dark-text" : "text-light-text"
-                      }`}
-                    >
-                      Free Standard Shipping (3-5 Days)
-                    </Text>
-                  </View>
-                </View>
-              </View>
-            </Animated.View>
-          )}
+            </View>
+          </Animated.View>
         </View>
 
         {/* Sticky Footer */}
@@ -549,10 +403,9 @@ export default function CheckoutScreen() {
             </Text>
           </View>
           <Button
-            title={step === 1 ? "Continue to Payment" : "Confirm Order"}
-            onPress={step === 1 ? handleNext : handlePlaceOrder}
-            loading={loading}
-            disabled={step === 1 ? !isStep1Valid() : !isStep2Valid()}
+            title="Continue to Payment"
+            onPress={handleContinueToPayment}
+            disabled={!isStep1Valid()}
             className="h-14 rounded-xl"
             textClassName="text-base font-medium"
           />

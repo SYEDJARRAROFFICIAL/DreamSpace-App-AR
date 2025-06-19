@@ -36,7 +36,7 @@ export default function WishlistScreen() {
 
   const renderWishlistItem = ({ item }: { item: any }) => {
     // Check if this product is in the cart by matching product id
-    const inCart = items.some((cartItem) => cartItem.product.id === item.id);
+    const inCart = items.some((cartItem) => cartItem.product._id === item.id);
 
     return (
       <View
@@ -92,7 +92,7 @@ export default function WishlistScreen() {
             ) : (
               // Otherwise, show the clickable "Add to Cart" button
               <Pressable
-                onPress={() => addToCart(item, 1)}
+                // onPress={() => addToCart(item, 1)}
                 className={clsx(
                   "flex-row items-center rounded-full px-3 py-2 mr-2",
                   isDark
@@ -179,7 +179,7 @@ export default function WishlistScreen() {
           <FlatList
             data={wishlist}
             renderItem={renderWishlistItem}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item) => item._id}
             contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}
             showsVerticalScrollIndicator={false}
           />
