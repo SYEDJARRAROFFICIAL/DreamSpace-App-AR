@@ -32,11 +32,27 @@ export default function OrderDetailsPage() {
       
   }, [orderId]);
 
+  // const handleCancel = async () => {
+  //   await cancelOrder(order?._id || "");
+  //   router.back();
+  // };
   const handleCancel = async () => {
-    await cancelOrder(order?._id || "");
-    router.back();
+    if (!order) return;
+    
+    try {
+      // Call cancelOrder without expecting a return value
+      await cancelOrder(order._id);
+      
+      // After cancellation, fetch the latest order data
+      const updatedOrder = await getOrderById(order._id);
+      
+      // Update the local state with the updated order
+      setOrder(updatedOrder);
+      
+    } catch (error) {
+      console.error("Error during order cancellation:", error);
+    }
   };
-
     if (!order) {
       
     return (
