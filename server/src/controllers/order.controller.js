@@ -65,10 +65,43 @@ export const getAllOrders = async (req, res) => {
   }
 };
 
+// // 6. Cancel order (user)
+// export const cancelOrder = async (req, res) => {
+//   res.json({ message: "Order canceliing attempt"});
+//   try {
+//     const userId = req.customer._id; // Set by auth middleware
+//     const order = await Order.findById(req.params.id);
+
+//     if (!order) {
+//       return res.status(404).json({ error: "Order not found" });
+//     }
+
+//     // Check if the order belongs to the authenticated user
+//     if (order.userId.toString() !== userId.toString()) {
+//       return res.status(403).json({ error: "Not authorized to cancel this order" });
+//     }
+
+//     // Only allow cancel if status is Pending
+//     if (order.deliveryStatus !== "Pending") {
+//       return res.status(400).json({ error: "Only pending orders can be cancelled" });
+//     }
+
+//     order.deliveryStatus = "Cancelled";
+//     await order.save();
+
+//     res.json({ message: "Order cancelled successfully", order });
+//   } catch (error) {
+//     res.status(500).json({ error: error.message });
+//   }
+// };
+
+
 // 6. Cancel order (user)
 export const cancelOrder = async (req, res) => {
-  res.json({ message: "Order canceliing attempt"});
   try {
+    // Remove debug line that sends response prematurely
+    // res.json({ message: "Order canceliing attempt"}); <- REMOVE THIS LINE
+    
     const userId = req.customer._id; // Set by auth middleware
     const order = await Order.findById(req.params.id);
 
@@ -94,7 +127,6 @@ export const cancelOrder = async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 };
-
 
 // 7. (Optional) Delete order (admin)
 export const deleteOrder = async (req, res) => {
