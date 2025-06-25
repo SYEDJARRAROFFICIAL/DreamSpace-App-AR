@@ -1,3 +1,11 @@
+# === Environment & deps ===
 .env
-node_modules
-logs
+node_modules/
+
+# === Server logs ===
+# ignore the entire logs folder and all its contents
+/server/logs/
+
+# ignore any standalone log or json files elsewhere (optional)
+/*.log
+/*.json
