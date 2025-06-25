@@ -125,7 +125,7 @@ export default function LoginScreen() {
 
     try {
       const result = await login(email, password);
-      console.log("Login result:", result);
+      // console.log("Login result:", result);
 
       if (result.success) {
         router.push("/(tabs)");

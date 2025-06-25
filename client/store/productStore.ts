@@ -1,7 +1,9 @@
 import {create} from "zustand";
 import {persist} from "zustand/middleware";
 import axios from "axios";
-import {Product} from "@/types"; // Adjust path if needed
+import {Product} from "@/types"; 
+import {createJSONStorage} from "zustand/middleware";
+import {secureStorage} from "./storage"; 
 
 type ProductState = {
   isLoading: boolean;
@@ -57,6 +59,7 @@ export const useProductStore = create<ProductState>()(
     }),
     {
       name: "product-store",
+      storage: createJSONStorage(() => secureStorage),
       partialize: (state) => ({
         products: state.products,
         total: state.total,

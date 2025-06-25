@@ -25,6 +25,7 @@ export interface Category {
 export interface CartItem {
   product: Product;
   quantity: number;
+  _id?: string; 
 }
 
 export type ThemeType = "light" | "dark";

@@ -25,7 +25,8 @@ const AppLayout = () => {
   }, []);
 
   return (
-    <><StripeProvider publishableKey="pk_test_51QVcy1B33eFrjZ70ulSNSqmlOPHezuB24sfA3tDuEq2KGZ7ECQ7YugGzykUMgsv1KSgY1eKVofIcSiwAqSqiQQIK00oaMhBdCz">
+    <>
+    <StripeProvider publishableKey="pk_test_51QVcy1B33eFrjZ70ulSNSqmlOPHezuB24sfA3tDuEq2KGZ7ECQ7YugGzykUMgsv1KSgY1eKVofIcSiwAqSqiQQIK00oaMhBdCz">
     
   
       <Stack screenOptions={{ headerShown: false }}>
@@ -40,7 +41,7 @@ const AppLayout = () => {
         />
         <Stack.Screen name="pages/popular" options={{ headerShown: false }} />
         <Stack.Screen name="pages/checkout" options={{ headerShown: false }} />
-        
+        <Stack.Screen name="pages/setting" options={{ headerShown: false }} />
         <Stack.Screen name="+not-found" options={{ headerShown: false }} />
       </Stack>
       <StatusBar style={isDark ? "light" : "dark"} />

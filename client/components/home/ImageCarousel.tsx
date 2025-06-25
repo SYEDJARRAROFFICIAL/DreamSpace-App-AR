@@ -55,9 +55,9 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
 
   useEffect(() => {
     const initialize = async () => {
-      console.log("ImageCarousel: Clearing persisted state...");
+      // console.log("ImageCarousel: Clearing persisted state...");
       await AsyncStorage.removeItem("product-store");
-      console.log("ImageCarousel: Fetching products...");
+      // console.log("ImageCarousel: Fetching products...");
       fetchProducts("?limit=50&isCarousel=true");
     };
     initialize();
@@ -65,17 +65,17 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
 
   useEffect(() => {
     if (products?.length) {
-      console.log("ImageCarousel: Total products:", products.length);
+      // console.log("ImageCarousel: Total products:", products.length);
       const carouselProducts = products.filter((p) => {
         const isCarousel = p.isCarousel === true; // Handle string "true"
-        console.log(
-          `Product ${p.name}: isCarousel=${
-            p.isCarousel
-          } (type: ${typeof p.isCarousel})`
-        );
+        // console.log(
+        //   `Product ${p.name}: isCarousel=${
+        //     p.isCarousel
+        //   } (type: ${typeof p.isCarousel})`
+        // );
         return isCarousel;
       });
-      console.log("ImageCarousel: Carousel products:", carouselProducts);
+      // console.log("ImageCarousel: Carousel products:", carouselProducts);
       const imgs = carouselProducts
         .map(
           (p) =>
@@ -83,10 +83,10 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
             "https://via.placeholder.com/300x300?text=Fallback"
         )
         .filter((url): url is string => Boolean(url));
-      console.log("ImageCarousel: Carousel images:", imgs);
+      // console.log("ImageCarousel: Carousel images:", imgs);
       setCarouselImages(imgs);
     } else {
-      console.log("ImageCarousel: No products available");
+      // console.log("ImageCarousel: No products available");
       setCarouselImages([]);
     }
   }, [products]);

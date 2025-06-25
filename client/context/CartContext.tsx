@@ -52,9 +52,9 @@ export const CartProvider = ({ children }: CartProviderProps) => {
         return isValid;
       });
       setItems(validItems);
-      console.log('====================================');
-      console.log("Fetched cart items:", validItems);
-      console.log('====================================');
+      // console.log('====================================');
+      // console.log("Fetched cart items:", validItems);
+      // console.log('====================================');
     } catch (error) {
       if (axios.isAxiosError(error)) {
         console.error("Axios error fetching cart:", error.response?.data || error.message);
@@ -74,152 +74,85 @@ export const CartProvider = ({ children }: CartProviderProps) => {
     }
   };
   
-  const addToCart = async (product: Product, quantity: number) => {
-    try {
-      setLoading(true);
-      const token = await SecureStore.getItemAsync("token");
-      if (!token) {
-        throw new Error("No authentication token found");
-      }
-      // === CHANGE START: Strengthen quantity validation ===
-      if (!Number.isFinite(quantity) || quantity < 1) {
-        throw new Error("Invalid quantity: Must be a positive number");
-      }
-      console.log("addToCart payload:", { productId: product._id, quantity, variant: null });
-      // === CHANGE END ===
-      const res = await axios.post(
-        "http://192.168.100.7:3000/api/v1/cart/add",
-        { productId: product._id, quantity, variant: null },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-      console.log("addToCart response:", JSON.stringify(res.data.cart.items, null, 2));
-      // const validItems = res.data.cart.items.reduce((acc: CartItem[], item: CartItem) => {
-      //   const isValid = item.product && typeof item.product.price === "number" && item.quantity > 0;
-      //   if (!isValid) {
-      //     console.warn("Invalid cart item from addToCart:", item);
-      //     return acc;
-      //   }
-      //   const existingItem = acc.find(
-      //     (i) => i.product._id === item.product._id
-      //       // && (i.variant === item.variant || (!i.variant && !item.variant))
-      //   );
-      //   if (existingItem) {
-      //     existingItem.quantity += item.quantity;
-      //     return acc;
-      //   }
-      //   return [...acc, item];
-      // }, []);
-      // setItems(validItems);
+ const addToCart = async (product: Product, quantity: number) => {
+  const token = await SecureStore.getItemAsync("token");
+  if (!token) throw new Error("No authentication token found");
 
-      setItems(res.data.cart.items);
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        console.error("Axios error adding to cart:", error.response?.data || error.message);
-        if (error.response?.status === 401) {
-          Alert.alert("Session Expired", "Please log in again.");
-          throw new Error("Unauthorized: Please log in again");
-        }
-        throw new Error(error.response?.data?.message || "Failed to add to cart");
-      } else {
-        console.error("Unexpected error adding to cart:", error);
-        throw error;
-      }
-    } finally {
-      setLoading(false);
+  const res = await axios.post(
+    "http://192.168.100.7:3000/api/v1/cart/add",
+    { productId: product._id, quantity, variant: null },
+    {
+      headers: { Authorization: `Bearer ${token}` },
     }
-  };
+  );
 
-  const updateQuantity = async (productId: string, quantity: number) => {
-    try {
-      setLoading(true);
-      const token = await SecureStore.getItemAsync("token");
-      if (!token) {
-        throw new Error("No authentication token found");
-      }
-      const res = await axios.put(
-        "http://192.168.100.7:3000/api/v1/cart/update",
-        { productId, quantity },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+  const addedItem = res.data.cart.items.find((item: CartItem) => item.product._id === product._id);
+  if (!addedItem || typeof addedItem.product.price !== "number" || addedItem.quantity <= 0) {
+    console.warn("Invalid item from addToCart:", addedItem);
+    return;
+  }
 
-      const validItems = res.data.cart.items.filter((item: CartItem) => {
-        const isValid = item.product && typeof item.product.price === "number" && item.quantity > 0;
-        if (!isValid) {
-          console.warn("Invalid cart item from updateQuantity:", item);
-        }
-        return isValid;
-      });
-      setItems(validItems);
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        console.error("Axios error updating quantity:", error.response?.data || error.message);
-        // === CHANGE START: Remove router.push, throw error for 401 ===
-        if (error.response?.status === 401) {
-          Alert.alert("Session Expired", "Please log in again.");
-          throw new Error("Unauthorized: Please log in again");
-        }
-        // === CHANGE END ===
-        throw error;
-      } else {
-        console.error("Unexpected error updating quantity:", error);
-        throw error;
-      }
-    } finally {
-      setLoading(false);
+  setItems((prevItems) => {
+    const index = prevItems.findIndex((item) => item.product._id === product._id);
+    if (index > -1) {
+      const updated = [...prevItems];
+      updated[index] = addedItem;
+      return updated;
+    } else {
+      return [...prevItems, addedItem];
     }
-  };
+  });
+};
 
-  const removeFromCart = async (productId: string) => {
-    try {
-      setLoading(true);
-      const token = await SecureStore.getItemAsync("token");
-      if (!token) {
-        throw new Error("No authentication token found");
-      }
-      const res = await axios.delete(`http://192.168.100.7:3000/api/v1/cart/remove/${productId}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
 
-      const validItems = res.data.cart.items.filter((item: CartItem) => {
-        const isValid = item.product && typeof item.product.price === "number" && item.quantity > 0;
-        if (!isValid) {
-          console.warn("Invalid cart item from removeFromCart:", item);
-        }
-        return isValid;
-      });
-      setItems(validItems);
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        console.error("Axios error removing from cart:", error.response?.data || error.message);
-        // === CHANGE START: Remove router.push, throw error for 401 ===
-        if (error.response?.status === 401) {
-          Alert.alert("Session Expired", "Please log in again.");
-          throw new Error("Unauthorized: Please log in again");
-        }
-        // === CHANGE END ===
-        throw error;
-      } else {
-        console.error("Unexpected error removing from cart:", error);
-        throw error;
-      }
-    } finally {
-      setLoading(false);
+const updateQuantity = async (productId: string, quantity: number) => {
+  const token = await SecureStore.getItemAsync("token");
+  if (!token) throw new Error("No authentication token found");
+
+  const res = await axios.put(
+    "http://192.168.100.7:3000/api/v1/cart/update",
+    { productId, quantity },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
     }
-  };
+  );
+
+  const updatedItem = res.data.cart.items.find(
+    (item: CartItem) => item.product._id === productId
+  );
+
+  if (!updatedItem || typeof updatedItem.product.price !== "number") {
+    console.warn("Invalid item returned from updateQuantity:", updatedItem);
+    return;
+  }
+
+  setItems((prevItems) =>
+    prevItems.map((item) =>
+      item.product._id === productId ? updatedItem : item
+    )
+  );
+};
+
+
+const removeFromCart = async (productId: string) => {
+  const token = await SecureStore.getItemAsync("token");
+  if (!token) throw new Error("No authentication token found");
+
+  await axios.delete(`http://192.168.100.7:3000/api/v1/cart/remove/${productId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  setItems((prevItems) =>
+    prevItems.filter((item) => item.product._id !== productId)
+  );
+};
+
 
   const clearCart = async () => {
     try {
-      setLoading(true);
+      // setLoading(true);
       const token = await SecureStore.getItemAsync("token");
       if (!token) {
         throw new Error("No authentication token found");
@@ -243,7 +176,7 @@ export const CartProvider = ({ children }: CartProviderProps) => {
         throw error;
       }
     } finally {
-      setLoading(false);
+      // setLoading(false);
     }
   };
   
@@ -252,9 +185,9 @@ export const CartProvider = ({ children }: CartProviderProps) => {
     0
   );
 
-  useEffect(() => {
-    fetchCart();
-  }, []);
+  // useEffect(() => {
+  //   fetchCart();
+  // }, []);
 
   return (
     <CartContext.Provider

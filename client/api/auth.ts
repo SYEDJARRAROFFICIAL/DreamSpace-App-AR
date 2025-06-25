@@ -1,12 +1,17 @@
 import axios from "axios";
 import * as SecureStore from "expo-secure-store";
+import api from "./apiClient";
 
-const api = axios.create({
-  baseURL: "http://192.168.100.7:3000/api/v1/auth",
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
+export const refreshTokenApi = async (refreshToken: string) => {
+  try {
+    const response = await api.post("/auth/refresh-token", { refreshToken });
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "Token refresh failed");
+  }
+};
+
+
 
 export const signupApi = async (
   username: string,
@@ -14,8 +19,8 @@ export const signupApi = async (
   password: string
 ) => {
   try {
-    console.log("signupApi called with:", { username, email, password });
-    const response = await api.post("/signup", { username, email, password });
+    // console.log("signupApi called with:", { username, email, password });
+    const response = await api.post("/auth/signup", { username, email, password });
     return response.data;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Signup error");
@@ -24,8 +29,8 @@ export const signupApi = async (
 
 export const loginApi = async (email: string, password: string) => {
   try {
-    console.log("Login API called with:", email, password);
-    const response = await api.post("/login", { email, password });
+    // console.log("Login API called with:", email, password);
+    const response = await api.post("/auth/login", { email, password });
     return response.data;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Login error");
@@ -34,7 +39,7 @@ export const loginApi = async (email: string, password: string) => {
 
 export const verifyOTPApi = async (email: string, otp: string) => {
   try {
-    const response = await api.post("/verify-otp", { email, otp });
+    const response = await api.post("/auth/verify-otp", { email, otp });
     return response.data;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Verify OTP error");
@@ -43,7 +48,7 @@ export const verifyOTPApi = async (email: string, otp: string) => {
 
 export const forgotPasswordApi = async (email: string) => {
   try {
-    const response = await api.post("/forgot-password", { email });
+    const response = await api.post("/auth/forgot-password", { email });
     return response.data;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Forgot password error");
@@ -56,7 +61,7 @@ export const resetPasswordApi = async (
   confirmPassword: string
 ) => {
   try {
-    const response = await api.post("/reset-password", {
+    const response = await api.post("/auth/reset-password", {
       email,
       password,
       confirmPassword,
@@ -69,7 +74,7 @@ export const resetPasswordApi = async (
 
 export const verifyResetOTPApi = async (email: string, otp: string) => {
   try {
-    const response = await api.post("/verify-reset-otp", { email, otp });
+    const response = await api.post("/auth/verify-reset-otp", { email, otp });
     return response.data;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Reset OTP error");
@@ -79,18 +84,18 @@ export const verifyResetOTPApi = async (email: string, otp: string) => {
 export const logoutApi = async () => {
   try {
     const refreshToken = await SecureStore.getItemAsync("refreshToken");
-    const response = await api.post("/logout", { refreshToken });
+    const response = await api.post("/auth/logout", { refreshToken });
     return response.data;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Logout error");
   }
 };
 
-export const googleLoginApi = async (idToken: string) => {
-  try {
-    const response = await api.post("/google-login", { idToken });
-    return response.data;
-  } catch (error: any) {
-    throw new Error(error.response?.data?.message || "Google login error");
-  }
-};
+// export const googleLoginApi = async (idToken: string) => {
+//   try {
+//     const response = await api.post("/google-login", { idToken });
+//     return response.data;
+//   } catch (error: any) {
+//     throw new Error(error.response?.data?.message || "Google login error");
+//   }
+// };

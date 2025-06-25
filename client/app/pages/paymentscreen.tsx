@@ -508,7 +508,7 @@ export default function PaymentScreen() {
   const preparePaymentSheet = async (userId: string) => {
     try {
       setPaymentSheetLoaded(false);
-      const res = await axios.post("http://192.168.10.6:3000/api/v1/payment/create-intent", {
+      const res = await axios.post("http://192.168.100.7:3000/api/v1/payment/create-intent", {
         userId,
         shippingData: parsedShippingData,
         // Usage:

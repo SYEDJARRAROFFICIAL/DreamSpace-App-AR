@@ -23,7 +23,7 @@ export default function HomeScreen() {
     const initialize = async () => {
       try {
         await fetchProducts("?isRecent=true");
-        console.log("Products fetched successfully:", products);
+        // console.log("Products fetched successfully:", products);
       } catch (error) {
         console.error("Error fetching new products:", error);
       }
@@ -37,7 +37,7 @@ export default function HomeScreen() {
         const isRecent = product.isRecent === true;
         return isRecent;
       });
-      console.log("Filtered new products:", filteredProducts);
+      // console.log("Filtered new products:", filteredProducts);
 
       setNewProducts(filteredProducts);
     }
@@ -50,7 +50,7 @@ export default function HomeScreen() {
   };
 
   const handleProductPress = (product: Product) => {
-    console.log("Product pressed:", product);
+    // console.log("Product pressed:", product);
 
     router.push({
       params: {id: product._id},

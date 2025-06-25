@@ -9,7 +9,7 @@ import Colors from "@/constants/Colors";
 
 export default function NewArrivalsScreen() {
   const { isDark } = useTheme();
-  const newProducts = products.filter((product) => product.isNew);
+  const newProducts = products.filter((product) => product?.isRecent);
 
   const handleProductPress = (productId: string) => {
     router.push({

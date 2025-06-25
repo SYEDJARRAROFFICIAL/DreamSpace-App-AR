@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   View,
   Text,
@@ -29,15 +29,19 @@ export default function CartScreen(): React.ReactNode {
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [itemLoading, setItemLoading] = useState<{ [key: string]: boolean }>({}); // Per-item loading state
   const insets = useSafeAreaInsets();
+const hasFetchedRef = useRef(false);
 
-  useFocusEffect(
-    useCallback(() => {
+useFocusEffect(
+  useCallback(() => {
+    if (!hasFetchedRef.current) {
+      hasFetchedRef.current = true;
       fetchCart().catch((error) => {
-        Alert.alert("Error", "Failed to fetch cart. Please try again.");
-        console.error("Fetch cart error:", error);
+        Alert.alert("Error", "Failed to fetch cart.");
+        console.error("Cart fetch error:", error);
       });
-    }, [])
-  );
+    }
+  }, [])
+);
 
   // useEffect(() => {
   //   fetchCart().catch((error) => {
@@ -64,7 +68,7 @@ export default function CartScreen(): React.ReactNode {
     setItemLoading((prev) => ({ ...prev, [productId]: true }));
     try {
       await action();
-      await fetchCart();
+      // await fetchCart();
     } catch (error) {
       Alert.alert("Error", errorMessage);
       console.error(`${errorMessage}:`, error);
@@ -127,17 +131,11 @@ export default function CartScreen(): React.ReactNode {
               }
               disabled={isItemLoading || item.quantity <= 1}
             >
-              {isItemLoading ? (
-                <ActivityIndicator
-                  size="small"
-                  color={isDark ? Colors.dark.text : Colors.light.text}
-                />
-              ) : (
+        
                 <Minus
                   size={16}
                   color={isDark ? Colors.dark.text : Colors.light.text}
                 />
-              )}
             </TouchableOpacity>
 
             <Text
@@ -164,17 +162,11 @@ export default function CartScreen(): React.ReactNode {
               }
               disabled={isItemLoading}
             >
-              {isItemLoading ? (
-                <ActivityIndicator
-                  size="small"
-                  color={isDark ? Colors.dark.text : Colors.light.text}
-                />
-              ) : (
+
                 <Plus
                   size={16}
                   color={isDark ? Colors.dark.text : Colors.light.text}
                 />
-              )}
             </TouchableOpacity>
           </View>
         </View>
@@ -190,14 +182,8 @@ export default function CartScreen(): React.ReactNode {
           }
           disabled={isItemLoading}
         >
-          {isItemLoading ? (
-            <ActivityIndicator
-              size="small"
-              color={Colors.common.error}
-            />
-          ) : (
+
             <Trash2 size={20} color={Colors.common.error} />
-          )}
         </TouchableOpacity>
       </View>
     );
