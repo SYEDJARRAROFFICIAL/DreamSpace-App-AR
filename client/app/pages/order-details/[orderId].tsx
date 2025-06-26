@@ -9,7 +9,6 @@ import Colors from "@/constants/Colors";
 
 type IoniconName = keyof typeof Ionicons.glyphMap;
 
-<<<<<<< HEAD
 // Add this helper function after your imports
 const extractUrlFromImageString = (imageString: string): string => {
   try {
@@ -32,15 +31,6 @@ const extractUrlFromImageString = (imageString: string): string => {
   }
 };
 
-const statusConfig: Record<string, { text: string; bg: string; icon: IoniconName }> = {
-  Pending: { text: "text-purple-800", bg: "bg-purple-100", icon: "time-outline" },
-  Processing: { text: "text-blue-800", bg: "bg-blue-100", icon: "sync-outline" },
-  Shipped: { text: "text-amber-800", bg: "bg-amber-100", icon: "boat-outline" },
-  Delivered: { text: "text-emerald-800", bg: "bg-emerald-100", icon: "checkmark-done-outline" },
-  Cancelled: { text: "text-red-800", bg: "bg-red-100", icon: "close-outline" },
-  Paid: { text: "text-emerald-800", bg: "bg-emerald-100", icon: "card-outline" },
-  Failed: { text: "text-red-800", bg: "bg-red-100", icon: "alert-circle-outline" },
-=======
 const statusConfig: Record<string, { color: string; icon: IoniconName }> = {
   Pending: { color: Colors.common.info, icon: "time-outline" },
   Processing: { color: Colors.common.warning, icon: "sync-outline" },
@@ -49,7 +39,6 @@ const statusConfig: Record<string, { color: string; icon: IoniconName }> = {
   Cancelled: { color: Colors.common.error, icon: "close-outline" },
   Paid: { color: Colors.common.success, icon: "card-outline" },
   Failed: { color: Colors.common.error, icon: "alert-circle-outline" },
->>>>>>> f8209e36f8f8a0fe7469f70511a9e3acc29bafda
 };
 
 export default function OrderDetailsPage() {
@@ -314,36 +303,6 @@ export default function OrderDetailsPage() {
               </Text>
             </View>
             
-<<<<<<< HEAD
-          <View key={
-            typeof item.productId === "object"
-              ? item.productId._id
-              : item.productId || idx
-          } className="flex-row items-center justify-between py-3 border-b border-gray-100">
-            <View className="flex-row items-center flex-1">
-              {/* {item.image && (
-                <Image
-                  source={{ uri: item.image }}
-                  style={{ width: 40, height: 40, borderRadius: 6, marginRight: 10 }}
-                />
-              )} */}
-                    
-                    {item.image && (
-  <Image
-    source={{ 
-      uri: typeof item.image === 'string' 
-        ? extractUrlFromImageString(item.image)
-        : (item.image && typeof item.image === 'object' && 'url' in item.image)
-          ? item.image.url
-          : 'https://via.placeholder.com/40'
-    }}
-    style={{ width: 40, height: 40, borderRadius: 6, marginRight: 10 }}
-  />
-)}
-              <View>
-                <Text className="text-gray-900 font-medium">{item.name}</Text>
-                <Text className="text-gray-500 text-sm">Qty: {item.quantity}</Text>
-=======
             <View className="flex-row items-center">
               <Ionicons 
                 name="call-outline" 
@@ -375,81 +334,49 @@ export default function OrderDetailsPage() {
             </View>
           </View>
         </View>
-
-        {/* Order Items */}
-        <View 
-          className="rounded-xl p-5 mb-5" 
-          style={{ backgroundColor: theme.card }}
-        >
-          <Text 
-            className="text-lg font-bold mb-4" 
-            style={{ color: theme.text }}
+        <Text className="text-gray-600">Order ID: {order._id}</Text>
+        <Text className="text-gray-600">User Email: {order.userEmail}</Text>
+        <Text className="text-gray-600">Customer ID: {order.customerId || "-"}</Text>
+        <Text className="text-gray-600">Phone: {order.phone}</Text>
+        <Text className="text-gray-600">Payment Method: {order.paymentMethod}</Text>
+        <Text className="text-gray-600">Payment Intent ID: {order.paymentIntentId || "-"}</Text>
+        <Text className="text-gray-600">Delivered At: {order.deliveredAt ? new Date(order.deliveredAt).toLocaleString() : "-"}</Text>
+        {order.paymentDetails?.receiptUrl && (
+          <TouchableOpacity
+            className="mt-2"
+            // onPress={() => router.push(order.paymentDetails.receiptUrl)}
           >
-            Order Items ({order.items.length})
-          </Text>
-          
-          <View className="space-y-4">
-            {order.items.map((item, idx) => {
-              console.log("Order Item:", item);
+            <Text className="text-indigo-600 underline">View Payment Receipt</Text>
+          </TouchableOpacity>
+        )}
+      </View>
 
-               const uri =
-    typeof item.image === "string"
-      ? extractUrlFromImageField(item.image)
-      : item.image ? (item.image as { url: string }).url : undefined;
-              
-              return (
-              <View 
-                key={idx}
-                className="flex-row items-center justify-between pb-4"
-                style={{ 
-                  borderBottomWidth: idx < order.items.length - 1 ? 1 : 0, 
-                  borderColor: theme.border 
-                }}
-              >
-                <View className="flex-row items-center flex-1">
-                  {item.image ? (
-                    <Image
-                      // source={{ uri: typeof item.image === 'string' ? item.image : (item.image as { url: string }).url }}
-                      source={{ uri }}
-                      className="w-14 h-14 rounded-lg mr-4"
-                    />
-                  ) : (
-                    <View 
-                      className="w-14 h-14 rounded-lg mr-4 items-center justify-center"
-                      style={{ backgroundColor: theme.inputBackground }}
-                    >
-                      <Ionicons 
-                        name="image-outline" 
-                        size={24} 
-                        color={theme.secondaryText} 
-                      />
-                    </View>
-                  )}
-                  <View className="flex-1">
-                    <Text 
-                      className="font-medium" 
-                      style={{ color: theme.text }}
-                      numberOfLines={1}
-                    >
-                      {item.name}
-                    </Text>
-                    <Text 
-                      className="text-sm mt-1" 
-                      style={{ color: theme.secondaryText }}
-                    >
-                      ${item.price.toFixed(2)} × {item.quantity}
-                    </Text>
-                  </View>
-                </View>
-                <Text 
-                  className="font-medium" 
-                  style={{ color: theme.text }}
-                >
-                  ${(item.price * item.quantity).toFixed(2)}
-                </Text>
+      {/* Order Items */}
+      <View className="bg-white rounded-lg p-4 shadow-sm mb-4">
+        <Text className="text-lg font-semibold text-gray-900 mb-3">Order Items</Text>
+        
+              {order.items.map((item, idx) => (
+            
+          <View key={
+            typeof item.productId === "object"
+              ? item.productId._id
+              : item.productId || idx
+          } className="flex-row items-center justify-between py-3 border-b border-gray-100">
+            <View className="flex-row items-center flex-1">
+              {item.image && (
+                <Image
+                  source={{ uri: item.image }}
+                  style={{ width: 40, height: 40, borderRadius: 6, marginRight: 10 }}
+                />
+              )}
+              <View>
+                <Text className="text-gray-900 font-medium">{item.name}</Text>
+                <Text className="text-gray-500 text-sm">Qty: {item.quantity}</Text>
               </View>
-            )
-            })}
+            </View>
+            <Text className="font-medium text-gray-900">
+              ${(item.price * item.quantity).toFixed(2)}
+            </Text>
           </View>
         </View>
 
@@ -528,7 +455,6 @@ export default function OrderDetailsPage() {
                 >
                   ${order.total.toFixed(2)}
                 </Text>
->>>>>>> f8209e36f8f8a0fe7469f70511a9e3acc29bafda
               </View>
             </View>
           </View>
