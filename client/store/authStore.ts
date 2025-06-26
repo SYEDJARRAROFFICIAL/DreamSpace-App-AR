@@ -1,6 +1,8 @@
 import {create} from "zustand";
-import {persist} from "zustand/middleware";
+import {createJSONStorage, persist} from "zustand/middleware";
 import * as SecureStore from "expo-secure-store";
+import { secureStorage } from "./storage";
+
 import {
   signupApi,
   loginApi,
@@ -9,7 +11,8 @@ import {
   resetPasswordApi,
   verifyResetOTPApi,
   logoutApi,
-  googleLoginApi,
+  // googleLoginApi,
+  refreshTokenApi,
 } from "@/api/auth";
 import {Customer} from "@/types";
 
@@ -34,6 +37,7 @@ type AuthState = {
     email: string,
     password: string
   ) => Promise<{success: boolean; error?: string}>;
+  refreshAccessToken: () => Promise<boolean>;
   verifyOTP: (
     email: string,
     otp: string
@@ -65,6 +69,9 @@ export const useAuthStore = create<AuthState>()(
           const customerJson = await SecureStore.getItemAsync("customer");
           const token = await SecureStore.getItemAsync("token");
           const customer = customerJson ? JSON.parse(customerJson) : null;
+
+          // console.log("Checking auth:", customerJson, token, customer);
+          
           set({
             isAuthenticated: !!token,
             token,
@@ -175,6 +182,24 @@ export const useAuthStore = create<AuthState>()(
           return {success: false, error: error.message};
         }
       },
+      refreshAccessToken: async () => {
+  try {
+    const refreshToken = await SecureStore.getItemAsync("refreshToken");
+    if (!refreshToken) return false;
+
+    const data = await refreshTokenApi(refreshToken);
+    if (data.accessToken) {
+      await SecureStore.setItemAsync("token", data.accessToken);
+      set({ token: data.accessToken, isAuthenticated: true });
+      return true;
+    }
+
+    return false;
+  } catch (error: any) {
+    console.error("Refresh failed:", error);
+    return false;
+  }
+},
       verifyOTP: async (email: string, otp: string) => {
         set({isLoading: true});
         try {
@@ -243,7 +268,8 @@ export const useAuthStore = create<AuthState>()(
 
     {
       name: "auth-store",
-      partialize: (state) => ({
+      storage: createJSONStorage(() => secureStorage), 
+      partialize: (state): Partial<AuthState> => ({
         token: state.token,
         customer: state.customer,
         isAuthenticated: state.isAuthenticated,

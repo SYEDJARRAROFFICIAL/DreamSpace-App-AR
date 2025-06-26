@@ -14,7 +14,7 @@ import clsx from "clsx";
 export default function WishlistScreen() {
   const { isDark } = useTheme();
   const { wishlist, removeFromWishlist, clearWishlist } = useWishlist();
-  const { items, addToCart } = useCart(); // using items from CartContext
+  const { items, addToCart } = useCart();
   const [sidebarVisible, setSidebarVisible] = useState(false);
 
   const handleNavigate = (screen: string) => {
@@ -35,8 +35,8 @@ export default function WishlistScreen() {
   };
 
   const renderWishlistItem = ({ item }: { item: any }) => {
-    // Check if this product is in the cart by matching product id
-    const inCart = items.some((cartItem) => cartItem.product._id === item.id);
+    // Check if this product is in the cart by matching product _id
+    const inCart = items.some((cartItem) => cartItem.product._id === item._id);
 
     return (
       <View
@@ -46,13 +46,15 @@ export default function WishlistScreen() {
         )}
       >
         <Image
-          source={{ uri: item.image }}
+          source={{
+            uri: item.images?.[0]?.url || "https://via.placeholder.com/300x300",
+          }}
           className="w-20 h-20 rounded-lg"
           resizeMode="cover"
         />
 
         <View className="flex-1 ml-3 justify-between">
-          <Pressable onPress={() => handleProductPress(item.id)}>
+          <Pressable onPress={() => handleProductPress(item._id)}>
             <Text
               className={clsx(
                 "text-base font-semibold mb-1",
@@ -75,7 +77,7 @@ export default function WishlistScreen() {
 
           <View className="flex-row items-center">
             {inCart ? (
-              // If item is already in cart, show a non-clickable "Added to Cart" button
+              // Show non-clickable "Added to Cart" button if item is in cart
               <View
                 className={clsx(
                   "flex-row items-center rounded-full px-3 py-2 mr-2",
@@ -90,16 +92,18 @@ export default function WishlistScreen() {
                 </Text>
               </View>
             ) : (
-              // Otherwise, show the clickable "Add to Cart" button
+              // Show clickable "Add to Cart" button if item is not in cart
               <Pressable
-                // onPress={() => addToCart(item, 1)}
+                onPress={() => addToCart(item, 1)}
+                disabled={inCart} // Explicitly disable if in cart
                 className={clsx(
                   "flex-row items-center rounded-full px-3 py-2 mr-2",
                   isDark
                     ? "bg-dark-inputBackground"
-                    : "bg-light-inputBackground"
+                    : "bg-light-inputBackground",
+                  inCart && "opacity-50" // Visual feedback for disabled state
                 )}
-                style={({ pressed }) => pressed && { opacity: 0.75 }}
+                style={({ pressed }) => pressed && !inCart && { opacity: 0.75 }}
               >
                 <ShoppingCart
                   size={16}
@@ -117,7 +121,7 @@ export default function WishlistScreen() {
             )}
 
             <Pressable
-              onPress={() => removeFromWishlist(item.id)}
+              onPress={() => removeFromWishlist(item._id)}
               className={clsx(
                 "w-10 h-10 rounded-full items-center justify-center",
                 isDark ? "bg-dark-inputBackground" : "bg-light-inputBackground"

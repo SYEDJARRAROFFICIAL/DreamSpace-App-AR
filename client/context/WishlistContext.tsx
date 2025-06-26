@@ -26,20 +26,20 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const addToWishlist = (product: Product) => {
     setWishlist((prev) =>
-      prev.some((item) => item.id === product.id) ? prev : [...prev, product]
+      prev.some((item) => item._id === product._id) ? prev : [...prev, product]
     );
   };
 
   const removeFromWishlist = (productId: string) => {
-    setWishlist((prev) => prev.filter((item) => item.id !== productId));
+    setWishlist((prev) => prev.filter((item) => item._id !== productId));
   };
 
   // From your initial WishlistContext
 const toggleWishlist = (product: Product) => {
   setWishlist((prev) => { // 'wishlist' is the local state array
-    const exists = prev.some((item) => item.id === product.id); // Assuming product.id is the unique key
+    const exists = prev.some((item) => item._id === product._id); // Assuming product.id is the unique key
     return exists
-      ? prev.filter((item) => item.id !== product.id)
+      ? prev.filter((item) => item._id !== product._id)
       : [...prev, product];
   });
   
@@ -54,7 +54,7 @@ const toggleWishlist = (product: Product) => {
   };
 
   const isInWishlist = (productId: string) => {
-    return wishlist.some((item) => item.id === productId);
+    return wishlist.some((item) => item._id === productId);
   };
 
   return (

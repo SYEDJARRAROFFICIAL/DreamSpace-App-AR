@@ -1,7 +1,9 @@
 import {create} from "zustand";
 import {persist} from "zustand/middleware";
 import axios from "axios";
-import {Product} from "@/types"; // Adjust path if needed
+import {Product} from "@/types"; 
+import {createJSONStorage} from "zustand/middleware";
+import {secureStorage} from "./storage"; 
 
 type ProductState = {
   isLoading: boolean;
@@ -32,7 +34,7 @@ export const useProductStore = create<ProductState>()(
         set({isLoading: true, error: null});
         try {
           const res = await axios.get(
-            `http://192.168.43.237:3000/api/v1/products${queryParams}`
+            `http://192.168.100.7:3000/api/v1/products${queryParams}`
           );
           const {products, total, page, pages} = res.data;
 
@@ -57,6 +59,7 @@ export const useProductStore = create<ProductState>()(
     }),
     {
       name: "product-store",
+      storage: createJSONStorage(() => secureStorage),
       partialize: (state) => ({
         products: state.products,
         total: state.total,

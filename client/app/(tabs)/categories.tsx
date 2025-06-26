@@ -17,14 +17,16 @@ import Header from "../../components/layout/Header";
 import Sidebar from "../../components/layout/Sidebar";
 import SearchBar from "../../components/ui/SearchBar";
 import { ProductCard } from "../../components/home/ProductCard";
-import { categories, products } from "../../data/mockData";
+import { categories } from "../../data/mockData";
 import { Category, Product } from "../../types";
 import clsx from "clsx";
+import { useProductStore } from "@/store/productStore";
 
 export default function CategoriesScreen(): React.ReactElement {
   const { isDark } = useTheme();
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const {products }= useProductStore();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>(products);
   const [isLoading, setIsLoading] = useState(false);
@@ -90,10 +92,10 @@ export default function CategoriesScreen(): React.ReactElement {
       case "price_desc":
         filtered = [...filtered].sort((a, b) => b.price - a.price);
         break;
-      case "rating":
-        filtered = [...filtered].sort((a, b) => b.rating - a.rating);
-        break;
-      default:
+      // case "rating":
+      //   filtered = [...filtered].sort((a, b) => b.ratings - a.ratings);
+      //   break;
+      default:  
         // Keep default order
         break;
     }
@@ -106,10 +108,12 @@ export default function CategoriesScreen(): React.ReactElement {
     setShowFilters(false);
   };
 
-  const handleProductPress = (product: Product) => {
+ const handleProductPress = (product: Product) => {
+    // console.log("Product pressed:", product);
+
     router.push({
-      pathname: `/pages/[id]`,
-      params: { id: product.id },
+      params: {id: product._id},
+      pathname: "/pages/[id]",
     });
   };
 
@@ -468,7 +472,7 @@ export default function CategoriesScreen(): React.ReactElement {
           <FlatList
             data={categories}
             renderItem={renderCategoryItem}
-            keyExtractor={(item) => item.id}
+             keyExtractor={(item) => String(item.id)}
             horizontal
             showsHorizontalScrollIndicator={false}
             className="py-2 px-4"
@@ -532,7 +536,7 @@ export default function CategoriesScreen(): React.ReactElement {
                   />
                 </View>
               )}
-              keyExtractor={(item) => item.id}
+              keyExtractor={(item, index) => item._id || index.toString()}
               numColumns={2}
               contentContainerClassName="pb-16 px-1" // Tighter spacing
               columnWrapperStyle={{ marginHorizontal: 4 }} // Better horizontal control

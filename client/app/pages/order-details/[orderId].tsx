@@ -1,11 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, Image, ActivityIndicator } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useOrders } from "../../../context/OrderContext";
 import { Ionicons } from "@expo/vector-icons";
 import type { Order, OrderItem } from "../../../types/Order";
+import { useTheme } from "@/context/ThemeContext";
+import Colors from "@/constants/Colors";
+
 type IoniconName = keyof typeof Ionicons.glyphMap;
 
+<<<<<<< HEAD
 // Add this helper function after your imports
 const extractUrlFromImageString = (imageString: string): string => {
   try {
@@ -36,6 +40,16 @@ const statusConfig: Record<string, { text: string; bg: string; icon: IoniconName
   Cancelled: { text: "text-red-800", bg: "bg-red-100", icon: "close-outline" },
   Paid: { text: "text-emerald-800", bg: "bg-emerald-100", icon: "card-outline" },
   Failed: { text: "text-red-800", bg: "bg-red-100", icon: "alert-circle-outline" },
+=======
+const statusConfig: Record<string, { color: string; icon: IoniconName }> = {
+  Pending: { color: Colors.common.info, icon: "time-outline" },
+  Processing: { color: Colors.common.warning, icon: "sync-outline" },
+  Shipped: { color: Colors.primary, icon: "boat-outline" },
+  Delivered: { color: Colors.common.success, icon: "checkmark-done-outline" },
+  Cancelled: { color: Colors.common.error, icon: "close-outline" },
+  Paid: { color: Colors.common.success, icon: "card-outline" },
+  Failed: { color: Colors.common.error, icon: "alert-circle-outline" },
+>>>>>>> f8209e36f8f8a0fe7469f70511a9e3acc29bafda
 };
 
 export default function OrderDetailsPage() {
@@ -43,116 +57,264 @@ export default function OrderDetailsPage() {
   const { getOrderById, cancelOrder } = useOrders();
   const router = useRouter();
   const [order, setOrder] = useState<Order | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [cancelling, setCancelling] = useState(false);
+  const { isDark } = useTheme();
+  
+  const theme = isDark ? Colors.dark : Colors.light;
+  const common = Colors.common;
 
   useEffect(() => {
-    if (orderId) {
-      getOrderById(orderId as string).then(setOrder);
+    const fetchOrder = async () => {
+      try {
+        if (orderId) {
+          const orderData = await getOrderById(orderId as string);
+          setOrder(orderData);
+        }
+      } catch (error) {
+        console.error("Error fetching order:", error);
+      } finally {
+        setLoading(false);
       }
-        console.log('====================================');
-        console.log(`order is ${JSON.stringify(order)}`);
-      console.log('====================================');
-      
+    };
+
+    fetchOrder();
   }, [orderId]);
 
-  // const handleCancel = async () => {
-  //   await cancelOrder(order?._id || "");
-  //   router.back();
-  // };
+  function extractUrlFromImageField(imageField: string) {
+  // This regex grabs whatever is between url: '…'
+  const match = imageField.match(/url:\s*'([^']+)'/);
+  return match ? match[1] : undefined;
+}
+
   const handleCancel = async () => {
     if (!order) return;
     
     try {
-      // Call cancelOrder without expecting a return value
+      setCancelling(true);
       await cancelOrder(order._id);
-      
-      // After cancellation, fetch the latest order data
       const updatedOrder = await getOrderById(order._id);
-      
-      // Update the local state with the updated order
       setOrder(updatedOrder);
-      
     } catch (error) {
       console.error("Error during order cancellation:", error);
+    } finally {
+      setCancelling(false);
     }
   };
-    if (!order) {
-      
+
+  if (loading) {
     return (
-      <View className="flex-1 items-center justify-center p-8">
-        <Text className="text-lg text-gray-500">Order not found</Text>
+      <View className="flex-1 items-center justify-center" style={{ backgroundColor: theme.background }}>
+        <ActivityIndicator size="large" color={Colors.primary} />
+        <Text className="mt-4" style={{ color: theme.text }}>Loading order details...</Text>
       </View>
     );
   }
-  order.items.forEach(item => {
-    console.log(item.image); // or console.log(item.image?.url);
-  });
+
+  if (!order) {
     return (
-        <View className="flex-1 bg-gray-50 relative">
-    <ScrollView className="bg-gray-50 flex-1 p-4">
-      {/* Order Header */}
-      <View className="bg-white rounded-lg p-4 shadow-sm mb-4">
-        <View className="flex-row justify-between items-start mb-3">
-          <View>
-            <Text className="text-xl font-bold text-gray-900">
-              Order #{order._id.slice(-6).toUpperCase()}
-            </Text>
-            <Text className="text-gray-500 mt-1">
-            {new Date(order.createdAt).toLocaleString("en-US", {
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: true,
-            })}
-            </Text>
-          </View>
-          <View className="flex-col items-end space-y-2">
-            <View className={`px-3 py-1 rounded-full ${statusConfig[order.paymentStatus].bg} flex-row items-center`}>
-              <Ionicons 
-                name={statusConfig[order.paymentStatus].icon} 
-                size={16} 
-                className={`mr-1 ${statusConfig[order.paymentStatus].text}`} 
-              />
-              <Text className={`text-sm font-medium ${statusConfig[order.paymentStatus].text}`}>
+      <View className="flex-1 items-center justify-center p-8" style={{ backgroundColor: theme.background }}>
+        <Ionicons name="alert-circle-outline" size={48} color={theme.secondaryText} />
+        <Text className="text-lg mt-4 text-center" style={{ color: theme.text }}>
+          Order not found
+        </Text>
+        <TouchableOpacity
+          className="mt-6 px-6 py-3 rounded-xl"
+          style={{ backgroundColor: Colors.primary }}
+          onPress={() => router.back()}
+        >
+          <Text className="text-white font-medium">Back to Orders</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  // Format date for display
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+  };
+
+  return (
+    <View className="flex-1" style={{ backgroundColor: theme.background }}>
+      {/* Header */}
+      <View 
+        className="flex-row items-center p-4 border-b" 
+        style={{ 
+          backgroundColor: theme.card,
+          borderColor: theme.border
+        }}
+      >
+        <TouchableOpacity 
+          onPress={() => router.back()}
+          className="p-2 rounded-full"
+          style={{ backgroundColor: theme.inputBackground }}
+        >
+          <Ionicons 
+            name="arrow-back" 
+            size={24} 
+            color={theme.text} 
+          />
+        </TouchableOpacity>
+        <Text 
+          className="text-xl font-bold ml-4" 
+          style={{ color: theme.text }}
+        >
+          Order Details
+        </Text>
+      </View>
+
+      <ScrollView className="flex-1 p-4" showsVerticalScrollIndicator={false}>
+        {/* Order Status Overview */}
+        <View 
+          className="rounded-xl p-5 mb-5" 
+          style={{ backgroundColor: theme.card }}
+        >
+          <Text 
+            className="text-lg font-bold mb-4" 
+            style={{ color: theme.text }}
+          >
+            Order #{order._id.slice(-6).toUpperCase()}
+          </Text>
+          
+          <Text 
+            className="mb-4 text-sm" 
+            style={{ color: theme.secondaryText }}
+          >
+            Placed on {formatDate(order.createdAt)}
+          </Text>
+          
+          {/* Enhanced Status Indicators */}
+          <View className="flex-row justify-between mb-4">
+            <View className="items-center flex-1">
+              <View 
+                className="w-12 h-12 rounded-full items-center justify-center mb-2"
+                style={{ backgroundColor: theme.inputBackground }}
+              >
+                <Ionicons 
+                  name="card-outline" 
+                  size={24} 
+                  color={statusConfig[order.paymentStatus].color} 
+                />
+              </View>
+              <Text 
+                className="text-center text-sm font-medium" 
+                style={{ color: theme.text }}
+              >
+                Payment
+              </Text>
+              <Text 
+                className="text-center text-sm mt-1" 
+                style={{ color: statusConfig[order.paymentStatus].color }}
+              >
                 {order.paymentStatus}
               </Text>
             </View>
-            <View className={`px-3 py-1 rounded-full ${statusConfig[order.deliveryStatus].bg} flex-row items-center`}>
-              <Ionicons 
-                name={statusConfig[order.deliveryStatus].icon} 
-                size={16} 
-                className={`mr-1 ${statusConfig[order.deliveryStatus].text}`} 
-              />
-              <Text className={`text-sm font-medium ${statusConfig[order.deliveryStatus].text}`}>
+            
+            <View className="items-center flex-1">
+              <View 
+                className="w-12 h-12 rounded-full items-center justify-center mb-2"
+                style={{ backgroundColor: theme.inputBackground }}
+              >
+                <Ionicons 
+                  name={statusConfig[order.deliveryStatus].icon} 
+                  size={24} 
+                  color={statusConfig[order.deliveryStatus].color} 
+                />
+              </View>
+              <Text 
+                className="text-center text-sm font-medium" 
+                style={{ color: theme.text }}
+              >
+                Delivery
+              </Text>
+              <Text 
+                className="text-center text-sm mt-1" 
+                style={{ color: statusConfig[order.deliveryStatus].color }}
+              >
                 {order.deliveryStatus}
               </Text>
             </View>
           </View>
-        </View>
-        <Text className="text-gray-600">Order ID: {order._id}</Text>
-        <Text className="text-gray-600">User Email: {order.userEmail}</Text>
-        <Text className="text-gray-600">Customer ID: {order.customerId || "-"}</Text>
-        <Text className="text-gray-600">Phone: {order.phone}</Text>
-        <Text className="text-gray-600">Payment Method: {order.paymentMethod}</Text>
-        <Text className="text-gray-600">Payment Intent ID: {order.paymentIntentId || "-"}</Text>
-        <Text className="text-gray-600">Delivered At: {order.deliveredAt ? new Date(order.deliveredAt).toLocaleString() : "-"}</Text>
-        {order.paymentDetails?.receiptUrl && (
-          <TouchableOpacity
-            className="mt-2"
-            // onPress={() => router.push(order.paymentDetails.receiptUrl)}
-          >
-            <Text className="text-indigo-600 underline">View Payment Receipt</Text>
-          </TouchableOpacity>
-        )}
-      </View>
-
-      {/* Order Items */}
-      <View className="bg-white rounded-lg p-4 shadow-sm mb-4">
-        <Text className="text-lg font-semibold text-gray-900 mb-3">Order Items</Text>
-        
-              {order.items.map((item, idx) => (
+          
+          {/* Order Progress Bar */}
+          {/* <View className="relative mb-6"> */}
+            {/* <View 
+              className="h-1.5 rounded-full absolute top-1/2 -mt-0.75 left-0 right-0"
+              style={{ backgroundColor: theme.inputBackground }}
+            />
+            <View 
+              className="h-1.5 rounded-full absolute top-1/2 -mt-0.75 left-0"
+              style={{ 
+                backgroundColor: Colors.primary,
+                width: order.deliveryStatus === "Delivered" ? "100%" : 
+                       order.deliveryStatus === "Shipped" ? "66%" : 
+                       order.deliveryStatus === "Processing" ? "33%" : "0%"
+              }}
+            /> */}
+            {/* <View className="flex-row justify-between">
+              {["Pending", "Processing", "Shipped", "Delivered"].map((status, index) => (
+                <View key={status} className="items-center">
+                  <View 
+                    className={`w-8 h-8 rounded-full items-center justify-center mb-2 ${
+                      index <= ["Pending", "Processing", "Shipped", "Delivered"].indexOf(order.deliveryStatus) 
+                        ? "border-2 border-white shadow-md"
+                        : ""
+                    }`}
+                    style={{ 
+                      backgroundColor: index <= ["Pending", "Processing", "Shipped", "Delivered"].indexOf(order.deliveryStatus) 
+                        ? Colors.primary 
+                        : theme.inputBackground,
+                      transform: [{ scale: order.deliveryStatus === status ? 1.2 : 1 }]
+                    }}
+                  >
+                    {index <= ["Pending", "Processing", "Shipped", "Delivered"].indexOf(order.deliveryStatus) && (
+                      <Ionicons 
+                        name="checkmark" 
+                        size={16} 
+                        color={common.white} 
+                      />
+                    )}
+                  </View>
+                  <Text 
+                    className="text-xs text-center" 
+                    style={{ 
+                      color: order.deliveryStatus === status ? theme.text : theme.secondaryText,
+                      fontWeight: order.deliveryStatus === status ? "bold" : "normal"
+                    }}
+                  >
+                    {status}
+                  </Text>
+                </View>
+              ))}
+            </View> */}
+          {/* </View> */}
+          
+          {/* Customer Info */}
+          <View className="space-y-3 mt-4">
+            <View className="flex-row items-center">
+              <Ionicons 
+                name="person-outline" 
+                size={18} 
+                color={theme.secondaryText} 
+                className="mr-3" 
+              />
+              <Text 
+                className="text-base" 
+                style={{ color: theme.text }}
+              >
+                {order.userEmail}
+              </Text>
+            </View>
             
+<<<<<<< HEAD
           <View key={
             typeof item.productId === "object"
               ? item.productId._id
@@ -181,102 +343,293 @@ export default function OrderDetailsPage() {
               <View>
                 <Text className="text-gray-900 font-medium">{item.name}</Text>
                 <Text className="text-gray-500 text-sm">Qty: {item.quantity}</Text>
-              </View>
+=======
+            <View className="flex-row items-center">
+              <Ionicons 
+                name="call-outline" 
+                size={18} 
+                color={theme.secondaryText} 
+                className="mr-3" 
+              />
+              <Text 
+                className="text-base" 
+                style={{ color: theme.text }}
+              >
+                {order.phone}
+              </Text>
             </View>
-            <Text className="font-medium text-gray-900">
-              ${(item.price * item.quantity).toFixed(2)}
-            </Text>
-          </View>
-        ))}
-      </View>
-
-      {/* Order Summary */}
-      <View className="bg-white rounded-lg p-4 shadow-sm mb-4">
-        <Text className="text-lg font-semibold text-gray-900 mb-3">Order Summary</Text>
-        <View className="space-y-2">
-          <View className="flex-row justify-between">
-            <Text className="text-gray-600">Subtotal</Text>
-            <Text className="text-gray-900">${order.subtotal.toFixed(2)}</Text>
-          </View>
-          <View className="flex-row justify-between">
-            <Text className="text-gray-600">Shipping</Text>
-            <Text className="text-gray-900">${order.shippingPrice.toFixed(2)}</Text>
-          </View>
-          <View className="flex-row justify-between">
-            <Text className="text-gray-600">Tax</Text>
-            <Text className="text-gray-900">${order.tax.toFixed(2)}</Text>
-          </View>
-          <View className="border-t border-gray-200 pt-2 mt-2">
-            <View className="flex-row justify-between">
-              <Text className="font-semibold text-gray-900">Total</Text>
-              <Text className="font-semibold text-gray-900">${order.total.toFixed(2)}</Text>
+            
+            <View className="flex-row items-center">
+              <Ionicons 
+                name="wallet-outline" 
+                size={18} 
+                color={theme.secondaryText} 
+                className="mr-3" 
+              />
+              <Text 
+                className="text-base" 
+                style={{ color: theme.text }}
+              >
+                {order.paymentMethod}
+              </Text>
             </View>
           </View>
         </View>
-      </View>
 
-          {/* Shipping Information */}
-          <View className="bg-white rounded-lg p-4 shadow-sm mb-6">
-  <Text className="text-lg font-semibold text-gray-900 mb-3">
-    <Ionicons name="location-outline" size={20} color="#6366f1" /> Shipping Information
-  </Text>
-  <View className="flex-row items-center mb-2">
-    <Ionicons name="home-outline" size={18} color="#6b7280" style={{ marginRight: 8 }} />
-    <View>
-      <Text className="text-xs text-gray-500">Address</Text>
-      <Text className="text-base text-gray-900 font-medium">{order.shippingAddress.address}</Text>
-    </View>
-  </View>
-  <View className="flex-row items-center mb-2">
-    <Ionicons name="business-outline" size={18} color="#6b7280" style={{ marginRight: 8 }} />
-    <View>
-      <Text className="text-xs text-gray-500">City</Text>
-      <Text className="text-base text-gray-900">{order.shippingAddress.city}</Text>
-    </View>
-  </View>
-  <View className="flex-row items-center mb-2">
-    <Ionicons name="mail-outline" size={18} color="#6b7280" style={{ marginRight: 8 }} />
-    <View>
-      <Text className="text-xs text-gray-500">Postal Code</Text>
-      <Text className="text-base text-gray-900">{order.shippingAddress.postalCode}</Text>
-    </View>
-  </View>
-  <View className="flex-row items-center mb-2">
-    <Ionicons name="flag-outline" size={18} color="#6b7280" style={{ marginRight: 8 }} />
-    <View>
-      <Text className="text-xs text-gray-500">Country</Text>
-      <Text className="text-base text-gray-900">{order.shippingAddress.country}</Text>
-    </View>
-  </View>
-  <View className="flex-row items-center">
-    <Ionicons name="call-outline" size={18} color="#6b7280" style={{ marginRight: 8 }} />
-    <View>
-      <Text className="text-xs text-gray-500">Phone</Text>
-      <Text className="text-base text-gray-900">{order.phone}</Text>
-    </View>
-  </View>
-</View>
+        {/* Order Items */}
+        <View 
+          className="rounded-xl p-5 mb-5" 
+          style={{ backgroundColor: theme.card }}
+        >
+          <Text 
+            className="text-lg font-bold mb-4" 
+            style={{ color: theme.text }}
+          >
+            Order Items ({order.items.length})
+          </Text>
+          
+          <View className="space-y-4">
+            {order.items.map((item, idx) => {
+              console.log("Order Item:", item);
 
-      {/* Actions */}
-      
+               const uri =
+    typeof item.image === "string"
+      ? extractUrlFromImageField(item.image)
+      : item.image ? (item.image as { url: string }).url : undefined;
+              
+              return (
+              <View 
+                key={idx}
+                className="flex-row items-center justify-between pb-4"
+                style={{ 
+                  borderBottomWidth: idx < order.items.length - 1 ? 1 : 0, 
+                  borderColor: theme.border 
+                }}
+              >
+                <View className="flex-row items-center flex-1">
+                  {item.image ? (
+                    <Image
+                      // source={{ uri: typeof item.image === 'string' ? item.image : (item.image as { url: string }).url }}
+                      source={{ uri }}
+                      className="w-14 h-14 rounded-lg mr-4"
+                    />
+                  ) : (
+                    <View 
+                      className="w-14 h-14 rounded-lg mr-4 items-center justify-center"
+                      style={{ backgroundColor: theme.inputBackground }}
+                    >
+                      <Ionicons 
+                        name="image-outline" 
+                        size={24} 
+                        color={theme.secondaryText} 
+                      />
+                    </View>
+                  )}
+                  <View className="flex-1">
+                    <Text 
+                      className="font-medium" 
+                      style={{ color: theme.text }}
+                      numberOfLines={1}
+                    >
+                      {item.name}
+                    </Text>
+                    <Text 
+                      className="text-sm mt-1" 
+                      style={{ color: theme.secondaryText }}
+                    >
+                      ${item.price.toFixed(2)} × {item.quantity}
+                    </Text>
+                  </View>
+                </View>
+                <Text 
+                  className="font-medium" 
+                  style={{ color: theme.text }}
+                >
+                  ${(item.price * item.quantity).toFixed(2)}
+                </Text>
+              </View>
+            )
+            })}
+          </View>
+        </View>
+
+        {/* Order Summary */}
+        <View 
+          className="rounded-xl p-5 mb-5" 
+          style={{ backgroundColor: theme.card }}
+        >
+          <Text 
+            className="text-lg font-bold mb-4" 
+            style={{ color: theme.text }}
+          >
+            Payment Summary
+          </Text>
+          
+          <View className="space-y-3">
+            <View className="flex-row justify-between items-center py-1.5">
+              <Text 
+                className="text-base" 
+                style={{ color: theme.secondaryText }}
+              >
+                Subtotal
+              </Text>
+              <Text 
+                className="text-base" 
+                style={{ color: theme.text }}
+              >
+                ${order.subtotal.toFixed(2)}
+              </Text>
+            </View>
+            
+            <View className="flex-row justify-between items-center py-1.5">
+              <Text 
+                className="text-base" 
+                style={{ color: theme.secondaryText }}
+              >
+                Shipping
+              </Text>
+              <Text 
+                className="text-base" 
+                style={{ color: theme.text }}
+              >
+                ${order.shippingPrice.toFixed(2)}
+              </Text>
+            </View>
+            
+            <View className="flex-row justify-between items-center py-1.5">
+              <Text 
+                className="text-base" 
+                style={{ color: theme.secondaryText }}
+              >
+                Tax
+              </Text>
+              <Text 
+                className="text-base" 
+                style={{ color: theme.text }}
+              >
+                ${order.tax.toFixed(2)}
+              </Text>
+            </View>
+            
+            <View 
+              className="pt-3 mt-2"
+              style={{ borderTopWidth: 1, borderColor: theme.border }}
+            >
+              <View className="flex-row justify-between items-center py-2">
+                <Text 
+                  className="text-base font-bold" 
+                  style={{ color: theme.text }}
+                >
+                  Total
+                </Text>
+                <Text 
+                  className="text-base font-bold" 
+                  style={{ color: theme.text }}
+                >
+                  ${order.total.toFixed(2)}
+                </Text>
+>>>>>>> f8209e36f8f8a0fe7469f70511a9e3acc29bafda
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {/* Shipping Information */}
+        <View 
+          className="rounded-xl p-5 mb-5" 
+          style={{ backgroundColor: theme.card }}
+        >
+          <View className="flex-row items-center mb-4">
+            <Ionicons 
+              name="location-outline" 
+              size={20} 
+              color={Colors.primary} 
+              className="mr-2" 
+            />
+            <Text 
+              className="text-lg font-bold" 
+              style={{ color: theme.text }}
+            >
+              Shipping Address
+            </Text>
+          </View>
+          
+          <View className="space-y-3">
+            <View className="flex-row">
+              <View className="flex-1">
+                <Text 
+                  className="text-base" 
+                  style={{ color: theme.text }}
+                >
+                  {order.shippingAddress.address}
+                </Text>
+                <Text 
+                  className="text-base mt-1" 
+                  style={{ color: theme.text }}
+                >
+                  {order.shippingAddress.city}, {order.shippingAddress.postalCode}
+                </Text>
+                <Text 
+                  className="text-base mt-1" 
+                  style={{ color: theme.text }}
+                >
+                  {order.shippingAddress.country}
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
       </ScrollView>
-      <View className="space-y-3 mb-6">
+      
+      {/* Action Buttons */}
+      <View 
+        className="p-4 border-t" 
+        style={{ 
+          backgroundColor: theme.card,
+          borderColor: theme.border
+        }}
+      >
         {order.deliveryStatus === "Pending" && (
           <TouchableOpacity
-            className="bg-red-600 py-3 rounded-lg items-center"
+            className="py-3.5 rounded-xl items-center mb-3 flex-row justify-center"
+            style={{ backgroundColor: Colors.common.error }}
             onPress={handleCancel}
+            disabled={cancelling}
           >
-            <Text className="text-white font-medium">Cancel Order</Text>
+            {cancelling ? (
+              <ActivityIndicator color={common.white} className="mr-2" />
+            ) : (
+              <Ionicons 
+                name="close-circle-outline" 
+                size={20} 
+                color={common.white} 
+                className="mr-2" 
+              />
+            )}
+            <Text className="text-white font-medium text-base">
+              {cancelling ? "Cancelling..." : "Cancel Order"}
+            </Text>
           </TouchableOpacity>
         )}
         <TouchableOpacity
-          className="border border-gray-300 py-3 rounded-lg items-center"
+          className="py-3.5 rounded-xl items-center flex-row justify-center"
+          style={{ backgroundColor: theme.inputBackground }}
           onPress={() => router.back()}
         >
-          <Text className="text-gray-700 font-medium">Back to Orders</Text>
+          <Ionicons 
+            name="list-outline" 
+            size={20} 
+            color={theme.text} 
+            className="mr-2" 
+          />
+          <Text 
+            className="font-medium text-base" 
+            style={{ color: theme.text }}
+          >
+            Back to Orders
+          </Text>
         </TouchableOpacity>
-            </View>
-            
-            </View>
+      </View>
+    </View>
   );
 }

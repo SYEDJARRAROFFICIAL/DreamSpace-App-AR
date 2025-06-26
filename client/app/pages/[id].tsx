@@ -323,7 +323,7 @@ export default function ProductScreen() {
       setQuantity(1); // Reset to default
       return;
     }
-    console.log("Adding to cart with quantity:", quantity);
+    // console.log("Adding to cart with quantity:", quantity);
     // === CHANGE END ===
     setIsAdding(true);
     try {

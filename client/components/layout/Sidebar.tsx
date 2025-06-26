@@ -90,6 +90,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       cart: "/(tabs)/cart",
       profile: "/(tabs)/profile",
       wishlist: "/(tabs)/wishlist",
+      settings: "/pages/setting",
     };
     router.push((routes[screen as keyof typeof routes] || "/(tabs)") as any);
     onClose();
@@ -248,7 +249,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
 };
 
 interface MenuItemProps {
-  icon: React.ReactElement;
+  icon: React.ReactElement<{
+    color?: string;
+    size?: number;
+    stroke?: string | number;
+  }>;
   label: string;
   onPress: () => void;
   isDark: boolean;

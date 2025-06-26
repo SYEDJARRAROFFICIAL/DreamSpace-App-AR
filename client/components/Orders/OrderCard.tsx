@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import type { Order } from "../../types/Order";
+import { useTheme } from "@/context/ThemeContext";
 import Colors from "@/constants/Colors";
 
 type Props = {
@@ -10,26 +11,249 @@ type Props = {
 };
 
 export default function OrderCard({ order, handleViewDetails }: Props) {
+  const { isDark } = useTheme();
+  const theme = isDark ? Colors.dark : Colors.light;
+  const status = order.deliveryStatus.toLowerCase();
+  
+  // Enhanced status configuration with theme-specific colors
+  type StatusType = 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'default';
+  
+  const statusConfig = {
+    pending: {
+      icon: "time-outline" as const,
+      color: Colors.common.warning,
+      bg: isDark ? Colors.dark.card : Colors.light.card,
+      border: Colors.common.warning
+    },
+    processing: {
+      icon: "sync-outline" as const,
+      color: Colors.common.info,
+      bg: isDark ? Colors.dark.card : Colors.light.card,
+      border: Colors.common.info
+    },
+    shipped: {
+      icon: "boat-outline" as const,
+      color: Colors.common.info,
+      bg: isDark ? Colors.dark.card : Colors.light.card,
+      border: Colors.common.info
+    },
+    delivered: {
+      icon: "checkmark-done" as const,
+      color: Colors.common.success,
+      bg: isDark ? Colors.dark.card : Colors.light.card,
+      border: Colors.common.success
+    },
+    cancelled: {
+      icon: "close-circle" as const,
+      color: Colors.common.error,
+      bg: isDark ? Colors.dark.card : Colors.light.card,
+      border: Colors.common.error
+    },
+    default: {
+      icon: "help-circle" as const,
+      color: theme.secondaryText,
+      bg: isDark ? Colors.dark.card : Colors.light.card,
+      border: theme.border
+    }
+  };
+
+  const statusData = statusConfig[status as StatusType] || statusConfig.default;
+  const formattedDate = new Date(order.createdAt).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric"
+  });
+
   return (
-    <View style={{
-      backgroundColor: "#fff",
-      borderRadius: 12,
-      marginBottom: 16,
-      padding: 16,
-      elevation: 2,
-    }}>
-      <Text style={{ fontWeight: "bold" }}>Order #{order._id.slice(-6)}</Text>
-      <Text>Status: {order.deliveryStatus}</Text>
-      <Text>Total: ${order.total.toFixed(2)}</Text>
-      <TouchableOpacity
-        style={{ marginTop: 10,  backgroundColor: Colors.primary,padding: 10, borderRadius: 8 }}
-        onPress={handleViewDetails}
+    <View className={`
+      rounded-2xl mb-5 p-5 
+      ${isDark 
+        ? "bg-dark-card" 
+        : "bg-light-card"}
+      border ${isDark ? "border-dark-border" : "border-light-border"}
+      shadow-lg ${isDark ? "shadow-dark/30" : "shadow-light/20"}
+    `}>
+      {/* Header */}
+      <View className="flex-row justify-between items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
+        <View className="flex-row items-center">
+          <Ionicons 
+            name="receipt-outline" 
+            size={18} 
+            color={theme.secondaryText} 
+          />
+          <Text 
+            className="font-bold text-base ml-2"
+            style={{ color: theme.text }}
+          >
+            Order #{order._id.slice(-6).toUpperCase()}
+          </Text>
+        </View>
+        <Text 
+          className="text-sm"
+          style={{ color: theme.secondaryText }}
+        >
+          {formattedDate}
+        </Text>
+      </View>
+
+      {/* Status Badge with improved styling */}
+      <View 
+        className="flex-row items-center self-start px-3 py-1.5 rounded-full mb-5"
+        style={{ 
+          backgroundColor: statusData.bg,
+          borderWidth: 1,
+          borderColor: statusData.border
+        }}
       >
-        <Text style={{ textAlign: "center" }}>View Details</Text>
+        <Ionicons 
+          name={statusData.icon} 
+          size={16} 
+          color={statusData.color} 
+        />
+        <Text 
+          className="font-semibold text-sm ml-2 capitalize"
+          style={{ color: statusData.color }}
+        >
+          {order.deliveryStatus}
+        </Text>
+      </View>
+
+      {/* Enhanced Order Summary */}
+      <View 
+        className="flex-row justify-between items-center rounded-xl p-3 mb-5"
+        style={{ backgroundColor: isDark ? Colors.dark.inputBackground : Colors.light.inputBackground }}
+      >
+        <View className="flex-row items-center">
+          <Ionicons 
+            name="cart-outline" 
+            size={16} 
+            color={theme.secondaryText} 
+          />
+          <Text 
+            className="ml-2"
+            style={{ color: theme.text }}
+          >
+            {order.items.length} {order.items.length === 1 ? "item" : "items"}
+          </Text>
+        </View>
+        
+        <View className="h-4 w-px bg-gray-300 dark:bg-gray-600 mx-3" />
+        
+        <View className="flex-row items-center">
+          <Ionicons 
+            name="cash-outline" 
+            size={16} 
+            color={theme.secondaryText} 
+          />
+          <Text 
+            className="ml-2 font-bold"
+            style={{ color: theme.text }}
+          >
+            ${order.total.toFixed(2)}
+          </Text>
+        </View>
+      </View>
+
+      {/* Items Preview with improved visual hierarchy */}
+      <View className="mb-4">
+        <Text 
+          className="font-medium mb-2"
+          style={{ color: theme.secondaryText }}
+        >
+          Items:
+        </Text>
+        {order.items.slice(0, 3).map((item, index) => (
+          <View key={index} className="flex-row items-center mb-2">
+            <View 
+              className="w-2 h-2 rounded-full mr-2" 
+              style={{ backgroundColor: Colors.primaryLight }}
+            />
+            <Text 
+              className="flex-1"
+              style={{ color: theme.text }}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
+              {item.name}
+            </Text>
+            <Text 
+              className="ml-2"
+              style={{ color: theme.secondaryText }}
+            >
+              ×{item.quantity}
+            </Text>
+          </View>
+        ))}
+        {order.items.length > 3 && (
+          <Text 
+            className="text-sm mt-1"
+            style={{ color: theme.secondaryText }}
+          >
+            +{order.items.length - 3} more items
+          </Text>
+        )}
+      </View>
+
+      {/* Enhanced Action Button */}
+      <TouchableOpacity
+        className={`
+          mt-2 py-3 rounded-xl flex-row 
+          items-center justify-center space-x-2
+          shadow-md
+        `}
+        style={{ 
+          backgroundColor: Colors.primary,
+          shadowColor: Colors.primary,
+          shadowOpacity: isDark ? 0.3 : 0.4
+        }}
+        onPress={handleViewDetails}
+        activeOpacity={0.85}
+      >
+        <Text className="text-common-white font-semibold text-base">
+          View Details
+        </Text>
+        <Ionicons 
+          name="arrow-forward" 
+          size={18} 
+          color={Colors.common.white} 
+        />
       </TouchableOpacity>
     </View>
   );
 }
+
+// import React from "react";
+// import { View, Text, TouchableOpacity } from "react-native";
+// import { Ionicons } from "@expo/vector-icons";
+// import type { Order } from "../../types/Order";
+// import Colors from "@/constants/Colors";
+
+// type Props = {
+//   order: Order;
+//   handleViewDetails: () => void;
+// };
+
+// export default function OrderCard({ order, handleViewDetails }: Props) {
+//   return (
+//     <View style={{
+//       backgroundColor: "#fff",
+//       borderRadius: 12,
+//       marginBottom: 16,
+//       padding: 16,
+//       elevation: 2,
+//     }}>
+//       <Text style={{ fontWeight: "bold" }}>Order #{order._id.slice(-6)}</Text>
+//       <Text>Status: {order.deliveryStatus}</Text>
+//       <Text>Total: ${order.total.toFixed(2)}</Text>
+//       <TouchableOpacity
+//         style={{ marginTop: 10,  backgroundColor: Colors.primary,padding: 10, borderRadius: 8 }}
+//         onPress={handleViewDetails}
+//       >
+//         <Text style={{ textAlign: "center" }}>View Details</Text>
+//       </TouchableOpacity>
+//     </View>
+//   );
+// }
 // // // import React from "react";
 // // // import { View, Text, TouchableOpacity } from "react-native";
 // // // import { Ionicons } from "@expo/vector-icons";

@@ -13,6 +13,7 @@ import Animated, {
   withDelay,
   Easing,
 } from "react-native-reanimated";
+import { useAuthStore } from "@/store/authStore";
 
 export default function SplashScreen() {
   const { isDark } = useTheme();
@@ -21,6 +22,7 @@ export default function SplashScreen() {
   const logoRotate = useSharedValue(0);
   const textProgress = useSharedValue(0);
   const router = useRouter();
+  const { checkAuth, refreshAccessToken } = useAuthStore();
 
   useEffect(() => {
     // Animations
@@ -50,14 +52,30 @@ export default function SplashScreen() {
       withTiming(1, { duration: 1200, easing: Easing.out(Easing.exp) })
     );
 
-    const timer = setTimeout(() => {
-      logoOpacity.value = withTiming(0, {
-        duration: 500,
-        easing: Easing.out(Easing.quad),
-      });
-      router.replace("/(tabs)");
-    }, 3000);
+    const prepareAndNavigate = async () => {
+      await checkAuth();
 
+      const { isAuthenticated } = useAuthStore.getState();
+
+      let destination: "/(tabs)" | "/(auth)" = "/(auth)"; 
+
+      if (isAuthenticated) {
+        const wasRefreshSuccessful = await refreshAccessToken();
+        if (wasRefreshSuccessful) {
+          destination = "/(tabs)";
+        } else {
+          destination = "/(auth)";
+        }
+      } else {
+        destination = "/(auth)";
+      }
+
+      router.replace(destination);
+    };
+
+    const timer = setTimeout(() => {
+      prepareAndNavigate();
+    }, 3000); 
     return () => clearTimeout(timer);
   }, []);
 

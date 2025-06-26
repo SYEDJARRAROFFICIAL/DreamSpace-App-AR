@@ -20,7 +20,9 @@ export default function Index() {
 
   useEffect(() => {
     const timer = setTimeout(async () => {
-      await checkAuth();
+      const res = await checkAuth();
+      // console.log("Auth check result:", res);
+      
       const { token } = useAuthStore.getState();
 
       if (token) {

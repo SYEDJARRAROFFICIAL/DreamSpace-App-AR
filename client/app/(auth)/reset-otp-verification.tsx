@@ -191,7 +191,7 @@ export default function ResetOtpVerificationScreen() {
                   }`}
                 >
                   <TextInput
-                    ref={(ref) => (inputs.current[index] = ref)}
+                    ref={(ref) => { inputs.current[index] = ref; }}
                     className={`text-3xl text-center ${
                       isDark ? "text-dark-text" : "text-light-text"
                     }`}

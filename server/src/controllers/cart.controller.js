@@ -145,6 +145,7 @@ export const updateCartItem = tryCatch(async (req, res) => {
 
   item.quantity = quantity;
   await cart.save();
+await cart.populate({ path: "items.product", select: "name price images" });
 
   logger.info(`Cart item updated for customer: ${req.customer._id}`);
   res.status(200).json({ message: "Cart item updated", cart });
