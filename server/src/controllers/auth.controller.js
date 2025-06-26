@@ -371,3 +371,33 @@ export const resetPassword = tryCatch(async (req, res, next) => {
     message: "Password reset successfully. You can now log in.",
   });
 });
+
+export const updateProfile = tryCatch(async (req, res, next) => {
+  const { email, username, avatar } = req.body;
+  logger.info(`Updating profile for ${email}`);
+
+  const customer = await Customer.findOne({ email });
+  if (!customer) {
+    logger.warn(`Profile update failed: No user found with email ${email}`);
+    return next(new AppError("User not found", 400));
+  }
+  if (customer.isVerified === false) {
+    logger.warn(`Profile update failed: User ${email} is not verified`);
+    return next(new AppError("User not verified", 403));
+  }
+  if (username) customer.username = username;
+  if (avatar) customer.avatar = avatar;
+  await customer.save();
+  logger.info(`Profile updated successfully for ${email}`);
+  res.status(200).json({
+    status: "success",
+    message: "Profile updated successfully",
+    customer: {
+      id: customer._id,
+      username: customer.username,
+      email: customer.email,
+      avatar: customer.avatar,
+      isVerified: customer.isVerified,
+    },
+  });
+});

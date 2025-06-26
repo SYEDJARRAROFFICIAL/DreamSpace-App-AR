@@ -91,6 +91,23 @@ export const logoutApi = async () => {
   }
 };
 
+export const updateCustomerProfileApi = async (
+  username: string,
+  email: string,
+  avatar: string | null
+) => {
+  try {
+    const response = await api.put("/auth/update-profile", {
+      username,
+      email,
+      avatar,
+    });
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "Update profile error");
+  }
+}
+
 // export const googleLoginApi = async (idToken: string) => {
 //   try {
 //     const response = await api.post("/google-login", { idToken });

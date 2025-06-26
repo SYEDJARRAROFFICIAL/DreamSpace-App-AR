@@ -26,25 +26,27 @@ const AppLayout = () => {
 
   return (
     <>
-    <StripeProvider publishableKey="pk_test_51QVcy1B33eFrjZ70ulSNSqmlOPHezuB24sfA3tDuEq2KGZ7ECQ7YugGzykUMgsv1KSgY1eKVofIcSiwAqSqiQQIK00oaMhBdCz">
-    
-  
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="pages/[id]"
-          options={{ headerShown: false, presentation: "modal" }}
-        />
-        <Stack.Screen
-          name="pages/new-arrivals"
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen name="pages/popular" options={{ headerShown: false }} />
-        <Stack.Screen name="pages/checkout" options={{ headerShown: false }} />
-        <Stack.Screen name="pages/setting" options={{ headerShown: false }} />
-        <Stack.Screen name="+not-found" options={{ headerShown: false }} />
-      </Stack>
-      <StatusBar style={isDark ? "light" : "dark"} />
+      <StripeProvider publishableKey="pk_test_51QVcy1B33eFrjZ70ulSNSqmlOPHezuB24sfA3tDuEq2KGZ7ECQ7YugGzykUMgsv1KSgY1eKVofIcSiwAqSqiQQIK00oaMhBdCz">
+
+
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="pages/[id]"
+            options={{ headerShown: false, presentation: "modal" }}
+          />
+          <Stack.Screen
+            name="pages/new-arrivals"
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen name="pages/popular" options={{ headerShown: false }} />
+          <Stack.Screen name="pages/checkout" options={{ headerShown: false }} />
+          <Stack.Screen name="pages/setting" options={{ headerShown: false }} />
+          <Stack.Screen name="+not-found" options={{ headerShown: false }} />
+          <Stack.Screen name="pages/all-categories" options={{ headerShown: false }} />
+          <Stack.Screen name="pages/edit-profile" options={{ headerShown: false }} />
+        </Stack>
+        <StatusBar style={isDark ? "light" : "dark"} />
       </StripeProvider>
     </>
   );
@@ -56,10 +58,10 @@ export default function RootLayout() {
       <ThemeProvider>
         <CartProvider>
           <OrderProvider>
-          <WishlistProvider>
-            <ToastProvider>
-              <ThemedSafeAreaView />
-            </ToastProvider>
+            <WishlistProvider>
+              <ToastProvider>
+                <ThemedSafeAreaView />
+              </ToastProvider>
             </WishlistProvider>
           </OrderProvider>
         </CartProvider>
@@ -73,11 +75,10 @@ function ThemedSafeAreaView() {
 
   return (
     <SafeAreaView
-      className={`flex-1 ${
-        isDark
+      className={`flex-1 ${isDark
           ? "bg-dark-background border-t-dark-border"
           : "bg-light-background border-t-light-border"
-      }`}
+        }`}
     >
       <AppLayout />
     </SafeAreaView>

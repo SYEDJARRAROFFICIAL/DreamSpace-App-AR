@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, Image, TouchableOpacity, ScrollView } from "react-native";
 import { router } from "expo-router";
 import {
@@ -20,7 +20,14 @@ import { useAuthStore } from "@/store/authStore";
 export default function ProfileScreen() {
   const { isDark } = useTheme();
   const [sidebarVisible, setSidebarVisible] = useState(false);
-  const { logout, isLoading } = useAuthStore();
+  const { logout, isLoading, userProfile, customer } = useAuthStore();
+
+  useEffect(() => {
+    // Fetch user profile when component mounts
+    userProfile().catch((error) => {
+      console.error("Failed to fetch user profile:", error);
+    });
+  }, [userProfile]);
 
   const handleNavigate = (screen: string) => {
     const routes = {
@@ -31,9 +38,9 @@ export default function ProfileScreen() {
     };
     router.push((routes[screen as keyof typeof routes] || "/(tabs)") as any);
   };
-  const handleLogout = () => {
-    logout();
 
+  const handleLogout = async () => {
+    await logout();
     router.push("/(auth)/login");
   };
 
@@ -43,16 +50,14 @@ export default function ProfileScreen() {
     onPress: () => void
   ) => (
     <TouchableOpacity
-      className={`flex-row items-center py-4 px-4 mx-4 mb-2 rounded-xl ${
-        isDark ? "bg-dark-card" : "bg-light-card"
-      }`}
+      className={`flex-row items-center py-4 px-4 mx-4 mb-2 rounded-xl ${isDark ? "bg-dark-card" : "bg-light-card"
+        }`}
       onPress={onPress}
     >
       {icon}
       <Text
-        className={`ml-4 text-base ${
-          isDark ? "text-dark-text" : "text-light-text"
-        }`}
+        className={`ml-4 text-base ${isDark ? "text-dark-text" : "text-light-text"
+          }`}
       >
         {title}
       </Text>
@@ -61,9 +66,8 @@ export default function ProfileScreen() {
 
   return (
     <View
-      className={`flex-1 ${
-        isDark ? "bg-dark-background" : "bg-light-background"
-      }`}
+      className={`flex-1 ${isDark ? "bg-dark-background" : "bg-light-background"
+        }`}
     >
       <Header
         onMenuPress={() => setSidebarVisible(true)}
@@ -80,33 +84,58 @@ export default function ProfileScreen() {
         {/* Profile Header */}
         <View className="flex-row items-center px-4 py-6">
           <View
-            className={`w-20 h-20 rounded-full items-center justify-center ${
-              isDark ? "bg-dark-card" : "bg-light-card"
-            }`}
+            className={`w-20 h-20 rounded-full items-center justify-center ${isDark ? "bg-dark-card" : "bg-light-card"
+              }`}
           >
             <User size={40} color={Colors.primary} />
           </View>
 
           <View className="flex-1 ml-4">
-            <Text
-              className={`text-xl font-bold ${
-                isDark ? "text-dark-text" : "text-light-text"
-              }`}
-            >
-              Adan Ghuman
-            </Text>
-            <Text
-              className={`text-sm ${
-                isDark
-                  ? "text-dark-secondary-text"
-                  : "text-light-secondary-text"
-              }`}
-            >
-              adanghuman23@gmail.com
-            </Text>
+            {isLoading ? (
+              <Text
+                className={`text-xl font-bold ${isDark ? "text-dark-text" : "text-light-text"
+                  }`}
+              >
+                Loading...
+              </Text>
+            ) : customer ? (
+              <>
+                <Text
+                  className={`text-xl font-bold ${isDark ? "text-dark-text" : "text-light-text"
+                    }`}
+                >
+                  {customer.username || "User"}
+                </Text>
+                <Text
+                  className={`text-sm ${isDark
+                    ? "text-dark-secondary-text"
+                    : "text-light-secondary-text"
+                    }`}
+                >
+                  {customer.email || "No email provided"}
+                </Text>
+              </>
+            ) : (
+              <>
+                <Text
+                  className={`text-xl font-bold ${isDark ? "text-dark-text" : "text-light-text"
+                    }`}
+                >
+                  Guest
+                </Text>
+                <Text
+                  className={`text-sm ${isDark
+                    ? "text-dark-secondary-text"
+                    : "text-light-secondary-text"
+                    }`}
+                >
+                  Please log in
+                </Text>
+              </>
+            )}
           </View>
 
-          <TouchableOpacity className="px-4 py-2 rounded-full bg-primary">
+          <TouchableOpacity className="px-4 py-2 rounded-full bg-primary" onPress={() => router.push("/pages/edit-profile")}>
             <Text className="text-white font-semibold">Edit</Text>
           </TouchableOpacity>
         </View>
@@ -114,9 +143,8 @@ export default function ProfileScreen() {
         {/* My Account Section */}
         <View className="mb-6">
           <Text
-            className={`text-lg font-bold mx-4 mb-3 ${
-              isDark ? "text-dark-text" : "text-light-text"
-            }`}
+            className={`text-lg font-bold mx-4 mb-3 ${isDark ? "text-dark-text" : "text-light-text"
+              }`}
           >
             My Account
           </Text>
@@ -140,22 +168,21 @@ export default function ProfileScreen() {
           {renderMenuItem(
             <MapPin size={24} color={Colors.primary} className="mr-4" />,
             "Addresses",
-            () => {}
+            () => { }
           )}
 
           {renderMenuItem(
             <CreditCard size={24} color={Colors.primary} className="mr-4" />,
             "Payment Methods",
-            () => {}
+            () => { }
           )}
         </View>
 
         {/* Settings Section */}
         <View className="mb-6">
           <Text
-            className={`text-lg font-bold mx-4 mb-3 ${
-              isDark ? "text-dark-text" : "text-light-text"
-            }`}
+            className={`text-lg font-bold mx-4 mb-3 ${isDark ? "text-dark-text" : "text-light-text"
+              }`}
           >
             Settings
           </Text>
@@ -168,23 +195,22 @@ export default function ProfileScreen() {
           {renderMenuItem(
             <HelpCircle size={24} color={Colors.primary} className="mr-4" />,
             "Help & Support",
-            () => {}
+            () => { }
           )}
         </View>
 
         {/* Logout Button */}
         <TouchableOpacity
-          className={`flex-row items-center py-4 px-4 mx-4 mb-2 rounded-xl ${
-            isDark ? "bg-dark-card" : "bg-light-card"
-          }`}
+          className={`flex-row items-center py-4 px-4 mx-4 mb-2 rounded-xl ${isDark ? "bg-dark-card" : "bg-light-card"
+            }`}
           onPress={handleLogout}
+          disabled={isLoading}
         >
           <LogOut size={24} color={Colors.common.error} />
           <View className="ml-4">
             <Text
-              className={`text-error font-semibold ${
-                isDark ? "text-dark-text" : "text-light-text"
-              }`}
+              className={`text-error font-semibold ${isDark ? "text-dark-text" : "text-light-text"
+                }`}
             >
               {isLoading ? "Logging out..." : "Logout"}
             </Text>

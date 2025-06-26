@@ -8,6 +8,7 @@ import {
   resendOTP,
   resetPassword,
   signup,
+  updateProfile,
   verifyOTP,
   verifyResetOTP,
 } from "../controllers/auth.controller.js";
@@ -49,6 +50,12 @@ router.post(
   verifyResetOTP
 );
 router.post("/reset-password", authLimiter, resetPassword);
+
+router.put(
+  "/update-profile",
+  protect,
+  updateProfile
+);
 
 router.post(
   "/google-login",

@@ -29,6 +29,7 @@ import {
   LogOut,
   X,
   Menu,
+  LayoutGrid,
 } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
@@ -155,8 +156,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {[
               { icon: <HomeIcon size={22} />, label: "Home", screen: "home" },
               {
-                icon: <ShoppingBag size={22} />,
-                label: "Categories",
+                icon: <LayoutGrid size={22} />,
+                label: "browse",
                 screen: "categories",
               },
               {

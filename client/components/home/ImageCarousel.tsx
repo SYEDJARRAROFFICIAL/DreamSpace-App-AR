@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   View,
   Image,
@@ -8,7 +8,7 @@ import {
   Text,
   ScrollView,
 } from "react-native";
-import {LinearGradient} from "expo-linear-gradient";
+import { LinearGradient } from "expo-linear-gradient";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -16,14 +16,16 @@ import Animated, {
   useAnimatedScrollHandler,
   Extrapolate,
 } from "react-native-reanimated";
-import {BlurView} from "expo-blur";
+import { BlurView } from "expo-blur";
 import clsx from "clsx";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {useTheme} from "@/context/ThemeContext";
+import { useTheme } from "@/context/ThemeContext";
 import Colors from "@/constants/Colors";
-import {useProductStore} from "@/store/productStore";
+import { useProductStore } from "@/store/productStore";
+import CarouselSkeleton from "../skeletons/CarouselSkeleton";
+import { Product } from "@/types";
 
-const {width} = Dimensions.get("window");
+const { width } = Dimensions.get("window");
 const IMAGE_WIDTH = width * 0.75;
 const IMAGE_HEIGHT = IMAGE_WIDTH * 0.6;
 const IMAGE_GAP = 16;
@@ -32,19 +34,21 @@ const VISIBLE_OFFSET = (width - IMAGE_WIDTH) / 2;
 interface ImageCarouselProps {
   autoPlay?: boolean;
   interval?: number;
+  products?: Product[]; 
 }
 
 const ImageCarousel: React.FC<ImageCarouselProps> = ({
   autoPlay = true,
   interval = 3500,
+  products = [],
 }) => {
-  const {isDark} = useTheme();
+  const { isDark } = useTheme();
+  const { isLoading, error, fetchProducts } = useProductStore();
   const [activeIndex, setActiveIndex] = useState(0);
   const scrollX = useSharedValue(0);
   const flatListRef = useRef<FlatList>(null);
   const autoPlayRef = useRef<number | null>(null);
   const activeIndexRef = useRef(activeIndex);
-  const {products, fetchProducts, isLoading, error} = useProductStore();
   const [carouselImages, setCarouselImages] = useState<string[]>([]);
 
   const scrollHandler = useAnimatedScrollHandler({
@@ -53,29 +57,12 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
     },
   });
 
-  useEffect(() => {
-    const initialize = async () => {
-      // console.log("ImageCarousel: Clearing persisted state...");
-      await AsyncStorage.removeItem("product-store");
-      // console.log("ImageCarousel: Fetching products...");
-      fetchProducts("?limit=50&isCarousel=true");
-    };
-    initialize();
-  }, [fetchProducts]);
 
   useEffect(() => {
     if (products?.length) {
-      // console.log("ImageCarousel: Total products:", products.length);
-      const carouselProducts = products.filter((p) => {
-        const isCarousel = p.isCarousel === true; // Handle string "true"
-        // console.log(
-        //   `Product ${p.name}: isCarousel=${
-        //     p.isCarousel
-        //   } (type: ${typeof p.isCarousel})`
-        // );
-        return isCarousel;
-      });
-      // console.log("ImageCarousel: Carousel products:", carouselProducts);
+      const carouselProducts = products.filter(
+        (p) => p.isCarousel === true
+      );
       const imgs = carouselProducts
         .map(
           (p) =>
@@ -83,20 +70,16 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
             "https://via.placeholder.com/300x300?text=Fallback"
         )
         .filter((url): url is string => Boolean(url));
-      // console.log("ImageCarousel: Carousel images:", imgs);
       setCarouselImages(imgs);
     } else {
-      // console.log("ImageCarousel: No products available");
       setCarouselImages([]);
     }
   }, [products]);
 
-  // Sync activeIndex with ref for autoPlay
   useEffect(() => {
     activeIndexRef.current = activeIndex;
   }, [activeIndex]);
 
-  // Handle autoPlay
   useEffect(() => {
     if (autoPlay && carouselImages.length > 1) {
       startAutoPlay();
@@ -121,44 +104,37 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
 
   const scrollToIndex = (index: number) => {
     if (flatListRef.current && index >= 0 && index < carouselImages.length) {
-      flatListRef.current.scrollToIndex({index, animated: true});
+      flatListRef.current.scrollToIndex({ index, animated: true });
       setActiveIndex(index);
     }
   };
 
-  // Loading state
   if (isLoading) {
-    return (
-      <View
-        className="w-full my-5 justify-center items-center"
-        style={{height: IMAGE_HEIGHT + 40}}
-      >
-        <View className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-      </View>
-    );
+    return <CarouselSkeleton />;
   }
 
-  // Error state
   if (error) {
     return (
       <View
         className="w-full my-5 justify-center items-center"
-        style={{height: IMAGE_HEIGHT + 40}}
+        style={{ height: IMAGE_HEIGHT + 40 }}
       >
         <Text className="text-red-500">{error}</Text>
-        <Pressable onPress={() => fetchProducts("?limit=50")} className="mt-2">
+        <Pressable
+          onPress={() => fetchProducts("?limit=50")}
+          className="mt-2"
+        >
           <Text className="text-primary">Retry</Text>
         </Pressable>
       </View>
     );
   }
 
-  // Empty state
   if (!carouselImages.length) {
     return (
       <View
         className="w-full my-5 justify-center items-center"
-        style={{height: IMAGE_HEIGHT + 40}}
+        style={{ height: IMAGE_HEIGHT + 40 }}
       >
         <Text className="text-gray-500">No carousel products available</Text>
       </View>
@@ -166,17 +142,17 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
   }
 
   return (
-    <View className="w-full my-5" style={{height: IMAGE_HEIGHT + 40}}>
+    <View className="w-full my-5" style={{ height: IMAGE_HEIGHT + 40 }}>
       <Animated.FlatList
         ref={flatListRef}
         data={carouselImages}
         horizontal
         showsHorizontalScrollIndicator={false}
         keyExtractor={(_, index) => index.toString()}
-        renderItem={({item, index}) => (
+        renderItem={({ item, index }) => (
           <CarouselItem item={item} index={index} scrollX={scrollX} />
         )}
-        ItemSeparatorComponent={() => <View style={{width: IMAGE_GAP}} />}
+        ItemSeparatorComponent={() => <View style={{ width: IMAGE_GAP }} />}
         snapToInterval={IMAGE_WIDTH + IMAGE_GAP}
         snapToAlignment="start"
         decelerationRate="fast"
@@ -186,7 +162,7 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
           offset: (IMAGE_WIDTH + IMAGE_GAP) * index,
           index,
         })}
-        contentContainerStyle={{paddingLeft: VISIBLE_OFFSET}}
+        contentContainerStyle={{ paddingLeft: VISIBLE_OFFSET }}
         onScroll={scrollHandler}
         scrollEventThrottle={16}
         onMomentumScrollEnd={(event) => {
@@ -210,7 +186,7 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
         tint={isDark ? "dark" : "light"}
         style={{
           shadowColor: isDark ? Colors.dark.text : Colors.light.text,
-          shadowOffset: {width: 0, height: 2},
+          shadowOffset: { width: 0, height: 2 },
           shadowOpacity: 0.1,
           shadowRadius: 8,
         }}
@@ -218,7 +194,7 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{paddingHorizontal: 8}}
+          contentContainerStyle={{ paddingHorizontal: 8 }}
         >
           <View className="flex-row">
             {carouselImages.map((_, index) => (
@@ -287,7 +263,7 @@ const CarouselItem = ({
           Extrapolate.CLAMP
         ),
       },
-      {perspective: 1000},
+      { perspective: 1000 },
       {
         rotateY: `${interpolate(
           scrollX.value,
@@ -308,10 +284,10 @@ const CarouselItem = ({
   return (
     <Animated.View
       className="w-[300px] h-[180px] bg-white/10 rounded-3xl overflow-hidden justify-center items-center border border-white/15"
-      style={[{width: IMAGE_WIDTH, height: IMAGE_HEIGHT}, animatedStyle]}
+      style={[{ width: IMAGE_WIDTH, height: IMAGE_HEIGHT }, animatedStyle]}
     >
       <Image
-        source={{uri: item}}
+        source={{ uri: item }}
         className="w-full h-full"
         resizeMode="cover"
       />
