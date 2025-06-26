@@ -332,52 +332,60 @@ export default function OrderDetailsPage() {
                 {order.paymentMethod}
               </Text>
             </View>
-          </View>
-        </View>
-        <Text className="text-gray-600">Order ID: {order._id}</Text>
-        <Text className="text-gray-600">User Email: {order.userEmail}</Text>
-        <Text className="text-gray-600">Customer ID: {order.customerId || "-"}</Text>
-        <Text className="text-gray-600">Phone: {order.phone}</Text>
-        <Text className="text-gray-600">Payment Method: {order.paymentMethod}</Text>
-        <Text className="text-gray-600">Payment Intent ID: {order.paymentIntentId || "-"}</Text>
-        <Text className="text-gray-600">Delivered At: {order.deliveredAt ? new Date(order.deliveredAt).toLocaleString() : "-"}</Text>
-        {order.paymentDetails?.receiptUrl && (
-          <TouchableOpacity
-            className="mt-2"
-            // onPress={() => router.push(order.paymentDetails.receiptUrl)}
-          >
-            <Text className="text-indigo-600 underline">View Payment Receipt</Text>
-          </TouchableOpacity>
-        )}
-      </View>
+          </View>        </View>
 
-      {/* Order Items */}
-      <View className="bg-white rounded-lg p-4 shadow-sm mb-4">
-        <Text className="text-lg font-semibold text-gray-900 mb-3">Order Items</Text>
-        
-              {order.items.map((item, idx) => (
-            
-          <View key={
-            typeof item.productId === "object"
-              ? item.productId._id
-              : item.productId || idx
-          } className="flex-row items-center justify-between py-3 border-b border-gray-100">
-            <View className="flex-row items-center flex-1">
-              {item.image && (
-                <Image
-                  source={{ uri: item.image }}
-                  style={{ width: 40, height: 40, borderRadius: 6, marginRight: 10 }}
-                />
-              )}
-              <View>
-                <Text className="text-gray-900 font-medium">{item.name}</Text>
-                <Text className="text-gray-500 text-sm">Qty: {item.quantity}</Text>
+        {/* Order Items */}
+        <View 
+          className="rounded-xl p-5 mb-5" 
+          style={{ backgroundColor: theme.card }}
+        >
+          <Text 
+            className="text-lg font-bold mb-4" 
+            style={{ color: theme.text }}
+          >
+            Order Items
+          </Text>
+          
+          {order.items.map((item, idx) => (
+            <View 
+              key={
+                typeof item.productId === "object"
+                  ? item.productId._id
+                  : item.productId || idx
+              } 
+              className="flex-row items-center justify-between py-3 border-b"
+              style={{ borderColor: theme.border }}
+            >
+              <View className="flex-row items-center flex-1">
+                {item.image && (
+                  <Image
+                    source={{ uri: item.image }}
+                    style={{ width: 40, height: 40, borderRadius: 6, marginRight: 10 }}
+                  />
+                )}
+                <View>
+                  <Text 
+                    className="font-medium" 
+                    style={{ color: theme.text }}
+                  >
+                    {item.name}
+                  </Text>
+                  <Text 
+                    className="text-sm" 
+                    style={{ color: theme.secondaryText }}
+                  >
+                    Qty: {item.quantity}
+                  </Text>
+                </View>
               </View>
+              <Text 
+                className="font-medium" 
+                style={{ color: theme.text }}
+              >
+                ${(item.price * item.quantity).toFixed(2)}
+              </Text>
             </View>
-            <Text className="font-medium text-gray-900">
-              ${(item.price * item.quantity).toFixed(2)}
-            </Text>
-          </View>
+          ))}
         </View>
 
         {/* Order Summary */}
