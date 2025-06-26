@@ -25,7 +25,17 @@ import { useFocusEffect } from "@react-navigation/native";
 
 export default function CartScreen(): React.ReactNode {
   const { isDark } = useTheme();
-  const { items, removeFromCart, updateQuantity, totalPrice, fetchCart, loading } = useCart();
+  const { 
+    items, 
+    removeFromCart, 
+    updateQuantity, 
+    subtotal,
+    taxAmount,
+    shippingCost,
+    totalPrice, 
+    fetchCart, 
+    loading 
+  } = useCart();
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [itemLoading, setItemLoading] = useState<{ [key: string]: boolean }>({}); // Per-item loading state
   const insets = useSafeAreaInsets();
@@ -284,7 +294,28 @@ useFocusEffect(
                       isDark ? "text-dark-text" : "text-light-text"
                     )}
                   >
-                    Rs. {totalPrice.toFixed(2)}
+                    Rs. {subtotal.toFixed(2)}
+                  </Text>
+                </View>
+
+                <View className="flex-row justify-between mb-3">
+                  <Text
+                    className={clsx(
+                      "text-sm",
+                      isDark
+                        ? "text-dark-secondary-text"
+                        : "text-light-secondary-text"
+                    )}
+                  >
+                    Tax (5%)
+                  </Text>
+                  <Text
+                    className={clsx(
+                      "text-sm font-semibold",
+                      isDark ? "text-dark-text" : "text-light-text"
+                    )}
+                  >
+                    Rs. {taxAmount.toFixed(2)}
                   </Text>
                 </View>
 
@@ -305,7 +336,7 @@ useFocusEffect(
                       isDark ? "text-dark-text" : "text-light-text"
                     )}
                   >
-                    Rs. 0.00
+                    Rs. {shippingCost.toFixed(2)}
                   </Text>
                 </View>
 

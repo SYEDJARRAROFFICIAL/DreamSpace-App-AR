@@ -3,7 +3,7 @@ import * as SecureStore from "expo-secure-store";
 import { refreshTokenApi } from "./auth";
 
 const api = axios.create({
-  baseURL: "http://192.168.100.7:3000/api/v1", 
+  baseURL: "http://192.168.10.2:3000/api/v1", 
   headers: {
     "Content-Type": "application/json",
   },

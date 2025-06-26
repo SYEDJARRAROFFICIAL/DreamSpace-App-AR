@@ -12,23 +12,46 @@ type IoniconName = keyof typeof Ionicons.glyphMap;
 // Add this helper function after your imports
 const extractUrlFromImageString = (imageString: string): string => {
   try {
+    console.log('Processing image string:', imageString);
+    
     // Try to extract the URL from the string using regex
     const urlMatch = imageString.match(/url: '([^']+)'/);
     if (urlMatch && urlMatch[1]) {
+      console.log('Extracted URL from pattern:', urlMatch[1]);
       return urlMatch[1];
+    }
+    
+    // Try alternative patterns
+    const urlMatch2 = imageString.match(/url:\s*"([^"]+)"/);
+    if (urlMatch2 && urlMatch2[1]) {
+      console.log('Extracted URL from alternative pattern:', urlMatch2[1]);
+      return urlMatch2[1];
     }
     
     // If that fails and the string looks like a direct URL
     if (imageString.startsWith('http')) {
+      console.log('Using direct URL:', imageString);
       return imageString;
     }
     
+    // Try to parse as JSON in case it's a stringified object
+    try {
+      const parsed = JSON.parse(imageString);
+      if (parsed.url) {
+        console.log('Extracted URL from JSON:', parsed.url);
+        return parsed.url;
+      }
+    } catch (jsonError) {
+      // Not JSON, continue
+    }
+    
+    console.log('Could not extract URL, using placeholder');
     // Default placeholder if we can't extract a valid URL
     return 'https://via.placeholder.com/40';
   } catch (error) {
     console.log('Error parsing image string:', error);
     return 'https://via.placeholder.com/40';
-  }
+  }
 };
 
 const statusConfig: Record<string, { color: string; icon: IoniconName }> = {
@@ -52,12 +75,13 @@ export default function OrderDetailsPage() {
   
   const theme = isDark ? Colors.dark : Colors.light;
   const common = Colors.common;
-
   useEffect(() => {
     const fetchOrder = async () => {
       try {
         if (orderId) {
           const orderData = await getOrderById(orderId as string);
+          console.log('Fetched order data:', JSON.stringify(orderData, null, 2));
+          console.log('Order items:', orderData?.items);
           setOrder(orderData);
         }
       } catch (error) {
@@ -355,13 +379,31 @@ export default function OrderDetailsPage() {
               } 
               className="flex-row items-center justify-between py-3 border-b"
               style={{ borderColor: theme.border }}
-            >
-              <View className="flex-row items-center flex-1">
-                {item.image && (
+            >              <View className="flex-row items-center flex-1">
+                {item.image ? (
                   <Image
-                    source={{ uri: item.image }}
+                    source={{ uri: extractUrlFromImageString(item.image) }}
                     style={{ width: 40, height: 40, borderRadius: 6, marginRight: 10 }}
+                    onError={(error) => console.log('Image load error:', error.nativeEvent.error)}
                   />
+                ) : (
+                  <View 
+                    style={{ 
+                      width: 40, 
+                      height: 40, 
+                      borderRadius: 6, 
+                      marginRight: 10,
+                      backgroundColor: theme.inputBackground,
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                  >
+                    <Ionicons 
+                      name="image-outline" 
+                      size={20} 
+                      color={theme.secondaryText} 
+                    />
+                  </View>
                 )}
                 <View>
                   <Text 

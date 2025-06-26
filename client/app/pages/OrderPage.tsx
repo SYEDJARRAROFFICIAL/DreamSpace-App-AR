@@ -172,7 +172,7 @@ export default function OrderPage() {
             shadowRadius: 8,
             elevation: 6,
           }}
-          onPress={() => {/* Navigate to shop */}}
+          onPress={() => router.push('/(tabs)')}
         >
           <ShoppingBag size={20} color={common.white} />
           <Text style={{

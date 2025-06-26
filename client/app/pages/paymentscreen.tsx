@@ -65,7 +65,7 @@
 // const preparePaymentSheet = async (userId: string) => {
 //   try {
 //     setPaymentSheetLoaded(false);
-//     const res = await axios.post("http://192.168.100.7:3000/api/v1/payment/create-intent", {
+//     const res = await axios.post("http://192.168.10.6:3000/api/v1/payment/create-intent", {
 //       userId,
 //       shippingData: parsedShippingData,
 //       items: items.map((item) => ({
@@ -452,7 +452,14 @@ interface CartItem {
 
 export default function PaymentScreen() {
   const { isDark } = useTheme();
-  const { items, totalPrice, clearCart } = useCart();
+  const { 
+    items, 
+    subtotal, 
+    taxAmount, 
+    shippingCost, 
+    totalPrice, 
+    clearCart 
+  } = useCart();
   const { shippingData } = useLocalSearchParams();
   const [loading, setLoading] = useState(false);
   const [paymentSheetLoaded, setPaymentSheetLoaded] = useState(false);
@@ -503,14 +510,14 @@ export default function PaymentScreen() {
     // @ts-ignore
     return images[0].url;
   };
-  
-  // Prepare PaymentSheet and get client secret from backend
+    // Prepare PaymentSheet and get client secret from backend
   const preparePaymentSheet = async (userId: string) => {
     try {
       setPaymentSheetLoaded(false);
-      const res = await axios.post("http://192.168.100.7:3000/api/v1/payment/create-intent", {
+      const res = await axios.post("http://192.168.10.2:3000/api/v1/payment/create-intent", {
         userId,
         shippingData: parsedShippingData,
+        totalAmount: totalPrice, // Send the calculated total including tax and shipping
         // Usage:
         items: items.map((item: any) => ({
           productId: item.product._id,
@@ -691,17 +698,16 @@ export default function PaymentScreen() {
               >
                 Tap "Confirm Order" to open the secure payment form.
               </Text>
-            </View>
-            <View className="mt-8 space-y-4">
+            </View>            <View className="mt-8">
               <View
-                className={`p-4 rounded-xl ${
+                className={`p-4 rounded-xl mb-4 ${
                   isDark ? "bg-dark-card" : "bg-light-card"
                 }`}
               >
-                <View className="flex-row items-center space-x-3">
+                <View className="flex-row items-center">
                   <Shield size={24} color={Colors.primary} />
                   <Text
-                    className={`font-medium ${
+                    className={`font-medium ml-3 ${
                       isDark ? "text-dark-text" : "text-light-text"
                     }`}
                   >
@@ -714,14 +720,13 @@ export default function PaymentScreen() {
                   isDark ? "bg-dark-card" : "bg-light-card"
                 }`}
               >
-                <View className="flex-row items-center space-x-3">
+                <View className="flex-row items-center">
                   <Truck size={24} color={Colors.primary} />
                   <Text
-                    className={`font-medium ${
+                    className={`font-medium ml-3 ${
                       isDark ? "text-dark-text" : "text-light-text"
                     }`}
-                  >
-                    Free Standard Shipping (3-5 Days)
+                  >                    Standard Shipping ($2.00)
                   </Text>
                 </View>
               </View>
@@ -738,23 +743,87 @@ export default function PaymentScreen() {
               : "bg-light-card border-light-border"
           }`}
         >
-          <View className="flex-row justify-between items-center mb-4">
-            <Text
-              className={`text-base ${
-                isDark
-                  ? "text-dark-secondary-text"
-                  : "text-light-secondary-text"
+          {/* Price Breakdown */}
+          <View className="mb-4">
+            <View className="flex-row justify-between items-center mb-2">
+              <Text
+                className={`text-sm ${
+                  isDark
+                    ? "text-dark-secondary-text"
+                    : "text-light-secondary-text"
+                }`}
+              >
+                Subtotal
+              </Text>
+              <Text
+                className={`text-sm ${
+                  isDark ? "text-dark-text" : "text-light-text"
+                }`}
+              >
+                ${subtotal.toFixed(2)}
+              </Text>
+            </View>
+            
+            <View className="flex-row justify-between items-center mb-2">
+              <Text
+                className={`text-sm ${
+                  isDark
+                    ? "text-dark-secondary-text"
+                    : "text-light-secondary-text"
+                }`}
+              >
+                Tax (5%)
+              </Text>
+              <Text
+                className={`text-sm ${
+                  isDark ? "text-dark-text" : "text-light-text"
+                }`}
+              >
+                ${taxAmount.toFixed(2)}
+              </Text>
+            </View>
+            
+            <View className="flex-row justify-between items-center mb-2">
+              <Text
+                className={`text-sm ${
+                  isDark
+                    ? "text-dark-secondary-text"
+                    : "text-light-secondary-text"
+                }`}
+              >
+                Shipping
+              </Text>
+              <Text
+                className={`text-sm ${
+                  isDark ? "text-dark-text" : "text-light-text"
+                }`}
+              >
+                ${shippingCost.toFixed(2)}
+              </Text>
+            </View>
+            
+            <View 
+              className={`border-t pt-2 mt-2 ${
+                isDark ? "border-dark-border" : "border-light-border"
               }`}
             >
-              Total Amount
-            </Text>
-            <Text
-              className={`text-2xl font-bold ${
-                isDark ? "text-dark-text" : "text-light-text"
-              }`}
-            >
-              ${totalPrice.toFixed(2)}
-            </Text>
+              <View className="flex-row justify-between items-center">
+                <Text
+                  className={`text-base font-semibold ${
+                    isDark ? "text-dark-text" : "text-light-text"
+                  }`}
+                >
+                  Total Amount
+                </Text>
+                <Text
+                  className={`text-xl font-bold ${
+                    isDark ? "text-dark-text" : "text-light-text"
+                  }`}
+                >
+                  ${totalPrice.toFixed(2)}
+                </Text>
+              </View>
+            </View>
           </View>
           <Button
             title="Confirm Order"

@@ -1,4 +1,5 @@
-import React, {useEffect, useState} from "react";
+import { useFocusEffect } from '@react-navigation/native';
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import {View, Text, ScrollView, TouchableOpacity, FlatList} from "react-native";
 import {router} from "expo-router";
 import {useTheme} from "../../context/ThemeContext";
@@ -11,6 +12,7 @@ import {ProductCard} from "../../components/home/ProductCard";
 import {categories, products, carouselImages} from "../../data/mockData";
 import {Category, Product} from "../../types";
 import {useProductStore} from "@/store/productStore";
+import { useCart } from '@/context/CartContext';
 
 export default function HomeScreen() {
   const {isDark} = useTheme();
@@ -18,7 +20,8 @@ export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState("");
   const {products, fetchProducts, isLoading, error} = useProductStore(); // Add store access
   const [newProducts, setNewProducts] = useState<Product[]>([]);
-
+  const { fetchCart } = useCart();
+  const hasFetchedRef = useRef(false); 
   useEffect(() => {
     const initialize = async () => {
       try {
@@ -57,6 +60,18 @@ export default function HomeScreen() {
       pathname: "/pages/[id]",
     });
   };
+
+  // Add this effect to fetch cart when homepage loads
+  useFocusEffect(
+    useCallback(() => {
+      if (!hasFetchedRef.current) {
+        fetchCart().catch((error) => {
+          console.error("Failed to fetch cart on homepage:", error);
+        });
+        hasFetchedRef.current = true;
+      }
+    }, [fetchCart])
+  );
 
   const handleNavigate = (screen: string) => {
     switch (screen) {
