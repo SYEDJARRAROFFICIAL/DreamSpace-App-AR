@@ -87,7 +87,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const handleNavigate = (screen: string) => {
     const routes = {
       home: "/(tabs)",
-      categories: "/(tabs)/categories",
+      categories: "/(tabs)/browse",
       cart: "/(tabs)/cart",
       profile: "/(tabs)/profile",
       wishlist: "/(tabs)/wishlist",
@@ -131,9 +131,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </View>
               <View className="flex-row">
                 <Text
-                  className={`text-xl font-bold ${
-                    isDark ? "text-white" : "text-black"
-                  }`}
+                  className={`text-xl font-bold ${isDark ? "text-white" : "text-black"
+                    }`}
                 >
                   Dream
                 </Text>
@@ -202,7 +201,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <MenuItem
               icon={<LogOut size={22} />}
               label="Logout"
-              onPress={() => {}}
+              onPress={() => { }}
               isDark={isDark}
               index={6}
               isDestructive
@@ -273,8 +272,8 @@ const MenuItem: React.FC<MenuItemProps> = ({
   const iconColor = isDestructive
     ? Colors.common.error
     : isDark
-    ? Colors.dark.text
-    : Colors.light.text;
+      ? Colors.dark.text
+      : Colors.light.text;
 
   return (
     <Animated.View entering={FadeIn.delay(100 + index * 30)} exiting={FadeOut}>

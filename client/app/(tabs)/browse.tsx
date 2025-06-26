@@ -124,7 +124,7 @@ export default function CategoriesScreen(): React.ReactElement {
         router.push("/(tabs)");
         break;
       case "categories":
-        router.push("/(tabs)/categories");
+        router.push("/(tabs)/browse");
         break;
       case "cart":
         router.push("/(tabs)/cart");

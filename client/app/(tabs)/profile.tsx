@@ -32,7 +32,7 @@ export default function ProfileScreen() {
   const handleNavigate = (screen: string) => {
     const routes = {
       home: "/(tabs)",
-      categories: "/(tabs)/categories",
+      categories: "/(tabs)/browse",
       cart: "/(tabs)/cart",
       profile: "/(tabs)/profile",
     };
