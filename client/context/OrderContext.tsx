@@ -276,7 +276,7 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
       
       // Call API to cancel order
       const response = await axios.patch(
-        `http://192.168.10.6:3000/api/v1/order/${orderId}/cancel`, 
+        `http://192.168.43.237:3000/api/v1/order/${orderId}/cancel`, 
         {}, 
         {
           headers: {

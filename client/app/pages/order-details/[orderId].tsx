@@ -6,6 +6,28 @@ import { Ionicons } from "@expo/vector-icons";
 import type { Order, OrderItem } from "../../../types/Order";
 type IoniconName = keyof typeof Ionicons.glyphMap;
 
+// Add this helper function after your imports
+const extractUrlFromImageString = (imageString: string): string => {
+  try {
+    // Try to extract the URL from the string using regex
+    const urlMatch = imageString.match(/url: '([^']+)'/);
+    if (urlMatch && urlMatch[1]) {
+      return urlMatch[1];
+    }
+    
+    // If that fails and the string looks like a direct URL
+    if (imageString.startsWith('http')) {
+      return imageString;
+    }
+    
+    // Default placeholder if we can't extract a valid URL
+    return 'https://via.placeholder.com/40';
+  } catch (error) {
+    console.log('Error parsing image string:', error);
+    return 'https://via.placeholder.com/40';
+  }
+};
+
 const statusConfig: Record<string, { text: string; bg: string; icon: IoniconName }> = {
   Pending: { text: "text-purple-800", bg: "bg-purple-100", icon: "time-outline" },
   Processing: { text: "text-blue-800", bg: "bg-blue-100", icon: "sync-outline" },
@@ -137,12 +159,25 @@ export default function OrderDetailsPage() {
               : item.productId || idx
           } className="flex-row items-center justify-between py-3 border-b border-gray-100">
             <View className="flex-row items-center flex-1">
-              {item.image && (
+              {/* {item.image && (
                 <Image
                   source={{ uri: item.image }}
                   style={{ width: 40, height: 40, borderRadius: 6, marginRight: 10 }}
                 />
-              )}
+              )} */}
+                    
+                    {item.image && (
+  <Image
+    source={{ 
+      uri: typeof item.image === 'string' 
+        ? extractUrlFromImageString(item.image)
+        : (item.image && typeof item.image === 'object' && 'url' in item.image)
+          ? item.image.url
+          : 'https://via.placeholder.com/40'
+    }}
+    style={{ width: 40, height: 40, borderRadius: 6, marginRight: 10 }}
+  />
+)}
               <View>
                 <Text className="text-gray-900 font-medium">{item.name}</Text>
                 <Text className="text-gray-500 text-sm">Qty: {item.quantity}</Text>

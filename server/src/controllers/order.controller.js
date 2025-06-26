@@ -53,6 +53,44 @@ export const getOrderById = async (req, res) => {
   }
 };
 
+// In your backend order controller
+// export const getOrderById = async (req, res) => {
+//   try {
+//     const order = await Order.findById(req.params.id)
+//       .populate("userId", "name email")
+//       .populate("items.productId", "name image");
+    
+//     if (!order) {
+//       return res.status(404).json({ error: "Order not found" });
+//     }
+
+//     // Parse string image objects into proper JSON
+//     const orderData = order.toObject();
+//     if (orderData.items && Array.isArray(orderData.items)) {
+//       orderData.items = orderData.items.map(item => {
+//         if (typeof item.image === 'string' && item.image.includes('public_id')) {
+//           try {
+//             // Parse the string to get the URL
+//             const urlMatch = item.image.match(/url: '([^']+)'/);
+//             if (urlMatch && urlMatch[1]) {
+//               item.image = { url: urlMatch[1] };
+//             }
+//           } catch (e) {
+//             console.error('Error parsing image:', e);
+//           }
+//         }
+//         return item;
+//       });
+//     }
+    
+//     res.json(orderData);
+//   } catch (error) {
+//     res.status(500).json({ error: error.message });
+//   }
+// };
+
+
+
 // 5. Get all orders (admin)
 export const getAllOrders = async (req, res) => {
   try {
