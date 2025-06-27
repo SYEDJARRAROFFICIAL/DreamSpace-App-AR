@@ -50,7 +50,7 @@
 // //       }
 // //       console.log('token', token);
 // //         const res = await axios.get(
-// //           "http://192.168.100.7:3000/api/v1/order/my",
+// //           "http://192.168.10.2:3000/api/v1/order/my",
 // //           {
 // //             headers: {
 // //               Authorization: `Bearer ${token}`,
@@ -77,7 +77,7 @@
 // //       }
 // //       console.log('token at cancelling order', token);
 // //       await axios.patch(
-// //         `http://192.168.100.7:3000/api/v1/order/${orderId}/cancel`,{},{
+// //         `http://192.168.10.2:3000/api/v1/order/${orderId}/cancel`,{},{
 // //           headers: {
 // //             Authorization: `Bearer ${token}`,
 // //           },
@@ -145,7 +145,7 @@
 //         return;
 //       }
 //       const res = await axios.get(
-//         "http://192.168.100.7:3000/api/v1/order/my",
+//         "http://192.168.10.2:3000/api/v1/order/my",
 //         {
 //           headers: {
 //             Authorization: `Bearer ${token}`,
@@ -168,7 +168,7 @@
 //         return;
 //       }
 //       await axios.patch(
-//         `http://192.168.100.7:3000/api/v1/order/${orderId}/cancel`, {}, {
+//         `http://192.168.10.2:3000/api/v1/order/${orderId}/cancel`, {}, {
 //           headers: {
 //             Authorization: `Bearer ${token}`,
 //           },
@@ -234,7 +234,7 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
         return;
       }
       const res = await axios.get(
-        "http://192.168.100.7:3000/api/v1/order/my",
+        "http://192.168.10.2:3000/api/v1/order/my",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -274,7 +274,9 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
       const token = await SecureStore.getItemAsync("token");
       if (!token) return;
       const response = await axios.patch(
-        `http://192.168.100.7:3000/api/v1/order/${orderId}/cancel`, {}, {
+        `http://192.168.10.2:3000/api/v1/order/${orderId}/cancel`, 
+        {}, 
+        {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -305,7 +307,7 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
       const token = await SecureStore.getItemAsync("token");
       if (!token) return null;
       const res = await axios.get(
-        `http://192.168.100.7:3000/api/v1/order/${orderId}`,
+        `http://192.168.10.2:3000/api/v1/order/${orderId}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,

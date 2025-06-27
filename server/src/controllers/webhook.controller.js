@@ -109,8 +109,11 @@ export const stripeWebhook = async (req, res) => {
       const order = await Order.findOne({ paymentIntentId: paymentIntent.id });
       if (order) {
         order.paymentStatus = "Failed";
+        order.deliveryStatus = "Cancelled";
+        order.failureReason = paymentIntent.last_payment_error?.message || "Payment failed";
+        order.failedAt = new Date();
         await order.save();
-        console.log(`Order ${order._id} marked as Failed`);
+        console.log(`Order ${order._id} marked as Failed due to payment failure`);
         return res.json({ received: true });
       } else {
         console.warn(`Order not found for PaymentIntent ${paymentIntent.id}, will retry`);
@@ -129,6 +132,9 @@ export const stripeWebhook = async (req, res) => {
       const order = await Order.findOne({ paymentIntentId: paymentIntent.id });
       if (order) {
         order.paymentStatus = "Cancelled";
+        order.deliveryStatus = "Cancelled";
+        order.failureReason = paymentIntent.cancellation_reason || "Payment cancelled by user or system";
+        order.failedAt = new Date();
         await order.save();
         console.log(`Order ${order._id} marked as Cancelled`);
         return res.json({ received: true });

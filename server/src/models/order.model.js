@@ -80,7 +80,7 @@ const orderSchema = new mongoose.Schema(
     },
     paymentStatus: {
       type: String,
-      enum: ["Pending", "Paid", "Failed"],
+      enum: ["Pending", "Paid", "Failed", "Cancelled"],
       default: "Pending",
     },
     paymentIntentId: { type: String },
@@ -88,6 +88,8 @@ const orderSchema = new mongoose.Schema(
       id: { type: String }, // Payment gateway payment ID
       receiptUrl: { type: String }, // Payment gateway receipt URL
     },
+    failureReason: { type: String }, // Reason for payment/order failure
+    failedAt: { type: Date }, // When the order failed
     deliveredAt: Date,
   },
   { timestamps: true }

@@ -5,6 +5,8 @@ import Product from "../models/product.model.js";
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export const createPaymentIntent = async (req, res) => {
+  let order = null; // Track order for cleanup on failure
+  
   try {
     const { userId, shippingData, items, currency = "usd" } = req.body;
 
@@ -33,11 +35,11 @@ export const createPaymentIntent = async (req, res) => {
     });
 
     const tax = Math.round(subtotal * 0.05); // Example: 5% tax
-    const shippingPrice = 250; // Example: flat shipping
+    const shippingPrice = 2; // Example: flat shipping
     const total = subtotal + tax + shippingPrice;
 
     // 3. Create order in DB with Pending status (no paymentIntentId yet)
-    const order = new Order({
+    order = new Order({
       userId,
       userEmail: shippingData.email,
       phone: shippingData.phone,
@@ -96,7 +98,7 @@ export const createPaymentIntent = async (req, res) => {
         },
       });
     }
-
+    
     // 5. Create PaymentIntent
     const paymentIntent = await stripe.paymentIntents.create({
       amount: total * 100,
@@ -116,12 +118,7 @@ export const createPaymentIntent = async (req, res) => {
       metadata: {
         userId,
         orderId: order._id.toString(), // Link PaymentIntent to Order
-        // email: shippingData.email,
         phone: shippingData.phone,
-        // address: shippingData.address,
-        // city: shippingData.city,
-        // zipCode: shippingData.zipCode,
-        // items: JSON.stringify(orderItems),
         subtotal: subtotal.toString(),
         tax: tax.toString(),
         shippingPrice: shippingPrice.toString(),
@@ -140,6 +137,22 @@ export const createPaymentIntent = async (req, res) => {
     });
   } catch (error) {
     console.error("PaymentIntent error:", error);
+    
+    // If order was created but payment intent failed, mark order as Failed
+    if (order && order._id) {
+      try {
+        await Order.findByIdAndUpdate(order._id, {
+          paymentStatus: "Failed",
+          deliveryStatus: "Cancelled",
+          failureReason: error.message,
+          failedAt: new Date()
+        });
+        console.log(`Order ${order._id} marked as Failed due to payment intent creation error`);
+      } catch (updateError) {
+        console.error("Failed to update order status:", updateError);
+      }
+    }
+    
     res.status(500).json({ error: error.message });
   }
 };
