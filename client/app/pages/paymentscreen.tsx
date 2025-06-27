@@ -117,7 +117,7 @@
 // //     }
 // //   };
 
-  
+
 //   // Function to get userId from SecureStore
 //   const getUserIdFromSecureStore = async () => {
 //     const customerJson = await SecureStore.getItemAsync("customer");
@@ -144,7 +144,7 @@
 //           setLoading(false);
 //           return;
 //         }
-        
+
 //         // Transform them before sending:
 //         const orderItems = items.map(item => ({
 //           productId: item.product._id,
@@ -452,13 +452,13 @@ interface CartItem {
 
 export default function PaymentScreen() {
   const { isDark } = useTheme();
-  const { 
-    items, 
-    subtotal, 
-    taxAmount, 
-    shippingCost, 
-    totalPrice, 
-    clearCart 
+  const {
+    items,
+    subtotal,
+    taxAmount,
+    shippingCost,
+    totalPrice,
+    clearCart
   } = useCart();
   const { shippingData } = useLocalSearchParams();
   const [loading, setLoading] = useState(false);
@@ -470,13 +470,13 @@ export default function PaymentScreen() {
   const parsedShippingData: ShippingData = shippingData
     ? JSON.parse(shippingData as string)
     : {
-        fullName: "",
-        email: "",
-        phone: "",
-        address: "",
-        city: "",
-        zipCode: "",
-      };
+      fullName: "",
+      email: "",
+      phone: "",
+      address: "",
+      city: "",
+      zipCode: "",
+    };
 
   // Get userId from SecureStore
   const getUserIdFromSecureStore = async () => {
@@ -510,11 +510,11 @@ export default function PaymentScreen() {
     // @ts-ignore
     return images[0].url;
   };
-    // Prepare PaymentSheet and get client secret from backend
+  // Prepare PaymentSheet and get client secret from backend
   const preparePaymentSheet = async (userId: string) => {
     try {
       setPaymentSheetLoaded(false);
-      const res = await axios.post("http://192.168.10.2:3000/api/v1/payment/create-intent", {
+      const res = await axios.post("http://192.168.100.7:3000/api/v1/payment/create-intent", {
         userId,
         shippingData: parsedShippingData,
         totalAmount: totalPrice, // Send the calculated total including tax and shipping
@@ -575,23 +575,20 @@ export default function PaymentScreen() {
       keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
     >
       <ScrollView
-        className={`flex-1 ${
-          isDark ? "bg-dark-background" : "bg-light-background"
-        }`}
+        className={`flex-1 ${isDark ? "bg-dark-background" : "bg-light-background"
+          }`}
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
         <Animated.View
           entering={SlideInDown.duration(300)}
-          className={`px-4 pb-4 ${
-            isDark ? "bg-dark-background" : "bg-light-background"
-          }`}
+          className={`px-4 pb-4 ${isDark ? "bg-dark-background" : "bg-light-background"
+            }`}
         >
           <View className="flex-row items-center pt-4">
             <TouchableOpacity
-              className={`w-10 h-10 rounded-full items-center justify-center mr-3 ${
-                isDark ? "bg-dark-card" : "bg-light-card"
-              }`}
+              className={`w-10 h-10 rounded-full items-center justify-center mr-3 ${isDark ? "bg-dark-card" : "bg-light-card"
+                }`}
               onPress={handleBack}
             >
               <ChevronLeft
@@ -600,9 +597,8 @@ export default function PaymentScreen() {
               />
             </TouchableOpacity>
             <Text
-              className={`text-2xl font-bold ${
-                isDark ? "text-dark-text" : "text-light-text"
-              }`}
+              className={`text-2xl font-bold ${isDark ? "text-dark-text" : "text-light-text"
+                }`}
             >
               Payment
             </Text>
@@ -632,17 +628,15 @@ export default function PaymentScreen() {
                 <View key={label} className="items-center">
                   <Animated.View
                     entering={FadeInRight.duration(300)}
-                    className={`w-12 h-12 rounded-full items-center justify-center shadow-sm border-2 top-[-10px]  ${
-                      index < 2
+                    className={`w-12 h-12 rounded-full items-center justify-center shadow-sm border-2 top-[-10px]  ${index < 2
                         ? "bg-primary"
                         : isDark
-                        ? "bg-dark-card"
-                        : "bg-light-card"
-                    } ${
-                      index === 1
+                          ? "bg-dark-card"
+                          : "bg-light-card"
+                      } ${index === 1
                         ? "border-primary"
                         : "border-transparent"
-                    }`}
+                      }`}
                   >
                     {index === 0 ? (
                       <MapPin
@@ -661,9 +655,8 @@ export default function PaymentScreen() {
                     )}
                   </Animated.View>
                   <Text
-                    className={`mt-2 text-sm font-medium ${
-                      isDark ? "text-dark-text" : "text-light-text"
-                    }`}
+                    className={`mt-2 text-sm font-medium ${isDark ? "text-dark-text" : "text-light-text"
+                      }`}
                   >
                     {label}
                   </Text>
@@ -677,55 +670,48 @@ export default function PaymentScreen() {
         <View className="flex-1 p-4">
           <Animated.View entering={FadeInRight.duration(300)}>
             <Text
-              className={`text-xl font-bold mb-6 ${
-                isDark ? "text-dark-text" : "text-light-text"
-              }`}
+              className={`text-xl font-bold mb-6 ${isDark ? "text-dark-text" : "text-light-text"
+                }`}
             >
               Payment Information
             </Text>
             <View className="mb-5">
               <Text
-                className={`text-sm font-medium mb-2 ${
-                  isDark ? "text-dark-text" : "text-light-text"
-                }`}
+                className={`text-sm font-medium mb-2 ${isDark ? "text-dark-text" : "text-light-text"
+                  }`}
               >
                 Pay securely with Stripe
               </Text>
               <Text
-                className={`text-xs ${
-                  isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
-                }`}
+                className={`text-xs ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
+                  }`}
               >
                 Tap "Confirm Order" to open the secure payment form.
               </Text>
             </View>            <View className="mt-8">
               <View
-                className={`p-4 rounded-xl mb-4 ${
-                  isDark ? "bg-dark-card" : "bg-light-card"
-                }`}
+                className={`p-4 rounded-xl mb-4 ${isDark ? "bg-dark-card" : "bg-light-card"
+                  }`}
               >
                 <View className="flex-row items-center">
                   <Shield size={24} color={Colors.primary} />
                   <Text
-                    className={`font-medium ml-3 ${
-                      isDark ? "text-dark-text" : "text-light-text"
-                    }`}
+                    className={`font-medium ml-3 ${isDark ? "text-dark-text" : "text-light-text"
+                      }`}
                   >
                     Secure SSL Encryption
                   </Text>
                 </View>
               </View>
               <View
-                className={`p-4 rounded-xl ${
-                  isDark ? "bg-dark-card" : "bg-light-card"
-                }`}
+                className={`p-4 rounded-xl ${isDark ? "bg-dark-card" : "bg-light-card"
+                  }`}
               >
                 <View className="flex-row items-center">
                   <Truck size={24} color={Colors.primary} />
                   <Text
-                    className={`font-medium ml-3 ${
-                      isDark ? "text-dark-text" : "text-light-text"
-                    }`}
+                    className={`font-medium ml-3 ${isDark ? "text-dark-text" : "text-light-text"
+                      }`}
                   >                    Standard Shipping ($2.00)
                   </Text>
                 </View>
@@ -737,88 +723,78 @@ export default function PaymentScreen() {
         {/* Sticky Footer */}
         <Animated.View
           entering={SlideInDown.duration(500)}
-          className={`p-4 border-t ${
-            isDark
+          className={`p-4 border-t ${isDark
               ? "bg-dark-card border-dark-border"
               : "bg-light-card border-light-border"
-          }`}
+            }`}
         >
           {/* Price Breakdown */}
           <View className="mb-4">
             <View className="flex-row justify-between items-center mb-2">
               <Text
-                className={`text-sm ${
-                  isDark
+                className={`text-sm ${isDark
                     ? "text-dark-secondary-text"
                     : "text-light-secondary-text"
-                }`}
+                  }`}
               >
                 Subtotal
               </Text>
               <Text
-                className={`text-sm ${
-                  isDark ? "text-dark-text" : "text-light-text"
-                }`}
+                className={`text-sm ${isDark ? "text-dark-text" : "text-light-text"
+                  }`}
               >
                 ${subtotal.toFixed(2)}
               </Text>
             </View>
-            
+
             <View className="flex-row justify-between items-center mb-2">
               <Text
-                className={`text-sm ${
-                  isDark
+                className={`text-sm ${isDark
                     ? "text-dark-secondary-text"
                     : "text-light-secondary-text"
-                }`}
+                  }`}
               >
                 Tax (5%)
               </Text>
               <Text
-                className={`text-sm ${
-                  isDark ? "text-dark-text" : "text-light-text"
-                }`}
+                className={`text-sm ${isDark ? "text-dark-text" : "text-light-text"
+                  }`}
               >
                 ${taxAmount.toFixed(2)}
               </Text>
             </View>
-            
+
             <View className="flex-row justify-between items-center mb-2">
               <Text
-                className={`text-sm ${
-                  isDark
+                className={`text-sm ${isDark
                     ? "text-dark-secondary-text"
                     : "text-light-secondary-text"
-                }`}
+                  }`}
               >
                 Shipping
               </Text>
               <Text
-                className={`text-sm ${
-                  isDark ? "text-dark-text" : "text-light-text"
-                }`}
+                className={`text-sm ${isDark ? "text-dark-text" : "text-light-text"
+                  }`}
               >
                 ${shippingCost.toFixed(2)}
               </Text>
             </View>
-            
-            <View 
-              className={`border-t pt-2 mt-2 ${
-                isDark ? "border-dark-border" : "border-light-border"
-              }`}
+
+            <View
+              className={`border-t pt-2 mt-2 ${isDark ? "border-dark-border" : "border-light-border"
+                }`}
             >
               <View className="flex-row justify-between items-center">
                 <Text
-                  className={`text-base font-semibold ${
-                    isDark ? "text-dark-text" : "text-light-text"
-                  }`}
+                  className={`text-base font-semibold ${isDark ? "text-dark-text" : "text-light-text"
+                    }`}
                 >
                   Total Amount
                 </Text>
                 <Text
-                  className={`text-xl font-bold ${
-                    isDark ? "text-dark-text" : "text-light-text"
-                  }`}
+                  className={`text-xl font-bold ${isDark ? "text-dark-text" : "text-light-text"
+                    }`}
                 >
                   ${totalPrice.toFixed(2)}
                 </Text>

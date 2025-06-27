@@ -25,16 +25,16 @@ import { useFocusEffect } from "@react-navigation/native";
 
 export default function CartScreen(): React.ReactNode {
   const { isDark } = useTheme();
-  const { 
-    items, 
-    removeFromCart, 
-    updateQuantity, 
+  const {
+    items,
+    removeFromCart,
+    updateQuantity,
     subtotal,
     taxAmount,
     shippingCost,
-    totalPrice, 
-    fetchCart, 
-    loading 
+    totalPrice,
+    fetchCart,
+    loading
   } = useCart();
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [itemLoading, setItemLoading] = useState<{ [key: string]: boolean }>({}); // Per-item loading state

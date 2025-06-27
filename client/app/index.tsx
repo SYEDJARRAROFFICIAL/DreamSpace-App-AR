@@ -16,14 +16,12 @@ configureReanimatedLogger({
 export default function Index() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
-  const { checkAuth } = useAuthStore();
+  const token = useAuthStore((state) => state.token);
+  const checkAuth = useAuthStore((state) => state.checkAuth);
 
   useEffect(() => {
     const timer = setTimeout(async () => {
-      const res = await checkAuth();
-      // console.log("Auth check result:", res);
-      
-      const { token } = useAuthStore.getState();
+      await checkAuth();
 
       if (token) {
         router.replace("/(tabs)");
@@ -35,7 +33,7 @@ export default function Index() {
     }, 3000);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, []); // empty dependency to run once
 
   if (isLoading) return <SplashScreen />;
   return null;

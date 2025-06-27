@@ -229,6 +229,7 @@ export const resendOTP = tryCatch(async (req, res, next) => {
 });
 
 export const refreshToken = tryCatch(async (req, res, next) => {
+  console.log("🔄 Refresh endpoint hit, body:", req.body);
   const { refreshToken } = req.body;
   if (!refreshToken) return next(new AppError("Access denied", 401));
 

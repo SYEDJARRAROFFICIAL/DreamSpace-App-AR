@@ -7,7 +7,7 @@ passport.use(
     {
       clientID: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-      callbackURL: "http://192.168.10.2:5000/api/auth/google/callback",
+      callbackURL: "http://192.168.100.7:5000/api/auth/google/callback",
     },
     async (parsedToken, googleId, done) => {
       try {

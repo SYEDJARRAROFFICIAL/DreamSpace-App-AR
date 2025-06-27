@@ -9,7 +9,7 @@ const customerSchema = new mongoose.Schema(
       required: [true, "Username is required"],
       unique: true,
       minlength: [4, "Username must be at least 4 characters long"],
-      maxlength: [20, "Username can't be more than 20 characters"],
+      maxlength: [30, "Username can't be more than 20 characters"],
       trim: true,
     },
     email: {

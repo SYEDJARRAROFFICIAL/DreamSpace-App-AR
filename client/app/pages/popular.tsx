@@ -6,7 +6,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { ProductCard } from "../../components/home/ProductCard";
 import Colors from "@/constants/Colors";
 import { useProductStore } from "@/store/productStore";
-import Animated, { 
+import Animated, {
   FadeIn,
   FadeInDown,
   Layout,
@@ -20,15 +20,15 @@ const CARD_WIDTH = (width - 48) / 2;
 // Enhanced Skeleton component with smooth fade animation
 const ProductCardSkeleton = ({ isDark, index }: { isDark: boolean; index: number }) => {
   const bgColor = isDark ? Colors.dark.skeleton : Colors.light.skeleton;
-  
+
   return (
     <Animated.View
       entering={FadeInDown.delay(index * 80).duration(400)}
       className="mb-4 rounded-xl overflow-hidden"
       style={{ width: CARD_WIDTH }}
     >
-      <View 
-        className="aspect-square rounded-xl" 
+      <View
+        className="aspect-square rounded-xl"
         style={{ backgroundColor: bgColor }}
       />
       <View className="p-3">
@@ -47,7 +47,7 @@ export default function PopularProductsScreen() {
   const { isDark } = useTheme();
   const { products, fetchProducts, isLoading, error } = useProductStore();
   const [refreshing, setRefreshing] = React.useState(false);
-  
+
   useEffect(() => {
     const initialize = async () => {
       try {
@@ -84,11 +84,11 @@ export default function PopularProductsScreen() {
   const showEmptyState = !isLoading && !refreshing && featuredProducts.length === 0;
 
   return (
-    <Animated.View 
+    <Animated.View
       className={`flex-1 ${isDark ? "bg-dark-background" : "bg-light-background"}`}
     >
       {/* Enhanced Header */}
-      <Animated.View 
+      <Animated.View
         className={`
           flex-row items-center px-4 pb-4
           ${Platform.OS === "web" ? "pt-6" : "pt-12"}
@@ -104,9 +104,8 @@ export default function PopularProductsScreen() {
       >
         <Animated.View entering={FadeInDown.delay(100)}>
           <TouchableOpacity
-            className={`w-10 h-10 rounded-full items-center justify-center mr-3 ${
-              isDark ? "bg-dark-card" : "bg-light-card"
-            }`}
+            className={`w-10 h-10 rounded-full items-center justify-center mr-3 ${isDark ? "bg-dark-card" : "bg-light-card"
+              }`}
             onPress={() => router.back()}
             style={{
               shadowColor: isDark ? "#000" : "#888",
@@ -123,29 +122,28 @@ export default function PopularProductsScreen() {
             />
           </TouchableOpacity>
         </Animated.View>
-        
-        <Animated.View 
-          entering={FadeInDown.delay(150)} 
+
+        <Animated.View
+          entering={FadeInDown.delay(150)}
           className="flex-1"
         >
           <Text
-            className={`text-2xl font-bold ${
-              isDark ? "text-dark-text" : "text-light-text"
-            }`}
+            className={`text-2xl font-bold ${isDark ? "text-dark-text" : "text-light-text"
+              }`}
           >
             Popular Products
           </Text>
         </Animated.View>
-        
+
         <Animated.View entering={FadeInDown.delay(200)}>
           <TouchableOpacity
             onPress={handleRefresh}
             className={`p-2 rounded-full ${refreshing ? "opacity-70" : "opacity-100"}`}
             disabled={refreshing}
           >
-            <RefreshCw 
-              size={22} 
-              color={isDark ? Colors.primary : Colors.primary} 
+            <RefreshCw
+              size={22}
+              color={isDark ? Colors.primary : Colors.primary}
             />
           </TouchableOpacity>
         </Animated.View>
@@ -164,14 +162,14 @@ export default function PopularProductsScreen() {
 
         {/* Error state */}
         {showError && (
-          <Animated.View 
+          <Animated.View
             entering={FadeIn.duration(500)}
             className="flex-1 justify-center items-center p-6"
           >
             <View className="items-center mb-6">
-              <AlertCircle 
-                size={48} 
-                color={isDark ? Colors.common.error : Colors.common.error} 
+              <AlertCircle
+                size={48}
+                color={isDark ? Colors.common.error : Colors.common.error}
               />
               <Text className={`text-lg text-center mt-4 ${isDark ? "text-dark-text" : "text-light-text"}`}>
                 Couldn't load popular products
@@ -184,10 +182,10 @@ export default function PopularProductsScreen() {
               className={`px-6 py-3 rounded-full flex-row items-center bg-primary`}
               onPress={() => fetchProducts()}
             >
-              <RefreshCw 
-                size={18} 
-                color="white" 
-                className="mr-2" 
+              <RefreshCw
+                size={18}
+                color="white"
+                className="mr-2"
               />
               <Text className="text-white font-medium">Try Again</Text>
             </TouchableOpacity>
@@ -196,14 +194,14 @@ export default function PopularProductsScreen() {
 
         {/* Empty state */}
         {showEmptyState && (
-          <Animated.View 
+          <Animated.View
             entering={FadeIn.duration(500)}
             className="flex-1 justify-center items-center p-6"
           >
             <View className="items-center mb-6">
-              <AlertCircle 
-                size={48} 
-                color={isDark ? Colors.primary : Colors.primary} 
+              <AlertCircle
+                size={48}
+                color={isDark ? Colors.primary : Colors.primary}
               />
               <Text className={`text-lg text-center mt-4 ${isDark ? "text-dark-text" : "text-light-text"}`}>
                 No popular products yet
@@ -216,10 +214,10 @@ export default function PopularProductsScreen() {
               className={`px-6 py-3 rounded-full flex-row items-center bg-primary`}
               onPress={() => fetchProducts()}
             >
-              <RefreshCw 
-                size={18} 
-                color="white" 
-                className="mr-2" 
+              <RefreshCw
+                size={18}
+                color="white"
+                className="mr-2"
               />
               <Text className="text-white font-medium">Refresh</Text>
             </TouchableOpacity>
@@ -232,8 +230,8 @@ export default function PopularProductsScreen() {
             data={featuredProducts}
             renderItem={({ item, index }) => (
               <Animated.View
-                entering={index % 2 === 0 ? 
-                  LightSpeedInLeft.delay(index * 50).duration(500) : 
+                entering={index % 2 === 0 ?
+                  LightSpeedInLeft.delay(index * 50).duration(500) :
                   LightSpeedInRight.delay(index * 50).duration(500)}
                 layout={Layout.springify()}
                 className="w-1/2 p-2"
@@ -244,23 +242,23 @@ export default function PopularProductsScreen() {
                 />
               </Animated.View>
             )}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item) => item._id}
             numColumns={2}
             contentContainerStyle={{ paddingBottom: 20 }}
             showsVerticalScrollIndicator={false}
             refreshing={refreshing}
             onRefresh={handleRefresh}
             ListHeaderComponent={
-              <Animated.View 
+              <Animated.View
                 entering={FadeInDown.duration(500)}
                 className="px-4 py-3 flex-row justify-between items-center"
               >
-                <Text 
+                <Text
                   className={`text-sm ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}
                 >
                   Showing {featuredProducts.length} products
                 </Text>
-                <Text 
+                <Text
                   className={`text-sm font-medium ${isDark ? "text-primary" : "text-primary"}`}
                 >
                   Trending Now
@@ -272,13 +270,13 @@ export default function PopularProductsScreen() {
 
         {/* Refresh overlay */}
         {refreshing && !showSkeletons && (
-          <Animated.View 
+          <Animated.View
             entering={FadeIn.duration(300)}
             className="absolute inset-0 bg-black/10 justify-center items-center"
           >
-            <ActivityIndicator 
-              size="large" 
-              color={isDark ? Colors.primary : Colors.primary} 
+            <ActivityIndicator
+              size="large"
+              color={isDark ? Colors.primary : Colors.primary}
             />
           </Animated.View>
         )}

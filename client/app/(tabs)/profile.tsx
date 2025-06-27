@@ -16,6 +16,7 @@ import Colors from "../../constants/Colors";
 import Header from "../../components/layout/Header";
 import Sidebar from "../../components/layout/Sidebar";
 import { useAuthStore } from "@/store/authStore";
+import { Use } from "react-native-svg";
 
 export default function ProfileScreen() {
   const { isDark } = useTheme();
@@ -87,7 +88,15 @@ export default function ProfileScreen() {
             className={`w-20 h-20 rounded-full items-center justify-center ${isDark ? "bg-dark-card" : "bg-light-card"
               }`}
           >
-            <User size={40} color={Colors.primary} />
+            {customer?.avatar ? (
+              <Image
+                source={{ uri: customer.avatar }}
+                className="w-full h-full rounded-full"
+                resizeMode="cover"
+              />
+            ) : (
+              <User size={40} color={Colors.primary} />
+            )}
           </View>
 
           <View className="flex-1 ml-4">

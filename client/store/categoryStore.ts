@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
-import { secureStorage } from "./storage";
 
 export interface Category {
   id: string;
@@ -36,19 +36,24 @@ export const useCategoryStore = create<CategoryState>()(
               slug?: string;
               count?: number;
             }>;
-          }>("http://192.168.100.7:5000/api/categories");
+          }>(
+            "http://192.168.100.7:5000/api/categories"
+          );
 
-          console.log("Raw backend response:", res.data); 
+          console.log("Raw backend response:", res.data);
 
           const normalized: Category[] = res.data.categories.map((cat) => ({
-            id: cat._id, 
+            id: cat._id,
             name: cat.name,
             image: cat.image,
             slug: cat.slug,
             count: cat.count,
           }));
 
-          set({ categories: normalized, isLoading: false });
+          set({
+            categories: normalized,
+            isLoading: false,
+          });
           return { success: true };
         } catch (err: any) {
           const msg =
@@ -56,15 +61,20 @@ export const useCategoryStore = create<CategoryState>()(
             err.message ||
             "Failed to fetch categories";
           console.error("Fetch categories failed:", err);
-          set({ isLoading: false, error: msg });
+          set({
+            isLoading: false,
+            error: msg,
+          });
           return { success: false, error: msg };
         }
       },
     }),
     {
       name: "category-store",
-      storage: createJSONStorage(() => secureStorage),
-      partialize: (state) => ({ categories: state.categories }),
+      storage: createJSONStorage(() => AsyncStorage),
+      partialize: (state) => ({
+        categories: state.categories,
+      }),
     }
   )
 );

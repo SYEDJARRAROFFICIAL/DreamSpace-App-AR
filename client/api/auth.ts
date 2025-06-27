@@ -5,6 +5,8 @@ import api from "./apiClient";
 export const refreshTokenApi = async (refreshToken: string) => {
   try {
     const response = await api.post("/auth/refresh-token", { refreshToken });
+    console.log("Token refreshed successfully:", response.data);
+    
     return response.data;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Token refresh failed");

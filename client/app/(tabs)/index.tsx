@@ -1,33 +1,19 @@
-<<<<<<< HEAD
 import { useFocusEffect } from '@react-navigation/native';
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import {View, Text, ScrollView, TouchableOpacity, FlatList} from "react-native";
-import {router} from "expo-router";
-import {useTheme} from "../../context/ThemeContext";
-=======
-import React, { useEffect, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, FlatList } from "react-native";
 import { router } from "expo-router";
 import { useTheme } from "../../context/ThemeContext";
->>>>>>> c6da994c7d265dddccc037cbf21840a73ad377ac
 import Header from "../../components/layout/Header";
 import Sidebar from "../../components/layout/Sidebar";
 import SearchBar from "../../components/ui/SearchBar";
 import ImageCarousel from "../../components/home/ImageCarousel";
 import CategoryCard from "../../components/home/CategoryCard";
-<<<<<<< HEAD
-import {ProductCard} from "../../components/home/ProductCard";
-import {categories, products, carouselImages} from "../../data/mockData";
-import {Category, Product} from "../../types";
-import {useProductStore} from "@/store/productStore";
-import { useCart } from '@/context/CartContext';
-=======
 import { ProductCard } from "../../components/home/ProductCard";
+import { categories, products, carouselImages } from "../../data/mockData";
 import { Category, Product } from "../../types";
 import { useProductStore } from "@/store/productStore";
-import ProductCardSkeleton from "@/components/skeletons/ProductCardSkeleton";
+import { useCart } from '@/context/CartContext';
 import { useCategoryStore } from "@/store/categoryStore";
->>>>>>> c6da994c7d265dddccc037cbf21840a73ad377ac
 
 export default function HomeScreen() {
   const { isDark } = useTheme();
@@ -35,17 +21,14 @@ export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState("");
   const { products, fetchProducts, isLoading, error } = useProductStore();
   const [newProducts, setNewProducts] = useState<Product[]>([]);
-<<<<<<< HEAD
   const { fetchCart } = useCart();
-  const hasFetchedRef = useRef(false); 
-=======
+  const hasFetchedRef = useRef(false);
   const { categories, fetchCategories, isLoading: catsLoading } = useCategoryStore();
 
   useEffect(() => {
     fetchCategories();
   }, [fetchCategories]);
 
->>>>>>> c6da994c7d265dddccc037cbf21840a73ad377ac
   useEffect(() => {
     const initialize = async () => {
       try {

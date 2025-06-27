@@ -35,6 +35,8 @@ export type Product = {
   _id: string;
   name: string;
   slug: string;
+  stock: number;
+  brand: string;
   price: number;
   description: string;
   category: string;
