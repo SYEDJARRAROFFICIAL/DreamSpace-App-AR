@@ -39,19 +39,19 @@ export default function CartScreen(): React.ReactNode {
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [itemLoading, setItemLoading] = useState<{ [key: string]: boolean }>({}); // Per-item loading state
   const insets = useSafeAreaInsets();
-const hasFetchedRef = useRef(false);
+  const hasFetchedRef = useRef(false);
 
-useFocusEffect(
-  useCallback(() => {
-    if (!hasFetchedRef.current) {
-      hasFetchedRef.current = true;
-      fetchCart().catch((error) => {
-        Alert.alert("Error", "Failed to fetch cart.");
-        console.error("Cart fetch error:", error);
-      });
-    }
-  }, [])
-);
+  useFocusEffect(
+    useCallback(() => {
+      if (!hasFetchedRef.current) {
+        hasFetchedRef.current = true;
+        fetchCart().catch((error) => {
+          Alert.alert("Error", "Failed to fetch cart.");
+          console.error("Cart fetch error:", error);
+        });
+      }
+    }, [])
+  );
 
   // useEffect(() => {
   //   fetchCart().catch((error) => {
@@ -63,7 +63,7 @@ useFocusEffect(
   const handleNavigate = (screen: string) => {
     const routes = {
       home: "/(tabs)",
-      categories: "/(tabs)/categories",
+      categories: "/(tabs)/browse",
       cart: "/(tabs)/cart",
       profile: "/(tabs)/profile",
     };
@@ -91,7 +91,7 @@ useFocusEffect(
     const isItemLoading = itemLoading[item.product._id] || false;
 
     const price = item.product?.price != null ? item.product.price.toFixed(2) : "N/A";
-    
+
     return (
       <View
         className={clsx(
@@ -141,11 +141,11 @@ useFocusEffect(
               }
               disabled={isItemLoading || item.quantity <= 1}
             >
-        
-                <Minus
-                  size={16}
-                  color={isDark ? Colors.dark.text : Colors.light.text}
-                />
+
+              <Minus
+                size={16}
+                color={isDark ? Colors.dark.text : Colors.light.text}
+              />
             </TouchableOpacity>
 
             <Text
@@ -173,10 +173,10 @@ useFocusEffect(
               disabled={isItemLoading}
             >
 
-                <Plus
-                  size={16}
-                  color={isDark ? Colors.dark.text : Colors.light.text}
-                />
+              <Plus
+                size={16}
+                color={isDark ? Colors.dark.text : Colors.light.text}
+              />
             </TouchableOpacity>
           </View>
         </View>
@@ -193,7 +193,7 @@ useFocusEffect(
           disabled={isItemLoading}
         >
 
-            <Trash2 size={20} color={Colors.common.error} />
+          <Trash2 size={20} color={Colors.common.error} />
         </TouchableOpacity>
       </View>
     );
@@ -208,7 +208,7 @@ useFocusEffect(
     >
       <Header
         onMenuPress={() => setSidebarVisible(true)}
-        onCartPress={() => {}}
+        onCartPress={() => { }}
       />
 
       <Sidebar

@@ -12,6 +12,9 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
+  withRepeat,
+  withTiming,
+  Easing,
 } from "react-native-reanimated";
 
 const AnimatedHeart = Animated.createAnimatedComponent(Heart);
@@ -20,35 +23,59 @@ const {width} = Dimensions.get("window");
 const CARD_WIDTH = (width - 32) / 2 - 8;
 
 interface ProductCardProps {
-  product: Product;
-  onPress: (product: Product) => void;
+  product?: Product; // Make product optional for skeleton state
+  onPress?: (product: Product) => void; // Make optional
   className?: string;
+  loading?: boolean; // Add loading prop
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   onPress,
   className,
+  loading = false, // Default to false
 }) => {
   const {isDark} = useTheme();
   const {addToCart} = useCart();
   const {toggleWishlist, isInWishlist} = useWishlist();
   const scale = useSharedValue(1);
   const heartScale = useSharedValue(1);
+  
+  // Shimmer animation for skeleton
+  const shimmer = useSharedValue(-CARD_WIDTH);
+  
+  React.useEffect(() => {
+    if (loading) {
+      shimmer.value = withRepeat(
+        withTiming(CARD_WIDTH, {
+          duration: 1000,
+          easing: Easing.linear,
+        }),
+        -1,
+        false
+      );
+    }
+  }, [loading]);
+
+  const shimmerStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: shimmer.value }],
+  }));
 
   const handleAddToCart = () => {
+    if (loading || !product) return;
     addToCart(product,1);
     scale.value = withSpring(0.95, {}, () => (scale.value = withSpring(1)));
   };
-  // In your ProductCard.tsx, update the handleWishlist function:
-const handleWishlist = async () => {
-  try {
-    await toggleWishlist(product);
-    heartScale.value = withSpring(0.8, {}, () => (heartScale.value = withSpring(1)));
-  } catch (error) {
-    console.error("Failed to toggle wishlist:", error);
-  }
-};
+
+  const handleWishlist = async () => {
+    if (loading || !product) return;
+    try {
+      await toggleWishlist(product);
+      heartScale.value = withSpring(0.8, {}, () => (heartScale.value = withSpring(1)));
+    } catch (error) {
+      console.error("Failed to toggle wishlist:", error);
+    }
+  };
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{scale: scale.value}],
@@ -57,6 +84,76 @@ const handleWishlist = async () => {
   const heartStyle = useAnimatedStyle(() => ({
     transform: [{scale: heartScale.value}],
   }));
+
+  // Skeleton Loading State
+  if (loading) {
+    return (
+      <View
+        className={clsx(
+          "rounded-xl overflow-hidden m-1 border",
+          isDark
+            ? "bg-dark-card border-dark-border"
+            : "bg-light-card border-light-border shadow-lg"
+        )}
+        style={{ width: CARD_WIDTH }}
+      >
+        {/* Shimmer overlay */}
+        <View className="absolute top-0 left-0 w-full h-full overflow-hidden z-10">
+          <Animated.View
+            className="w-full h-full"
+            style={[
+              shimmerStyle,
+              {
+                backgroundColor: isDark
+                  ? "rgba(255,255,255,0.1)"
+                  : "rgba(0,0,0,0.05)",
+              },
+            ]}
+          />
+        </View>
+
+        {/* Image skeleton */}
+        <View
+          className={`w-full aspect-square ${
+            isDark ? "bg-dark-border/50" : "bg-light-border/30"
+          }`}
+        />
+
+        {/* Content skeleton */}
+        <View className="p-3">
+          {/* Title skeleton */}
+          <View
+            className={`h-6 rounded mb-3 ${
+              isDark ? "bg-dark-border/50" : "bg-light-border/30"
+            }`}
+          />
+
+          {/* Rating & price skeleton */}
+          <View className="flex-row justify-between items-center mb-4">
+            <View
+              className={`w-10 h-4 rounded ${
+                isDark ? "bg-dark-border/50" : "bg-light-border/30"
+              }`}
+            />
+            <View
+              className={`w-16 h-5 rounded ${
+                isDark ? "bg-dark-border/50" : "bg-light-border/30"
+              }`}
+            />
+          </View>
+
+          {/* Button skeleton */}
+          <View
+            className={`w-full h-10 rounded-lg ${
+              isDark ? "bg-dark-border/50" : "bg-light-border/30"
+            }`}
+          />
+        </View>
+      </View>
+    );
+  }
+
+  // Actual Product Card
   return (
     <Animated.View style={animatedStyle}>
       <TouchableOpacity
@@ -67,7 +164,7 @@ const handleWishlist = async () => {
             ? "bg-dark-card border-dark-border"
             : "bg-light-card border-light-border shadow-lg shadow-light-border/10"
         )}
-        onPress={() => onPress(product)}
+        onPress={() => onPress?.(product!)}
         activeOpacity={0.9}
         style={{width: CARD_WIDTH}}
       >
@@ -76,13 +173,13 @@ const handleWishlist = async () => {
           <Image
             source={{
               uri:
-                product.images?.[0]?.url ||
+                product?.images?.[0]?.url ||
                 "https://via.placeholder.com/300x300",
             }}
             className="w-full h-full"
             resizeMode="cover"
           />
-          {product.isRecent && (
+          {product?.isRecent && (
             <View className="absolute top-2 left-2 z-10">
               <Badge label="NEW" variant="primary" size="small" />
             </View>
@@ -92,11 +189,11 @@ const handleWishlist = async () => {
             onPress={handleWishlist}
           >
             <AnimatedHeart
-  size={20}
-  color={isInWishlist(product._id) ? Colors.common.error : "white"}
-  fill={isInWishlist(product._id) ? Colors.common.error : "transparent"}
-  style={heartStyle}
-/>
+              size={20}
+              color={isInWishlist(product?._id ?? '') ? Colors.common.error : "white"}
+              fill={isInWishlist(product?._id ?? '') ? Colors.common.error : "transparent"}
+              style={heartStyle}
+            />
           </TouchableOpacity>
         </View>
 
@@ -110,7 +207,7 @@ const handleWishlist = async () => {
             numberOfLines={1}
             ellipsizeMode="tail"
           >
-            {product.name}
+            {product?.name}
           </Text>
 
           {/* Rating & Price Container */}
@@ -129,7 +226,7 @@ const handleWishlist = async () => {
                     : "text-light-secondary-text"
                 )}
               >
-                {product.ratings?.average?.toFixed(1) || "0.0"}
+                {product?.ratings?.average?.toFixed(1) || "0.0"}
               </Text>
             </View>
 
@@ -148,7 +245,7 @@ const handleWishlist = async () => {
                   isDark ? "text-dark-text" : "text-light-text"
                 )}
               >
-                {(product.price || 0).toLocaleString()}
+                {(product?.price || 0).toLocaleString()}
               </Text>
             </View>
           </View>

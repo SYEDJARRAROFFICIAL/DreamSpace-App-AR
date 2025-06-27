@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
-  Dimensions,
   TextInput,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -17,16 +16,17 @@ import Header from "../../components/layout/Header";
 import Sidebar from "../../components/layout/Sidebar";
 import SearchBar from "../../components/ui/SearchBar";
 import { ProductCard } from "../../components/home/ProductCard";
-import { categories } from "../../data/mockData";
-import { Category, Product } from "../../types";
+import { Product } from "../../types";
+import { Category } from "@/store/categoryStore";
 import clsx from "clsx";
 import { useProductStore } from "@/store/productStore";
+import { useCategoryStore } from "@/store/categoryStore";
 
 export default function CategoriesScreen(): React.ReactElement {
   const { isDark } = useTheme();
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const {products }= useProductStore();
+  const { products } = useProductStore();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>(products);
   const [isLoading, setIsLoading] = useState(false);
@@ -34,18 +34,30 @@ export default function CategoriesScreen(): React.ReactElement {
     "default" | "price_asc" | "price_desc" | "rating"
   >("default");
   const [showSortOptions, setShowSortOptions] = useState(false);
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 3000]);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 300000]);
   const [showFilters, setShowFilters] = useState(false);
-
+  const { categories, fetchCategories, isLoading: catsLoading } = useCategoryStore();
   const params = useLocalSearchParams();
-  const categoryParam = params.category as string;
   const searchParam = params.search as string;
+  const { category: categoryParam } = useLocalSearchParams();
 
+  // Fetch categories and log for debugging
   useEffect(() => {
-    if (categoryParam) setSelectedCategory(categoryParam);
-    if (searchParam) setSearchQuery(searchParam);
-  }, [categoryParam, searchParam]);
+    fetchCategories();
+  }, [fetchCategories]);
 
+  // Set selectedCategory based on categoryParam using id
+  useEffect(() => {
+    if (categories.length && categoryParam) {
+      const catId = Array.isArray(categoryParam) ? categoryParam[0] : categoryParam;
+      const matchedCategory = categories.find((cat) => cat.id === catId);
+      if (matchedCategory) {
+        setSelectedCategory(matchedCategory.id);
+      }
+    }
+  }, [categories, categoryParam]);
+
+  // Filter and sort products when dependencies change
   useEffect(() => {
     setIsLoading(true);
     const timer = setTimeout(() => {
@@ -53,18 +65,14 @@ export default function CategoriesScreen(): React.ReactElement {
       setIsLoading(false);
     }, 500);
     return () => clearTimeout(timer);
-  }, [selectedCategory, searchQuery, sortOption, priceRange]);
+  }, [selectedCategory, searchQuery, sortOption, priceRange, products]);
 
   const filterAndSortProducts = () => {
     let filtered = products;
 
-    // Filter by category
+    // Filter by category using id
     if (selectedCategory) {
-      filtered = filtered.filter(
-        (product) =>
-          product.category ===
-          categories.find((c) => c.id === selectedCategory)?.name
-      );
+      filtered = filtered.filter((product) => product.category === selectedCategory);
     }
 
     // Filter by search query
@@ -80,8 +88,7 @@ export default function CategoriesScreen(): React.ReactElement {
 
     // Filter by price range
     filtered = filtered.filter(
-      (product) =>
-        product.price >= priceRange[0] && product.price <= priceRange[1]
+      (product) => product.price >= priceRange[0] && product.price <= priceRange[1]
     );
 
     // Sort products
@@ -92,11 +99,7 @@ export default function CategoriesScreen(): React.ReactElement {
       case "price_desc":
         filtered = [...filtered].sort((a, b) => b.price - a.price);
         break;
-      // case "rating":
-      //   filtered = [...filtered].sort((a, b) => b.ratings - a.ratings);
-      //   break;
-      default:  
-        // Keep default order
+      default:
         break;
     }
 
@@ -104,15 +107,13 @@ export default function CategoriesScreen(): React.ReactElement {
   };
 
   const handleCategoryPress = (category: Category) => {
-    setSelectedCategory(category.id);
+    setSelectedCategory((prev) => (prev === category.id ? null : category.id));
     setShowFilters(false);
   };
 
- const handleProductPress = (product: Product) => {
-    // console.log("Product pressed:", product);
-
+  const handleProductPress = (product: Product) => {
     router.push({
-      params: {id: product._id},
+      params: { id: product._id },
       pathname: "/pages/[id]",
     });
   };
@@ -123,7 +124,7 @@ export default function CategoriesScreen(): React.ReactElement {
         router.push("/(tabs)");
         break;
       case "categories":
-        router.push("/(tabs)/categories");
+        router.push("/(tabs)/browse");
         break;
       case "cart":
         router.push("/(tabs)/cart");
@@ -132,7 +133,6 @@ export default function CategoriesScreen(): React.ReactElement {
         router.push("/(tabs)/profile");
         break;
       default:
-        // Handle other screens
         break;
     }
   };
@@ -145,7 +145,7 @@ export default function CategoriesScreen(): React.ReactElement {
     setSelectedCategory(null);
     setSearchQuery("");
     setSortOption("default");
-    setPriceRange([0, 3000]);
+    setPriceRange([0, 300000]);
     setShowFilters(false);
     setShowSortOptions(false);
   };
@@ -186,14 +186,10 @@ export default function CategoriesScreen(): React.ReactElement {
       >
         Sort By
       </Text>
-
       {["default", "price_asc", "price_desc", "rating"].map((option) => (
         <TouchableOpacity
           key={option}
-          className={clsx(
-            "py-2 rounded-lg",
-            sortOption === option && "bg-primary/10"
-          )}
+          className={clsx("py-2 rounded-lg", sortOption === option && "bg-primary/10")}
           onPress={() => {
             setSortOption(option as any);
             setShowSortOptions(false);
@@ -236,7 +232,6 @@ export default function CategoriesScreen(): React.ReactElement {
           <X size={24} color={isDark ? Colors.dark.text : Colors.light.text} />
         </TouchableOpacity>
       </View>
-
       <Text
         className={clsx(
           "text-base font-semibold mb-3",
@@ -245,7 +240,6 @@ export default function CategoriesScreen(): React.ReactElement {
       >
         Price Range
       </Text>
-
       <View className="flex-row items-center mb-4">
         <View
           className={clsx(
@@ -276,7 +270,6 @@ export default function CategoriesScreen(): React.ReactElement {
             }
           />
         </View>
-
         <Text
           className={clsx(
             "mx-2",
@@ -285,7 +278,6 @@ export default function CategoriesScreen(): React.ReactElement {
         >
           to
         </Text>
-
         <View
           className={clsx(
             "flex-row items-center flex-1 px-3 py-2 rounded-lg",
@@ -306,7 +298,7 @@ export default function CategoriesScreen(): React.ReactElement {
             )}
             value={priceRange[1].toString()}
             onChangeText={(text) =>
-              setPriceRange([priceRange[0], Number(text) || 3000])
+              setPriceRange([priceRange[0], Number(text) || 300000])
             }
             keyboardType="numeric"
             placeholder="Max"
@@ -316,7 +308,6 @@ export default function CategoriesScreen(): React.ReactElement {
           />
         </View>
       </View>
-
       <Text
         className={clsx(
           "text-base font-semibold mb-3 mt-4",
@@ -325,7 +316,6 @@ export default function CategoriesScreen(): React.ReactElement {
       >
         Categories
       </Text>
-
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -341,7 +331,7 @@ export default function CategoriesScreen(): React.ReactElement {
                 : "border-transparent",
               isDark ? "bg-dark-input-bg" : "bg-light-input-bg"
             )}
-            onPress={() => setSelectedCategory(category.id)}
+            onPress={() => handleCategoryPress(category)}
           >
             <Text
               className={clsx(
@@ -356,7 +346,6 @@ export default function CategoriesScreen(): React.ReactElement {
           </TouchableOpacity>
         ))}
       </ScrollView>
-
       <View className="flex-row mt-6">
         <TouchableOpacity
           className={clsx(
@@ -369,7 +358,6 @@ export default function CategoriesScreen(): React.ReactElement {
             Clear All
           </Text>
         </TouchableOpacity>
-
         <TouchableOpacity
           className="flex-1 items-center py-3 rounded-lg bg-primary"
           onPress={() => setShowFilters(false)}
@@ -391,13 +379,11 @@ export default function CategoriesScreen(): React.ReactElement {
         onMenuPress={() => setSidebarVisible(true)}
         onCartPress={() => router.push("/(tabs)/cart")}
       />
-
       <Sidebar
         isVisible={sidebarVisible}
         onClose={() => setSidebarVisible(false)}
         onNavigate={handleNavigate}
       />
-
       <View className="flex-1">
         <View className="px-4 py-3">
           <SearchBar
@@ -406,7 +392,6 @@ export default function CategoriesScreen(): React.ReactElement {
             value={searchQuery}
           />
         </View>
-
         <View className="flex-row justify-between items-center px-4 mb-2">
           <Text
             className={clsx(
@@ -414,9 +399,8 @@ export default function CategoriesScreen(): React.ReactElement {
               isDark ? "text-dark-text" : "text-light-text"
             )}
           >
-            Categories
+            Browse Products
           </Text>
-
           <View className="flex-row items-center">
             <TouchableOpacity
               className={clsx(
@@ -439,7 +423,6 @@ export default function CategoriesScreen(): React.ReactElement {
                 }}
               />
             </TouchableOpacity>
-
             <TouchableOpacity
               className={clsx(
                 "flex-row items-center px-3 py-2 rounded-lg",
@@ -465,20 +448,19 @@ export default function CategoriesScreen(): React.ReactElement {
             </TouchableOpacity>
           </View>
         </View>
-
         {showSortOptions && renderSortOptions()}
         {showFilters && renderFilterPanel()}
         <View className="flex-row items-center px-4 my-1">
           <FlatList
             data={categories}
+            ListHeaderComponent={() => (catsLoading ? <ActivityIndicator /> : null)}
             renderItem={renderCategoryItem}
-             keyExtractor={(item) => String(item.id)}
+            keyExtractor={(item) => item.id}
             horizontal
             showsHorizontalScrollIndicator={false}
             className="py-2 px-4"
           />
         </View>
-
         <View className="flex-1 mt-2">
           {selectedCategory ? (
             <View className="flex-row items-center px-4 mb-4">
@@ -497,7 +479,8 @@ export default function CategoriesScreen(): React.ReactElement {
                   isDark ? "text-dark-text" : "text-light-text"
                 )}
               >
-                {categories.find((c) => c.id === selectedCategory)?.name}
+                {categories.find((c) => c.id === selectedCategory)?.name ||
+                  "Category"}
               </Text>
             </View>
           ) : (
@@ -510,7 +493,6 @@ export default function CategoriesScreen(): React.ReactElement {
               {searchQuery ? "Search Results" : "All Products"}
             </Text>
           )}
-
           {isLoading ? (
             <View className="flex-1 justify-center items-center py-8">
               <ActivityIndicator size="large" color={Colors.primary} />
@@ -528,20 +510,19 @@ export default function CategoriesScreen(): React.ReactElement {
               data={filteredProducts}
               renderItem={({ item }) => (
                 <View className="w-1/2 p-1 justify-center items-center">
-                  {/* Reduced padding */}
                   <ProductCard
                     product={item}
                     onPress={handleProductPress}
-                    className="flex-1" // Ensure card fills container
+                    className="flex-1"
                   />
                 </View>
               )}
               keyExtractor={(item, index) => item._id || index.toString()}
               numColumns={2}
-              contentContainerClassName="pb-16 px-1" // Tighter spacing
-              columnWrapperStyle={{ marginHorizontal: 4 }} // Better horizontal control
+              contentContainerClassName="pb-16 px-1"
+              columnWrapperStyle={{ marginHorizontal: 4 }}
               showsVerticalScrollIndicator={false}
-              ListHeaderComponent={<View className="h-2" />} // Top spacing
+              ListHeaderComponent={<View className="h-2" />}
             />
           ) : (
             <View className="flex-1 justify-center items-center px-4 py-8">
@@ -551,7 +532,7 @@ export default function CategoriesScreen(): React.ReactElement {
                   isDark ? "text-dark-text" : "text-light-text"
                 )}
               >
-                🕵️♂️ No Products Found
+                🕵️‍♂️ No Products Found
               </Text>
               <Text
                 className={clsx(

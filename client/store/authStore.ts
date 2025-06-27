@@ -13,6 +13,7 @@ import {
   logoutApi,
   // googleLoginApi,
   refreshTokenApi,
+  updateCustomerProfileApi,
 } from "@/api/auth";
 import {Customer} from "@/types";
 
@@ -54,6 +55,7 @@ type AuthState = {
     email: string,
     otp: string
   ) => Promise<{success: boolean; error?: string}>;
+  userProfile: () => Promise<void>;
 };
 
 export const useAuthStore = create<AuthState>()(
@@ -264,6 +266,59 @@ export const useAuthStore = create<AuthState>()(
           return {success: false, error: error.message};
         }
       },
+      userProfile: async () => {
+        set({isLoading: true});
+        try {
+          const customerJson = await SecureStore.getItemAsync("customer");
+          const token = await SecureStore.getItemAsync("token");
+          const customer = customerJson ? JSON.parse(customerJson) : null;
+
+          if (!token || !customer) {
+            set({isLoading: false, isAuthenticated: false, token: null, customer: null});
+            return;
+          }
+
+          console.log("Loading user profile:", customerJson, token, customer);
+          
+
+          set({
+            isAuthenticated: true,
+            token,
+            customer,
+            isLoading: false,
+          });
+        } catch (error) {
+          console.error("Error loading user profile:", error);
+          set({isLoading: false, isAuthenticated: false, token: null, customer: null});
+        }
+      },
+      updateProfile: async (updatedCustomer: Customer) => {
+        set({isLoading: true});
+        try {
+          // Get the current token and email from the customer
+          const token = get().token || '';
+          const email = updatedCustomer.email || get().customer?.email || '';
+          
+          // Call the API with all required parameters
+          const data = await updateCustomerProfileApi(token, email, JSON.stringify(updatedCustomer));
+
+          // Update the customer in secure storage
+          await SecureStore.setItemAsync(
+            "customer",
+            JSON.stringify(data.customer)
+          );
+
+          set({
+            customer: data.customer,
+            isLoading: false,
+          });
+          return {success: true};
+        } catch (error: any) {
+          set({isLoading: false});
+          console.error(error);
+          return {success: false, error: error.message};
+        }
+      }
     }),
 
     {
