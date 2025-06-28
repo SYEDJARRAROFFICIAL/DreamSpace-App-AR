@@ -92,6 +92,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       profile: "/(tabs)/profile",
       wishlist: "/(tabs)/wishlist",
       settings: "/pages/setting",
+      help: "/pages/sidebar/help",
     };
     router.push((routes[screen as keyof typeof routes] || "/(tabs)") as any);
     onClose();

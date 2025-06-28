@@ -96,19 +96,66 @@ export const logoutApi = async () => {
 export const updateCustomerProfileApi = async (
   username: string,
   email: string,
-  avatar: string | null
+  avatar: string | null,
+  phoneNumber: string | null,
 ) => {
   try {
     const response = await api.put("/auth/update-profile", {
       username,
       email,
       avatar,
+      phoneNumber,
     });
     return response.data;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Update profile error");
   }
 }
+
+export const getAddressesApi = async () => {
+  try {
+    const response = await api.get("/addresses");
+    return response.data.addresses;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "Failed to fetch addresses");
+  }
+};
+
+export const addAddressApi = async (address: any) => {
+  try {
+    const response = await api.post("/addresses", address);
+    return response.data.addresses;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "Failed to add address");
+  }
+};
+
+export const updateAddressApi = async (id: string, updatedData: any) => {
+  try {
+    const response = await api.put(`/addresses/${id}`, updatedData);
+    return response.data.addresses;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "Failed to update address");
+  }
+};
+
+export const deleteAddressApi = async (id: string) => {
+  try {
+    const response = await api.delete(`/addresses/${id}`);
+    return response.data.addresses;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "Failed to delete address");
+  }
+};
+
+export const setDefaultAddressApi = async (id: string) => {
+  try {
+    const response = await api.patch(`/addresses/${id}/default`);
+    return response.data.addresses;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "Failed to set default address");
+  }
+};
 
 // export const googleLoginApi = async (idToken: string) => {
 //   try {

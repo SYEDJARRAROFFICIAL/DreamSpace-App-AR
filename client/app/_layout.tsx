@@ -45,6 +45,17 @@ const AppLayout = () => {
           <Stack.Screen name="+not-found" options={{ headerShown: false }} />
           <Stack.Screen name="pages/all-categories" options={{ headerShown: false }} />
           <Stack.Screen name="pages/edit-profile" options={{ headerShown: false }} />
+          <Stack.Screen name="pages/addresses" options={{ headerShown: false }} />
+          <Stack.Screen name="pages/change-password" options={{ headerShown: false }} />
+          <Stack.Screen name="pages/settings/contact" options={{ headerShown: false }} />
+          <Stack.Screen name="pages/settings/about" options={{ headerShown: false }} />
+          <Stack.Screen name="pages/settings/terms" options={{ headerShown: false }} />
+          <Stack.Screen name="pages/settings/privacy" options={{ headerShown: false }} />
+          <Stack.Screen name="pages/settings/privacySettings" options={{ headerShown: false }} />
+          <Stack.Screen name="pages/helpSupport" options={{ headerShown: false }} />
+          <Stack.Screen name="pages/sidebar/help" options={{ headerShown: false }} />
+
+          {/* <Stack.Screen name="pages/settings/legal" options={{ headerShown: false }} /> */}
         </Stack>
         <StatusBar style={isDark ? "light" : "dark"} />
       </StripeProvider>
@@ -76,8 +87,8 @@ function ThemedSafeAreaView() {
   return (
     <SafeAreaView
       className={`flex-1 ${isDark
-          ? "bg-dark-background border-t-dark-border"
-          : "bg-light-background border-t-light-border"
+        ? "bg-dark-background border-t-dark-border"
+        : "bg-light-background border-t-light-border"
         }`}
     >
       <AppLayout />

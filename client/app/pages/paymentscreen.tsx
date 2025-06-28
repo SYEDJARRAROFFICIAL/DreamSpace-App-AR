@@ -420,8 +420,8 @@ import {
   Alert,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { ChevronLeft, CreditCard, Truck, Shield, MapPin } from "lucide-react-native";
-import Animated, { FadeInRight, SlideInDown } from "react-native-reanimated";
+import { ChevronLeft, CreditCard, Truck, Shield, MapPin, Info } from "lucide-react-native";
+import Animated, { FadeInRight, SlideInDown, FadeIn } from "react-native-reanimated";
 import { useTheme } from "../../context/ThemeContext";
 import { useCart } from "../../context/CartContext";
 import Colors from "../../constants/Colors";
@@ -510,6 +510,7 @@ export default function PaymentScreen() {
     // @ts-ignore
     return images[0].url;
   };
+
   // Prepare PaymentSheet and get client secret from backend
   const preparePaymentSheet = async (userId: string) => {
     try {
@@ -575,20 +576,17 @@ export default function PaymentScreen() {
       keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
     >
       <ScrollView
-        className={`flex-1 ${isDark ? "bg-dark-background" : "bg-light-background"
-          }`}
+        className={`flex-1 ${isDark ? "bg-dark-background" : "bg-light-background"}`}
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
         <Animated.View
           entering={SlideInDown.duration(300)}
-          className={`px-4 pb-4 ${isDark ? "bg-dark-background" : "bg-light-background"
-            }`}
+          className={`px-4 pb-4 ${isDark ? "bg-dark-background" : "bg-light-background"}`}
         >
           <View className="flex-row items-center pt-4">
             <TouchableOpacity
-              className={`w-10 h-10 rounded-full items-center justify-center mr-3 ${isDark ? "bg-dark-card" : "bg-light-card"
-                }`}
+              className={`w-10 h-10 rounded-full items-center justify-center mr-3 ${isDark ? "bg-dark-card" : "bg-light-card"}`}
               onPress={handleBack}
             >
               <ChevronLeft
@@ -597,20 +595,19 @@ export default function PaymentScreen() {
               />
             </TouchableOpacity>
             <Text
-              className={`text-2xl font-bold ${isDark ? "text-dark-text" : "text-light-text"
-                }`}
+              className={`text-2xl font-bold ${isDark ? "text-dark-text" : "text-light-text"}`}
             >
               Payment
             </Text>
           </View>
 
           {/* Progress Steps */}
-          <View className="mt-6 px-8">
-            <View className="flex-row justify-between px-4 items-center mb-4">
+          <Animated.View entering={FadeIn.duration(400)} className="mt-6 px-10">
+            <View className="flex-row justify-between items-center mb-4">
               {[1, 2].map((stepNum) => (
                 <View
                   key={stepNum}
-                  className="flex-1 h-1"
+                  className="flex-1 h-1.5 rounded-full"
                   style={{
                     marginRight: stepNum === 1 ? 8 : 0,
                     backgroundColor:
@@ -623,33 +620,30 @@ export default function PaymentScreen() {
                 />
               ))}
             </View>
-            <View className="flex-row justify-between -mt-7">
+            <View className="flex-row justify-between -mt-10 -mr-7 -ml-7">
               {["Shipping", "Payment"].map((label, index) => (
                 <View key={label} className="items-center">
                   <Animated.View
                     entering={FadeInRight.duration(300)}
-                    className={`w-12 h-12 rounded-full items-center justify-center shadow-sm border-2 top-[-10px]  ${index < 2
-                        ? "bg-primary"
-                        : isDark
-                          ? "bg-dark-card"
-                          : "bg-light-card"
-                      } ${index === 1
-                        ? "border-primary"
-                        : "border-transparent"
+                    className={`w-12 h-12 rounded-full items-center justify-center shadow-sm border-2 ${index === 1
+                      ? "bg-primary border-primary"
+                      : isDark
+                        ? "bg-dark-card border-dark-border"
+                        : "bg-light-card border-light-border"
                       }`}
                   >
                     {index === 0 ? (
                       <MapPin
                         size={20}
                         color={
-                          index < 2 ? Colors.common.white : Colors.primary
+                          index === 0 ? Colors.common.white : Colors.primary
                         }
                       />
                     ) : (
                       <CreditCard
                         size={20}
                         color={
-                          index < 2 ? Colors.common.white : Colors.primary
+                          index === 1 ? Colors.common.white : Colors.primary
                         }
                       />
                     )}
@@ -663,7 +657,7 @@ export default function PaymentScreen() {
                 </View>
               ))}
             </View>
-          </View>
+          </Animated.View>
         </Animated.View>
 
         {/* Form Content */}
@@ -675,45 +669,99 @@ export default function PaymentScreen() {
             >
               Payment Information
             </Text>
-            <View className="mb-5">
-              <Text
-                className={`text-sm font-medium mb-2 ${isDark ? "text-dark-text" : "text-light-text"
-                  }`}
-              >
-                Pay securely with Stripe
-              </Text>
-              <Text
-                className={`text-xs ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
-                  }`}
-              >
-                Tap "Confirm Order" to open the secure payment form.
-              </Text>
-            </View>            <View className="mt-8">
-              <View
-                className={`p-4 rounded-xl mb-4 ${isDark ? "bg-dark-card" : "bg-light-card"
-                  }`}
-              >
-                <View className="flex-row items-center">
-                  <Shield size={24} color={Colors.primary} />
-                  <Text
-                    className={`font-medium ml-3 ${isDark ? "text-dark-text" : "text-light-text"
-                      }`}
-                  >
-                    Secure SSL Encryption
+
+            {/* Payment Card */}
+            <View className="mb-6">
+              <View className={`p-5 rounded-xl ${isDark ? "bg-dark-card" : "bg-light-card"} border border-primary`}>
+                <View className="flex-row items-center mb-4">
+                  <CreditCard size={24} color={Colors.primary} />
+                  <Text className={`font-bold ml-3 ${isDark ? "text-dark-text" : "text-light-text"}`}>
+                    Secure Payment
+                  </Text>
+                </View>
+
+                <View className="flex-row items-center justify-between mb-3">
+                  <Text className={`${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}>
+                    Payment Method
+                  </Text>
+                  <Text className={`font-medium ${isDark ? "text-dark-text" : "text-light-text"}`}>
+                    Stripe
+                  </Text>
+                </View>
+
+                <View className="flex-row items-center justify-between">
+                  <Text className={`${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}>
+                    Merchant
+                  </Text>
+                  <Text className={`font-medium ${isDark ? "text-dark-text" : "text-light-text"}`}>
+                    DreamSpace
                   </Text>
                 </View>
               </View>
-              <View
-                className={`p-4 rounded-xl ${isDark ? "bg-dark-card" : "bg-light-card"
-                  }`}
-              >
+
+              <View className={`mt-3 flex-row items-center p-3 rounded-lg ${isDark ? "bg-blue-900/20" : "bg-blue-100"}`}>
+                <Info size={18} color={Colors.primary} />
+                <Text className={`text-sm ml-2 ${isDark ? "text-blue-200" : "text-blue-700"}`}>
+                  Tap "Confirm Order" to open secure payment form
+                </Text>
+              </View>
+            </View>
+
+            {/* Security Card */}
+            <View className="mb-6">
+              <Text className={`text-base font-medium mb-3 ${isDark ? "text-dark-text" : "text-light-text"}`}>
+                Security & Shipping
+              </Text>
+
+              <View className={`p-5 rounded-xl mb-4 ${isDark ? "bg-dark-card" : "bg-light-card"} border border-primary`}>
+                <View className="flex-row items-center">
+                  <Shield size={24} color={Colors.primary} />
+                  <Text className={`font-bold ml-3 ${isDark ? "text-dark-text" : "text-light-text"}`}>
+                    Security Features
+                  </Text>
+                </View>
+                <View className="mt-3">
+                  <View className="flex-row items-center mb-2">
+                    <View className="w-2 h-2 rounded-full bg-primary mr-2" />
+                    <Text className={`text-sm ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}>
+                      SSL Encryption
+                    </Text>
+                  </View>
+                  <View className="flex-row items-center mb-2">
+                    <View className="w-2 h-2 rounded-full bg-primary mr-2" />
+                    <Text className={`text-sm ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}>
+                      PCI Compliance
+                    </Text>
+                  </View>
+                  <View className="flex-row items-center">
+                    <View className="w-2 h-2 rounded-full bg-primary mr-2" />
+                    <Text className={`text-sm ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}>
+                      Fraud Protection
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              <View className={`p-5 rounded-xl ${isDark ? "bg-dark-card" : "bg-light-card"} border border-primary`}>
                 <View className="flex-row items-center">
                   <Truck size={24} color={Colors.primary} />
-                  <Text
-                    className={`font-medium ml-3 ${isDark ? "text-dark-text" : "text-light-text"
-                      }`}
-                  >                    Standard Shipping ($2.00)
+                  <Text className={`font-bold ml-3 ${isDark ? "text-dark-text" : "text-light-text"}`}>
+                    Shipping Information
                   </Text>
+                </View>
+                <View className="mt-3">
+                  <View className="flex-row items-center mb-2">
+                    <View className="w-2 h-2 rounded-full bg-primary mr-2" />
+                    <Text className={`text-sm ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}>
+                      Standard Shipping (Rs. 2.00)
+                    </Text>
+                  </View>
+                  <View className="flex-row items-center">
+                    <View className="w-2 h-2 rounded-full bg-primary mr-2" />
+                    <Text className={`text-sm ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}>
+                      Estimated Delivery: 3-5 business days
+                    </Text>
+                  </View>
                 </View>
               </View>
             </View>
@@ -723,92 +771,66 @@ export default function PaymentScreen() {
         {/* Sticky Footer */}
         <Animated.View
           entering={SlideInDown.duration(500)}
-          className={`p-4 border-t ${isDark
-              ? "bg-dark-card border-dark-border"
-              : "bg-light-card border-light-border"
+          className={`p-6 border-t ${isDark
+            ? "bg-dark-card border-dark-border"
+            : "bg-light-card border-light-border"
             }`}
         >
+          <Text className={`text-lg font-bold mb-4 ${isDark ? "text-dark-text" : "text-light-text"}`}>
+            Order Summary
+          </Text>
+
           {/* Price Breakdown */}
-          <View className="mb-4">
-            <View className="flex-row justify-between items-center mb-2">
-              <Text
-                className={`text-sm ${isDark
-                    ? "text-dark-secondary-text"
-                    : "text-light-secondary-text"
-                  }`}
-              >
+          <View className="mb-5">
+            <View className="flex-row justify-between items-center mb-3 py-2 border-b border-gray-300">
+              <Text className={`text-base ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}>
                 Subtotal
               </Text>
-              <Text
-                className={`text-sm ${isDark ? "text-dark-text" : "text-light-text"
-                  }`}
-              >
-                ${subtotal.toFixed(2)}
+              <Text className={`text-base ${isDark ? "text-dark-text" : "text-light-text"}`}>
+                Rs. {subtotal.toFixed(2)}
               </Text>
             </View>
 
-            <View className="flex-row justify-between items-center mb-2">
-              <Text
-                className={`text-sm ${isDark
-                    ? "text-dark-secondary-text"
-                    : "text-light-secondary-text"
-                  }`}
-              >
+            <View className="flex-row justify-between items-center mb-3 py-2 border-b border-gray-300">
+              <Text className={`text-base ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}>
                 Tax (5%)
               </Text>
-              <Text
-                className={`text-sm ${isDark ? "text-dark-text" : "text-light-text"
-                  }`}
-              >
-                ${taxAmount.toFixed(2)}
+              <Text className={`text-base ${isDark ? "text-dark-text" : "text-light-text"}`}>
+                Rs. {taxAmount.toFixed(2)}
               </Text>
             </View>
 
-            <View className="flex-row justify-between items-center mb-2">
-              <Text
-                className={`text-sm ${isDark
-                    ? "text-dark-secondary-text"
-                    : "text-light-secondary-text"
-                  }`}
-              >
+            <View className="flex-row justify-between items-center mb-3 py-2 border-b border-gray-300">
+              <Text className={`text-base ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}>
                 Shipping
               </Text>
-              <Text
-                className={`text-sm ${isDark ? "text-dark-text" : "text-light-text"
-                  }`}
-              >
-                ${shippingCost.toFixed(2)}
+              <Text className={`text-base ${isDark ? "text-dark-text" : "text-light-text"}`}>
+                Rs. {shippingCost.toFixed(2)}
               </Text>
             </View>
 
-            <View
-              className={`border-t pt-2 mt-2 ${isDark ? "border-dark-border" : "border-light-border"
-                }`}
-            >
-              <View className="flex-row justify-between items-center">
-                <Text
-                  className={`text-base font-semibold ${isDark ? "text-dark-text" : "text-light-text"
-                    }`}
-                >
-                  Total Amount
-                </Text>
-                <Text
-                  className={`text-xl font-bold ${isDark ? "text-dark-text" : "text-light-text"
-                    }`}
-                >
-                  ${totalPrice.toFixed(2)}
-                </Text>
-              </View>
+            <View className="flex-row justify-between items-center pt-3 mt-2">
+              <Text className={`text-lg font-bold ${isDark ? "text-dark-text" : "text-light-text"}`}>
+                Total Amount
+              </Text>
+              <Text className={`text-xl font-bold ${isDark ? "text-dark-text" : "text-light-text"}`}>
+                Rs. {totalPrice.toFixed(2)}
+              </Text>
             </View>
           </View>
+
           <Button
             title="Confirm Order"
             onPress={handlePlaceOrder}
             loading={loading}
             disabled={!paymentSheetLoaded}
-            className="h-14 rounded-xl"
-            textClassName="text-base font-medium"
+            className="h-14 rounded-xl shadow-lg"
+            textClassName="text-base font-bold"
           />
+
+          <Text className={`text-xs text-center mt-4 ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}>
+            By confirming your order, you agree to our Terms of Service and Privacy Policy
+          </Text>
         </Animated.View>
       </ScrollView>
     </KeyboardAvoidingView>

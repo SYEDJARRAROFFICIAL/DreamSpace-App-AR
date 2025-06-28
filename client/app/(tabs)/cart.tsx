@@ -21,7 +21,7 @@ import { useCart } from "../../context/CartContext";
 import { CartItem } from "../../types";
 import clsx from "clsx";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
-import { useFocusEffect } from "@react-navigation/native";
+import { refreshInProgress } from "@/api/apiClient";
 
 export default function CartScreen(): React.ReactNode {
   const { isDark } = useTheme();
@@ -39,19 +39,35 @@ export default function CartScreen(): React.ReactNode {
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [itemLoading, setItemLoading] = useState<{ [key: string]: boolean }>({}); // Per-item loading state
   const insets = useSafeAreaInsets();
-  const hasFetchedRef = useRef(false);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!hasFetchedRef.current) {
-        hasFetchedRef.current = true;
-        fetchCart().catch((error) => {
-          Alert.alert("Error", "Failed to fetch cart.");
-          console.error("Cart fetch error:", error);
-        });
+  useEffect(() => {
+    const loadCart = async () => {
+      try {
+        if (refreshInProgress) {
+          const newToken = await refreshInProgress;
+          console.log("Waited for refresh:", newToken);
+        }
+
+        await fetchCart();
+      } catch (err) {
+        console.error("Cart fetch error:", err);
       }
-    }, [])
-  );
+    };
+
+    loadCart();
+  }, []);
+
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     if (!hasFetchedRef.current) {
+  //       hasFetchedRef.current = true;
+  //       fetchCart().catch((error) => {
+  //         Alert.alert("Error", "Failed to fetch cart.");
+  //         console.error("Cart fetch error:", error);
+  //       });
+  //     }
+  //   }, [])
+  // );
 
   // useEffect(() => {
   //   fetchCart().catch((error) => {

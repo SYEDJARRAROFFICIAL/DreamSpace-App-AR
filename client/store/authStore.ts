@@ -268,9 +268,10 @@ export const useAuthStore = create<AuthState>()(
         set({ isLoading: true });
         try {
           const username = updatedCustomer.username || get().customer?.username || "";
-          const avatar = updatedCustomer.avatar || get().customer?.avatar || null;
+          const avatar = updatedCustomer.avatar || get().customer?.avatar || null; 
           const email = updatedCustomer.email || get().customer?.email || "";
-          const data = await updateCustomerProfileApi(username, email,avatar);
+          const phoneNumber = updatedCustomer.phoneNumber || get().customer?.phoneNumber || "";
+          const data = await updateCustomerProfileApi(username, email,avatar, phoneNumber);
           await SecureStore.setItemAsync("customer", JSON.stringify(data.customer));
           set({ customer: data.customer, isLoading: false });
           return { success: true };

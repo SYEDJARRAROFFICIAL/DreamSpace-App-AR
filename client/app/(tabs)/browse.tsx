@@ -21,6 +21,7 @@ import { Category } from "@/store/categoryStore";
 import clsx from "clsx";
 import { useProductStore } from "@/store/productStore";
 import { useCategoryStore } from "@/store/categoryStore";
+import DreamSpaceLoadingState from "@/components/ui/LoadingState";
 
 export default function CategoriesScreen(): React.ReactElement {
   const { isDark } = useTheme();
@@ -136,6 +137,25 @@ export default function CategoriesScreen(): React.ReactElement {
         break;
     }
   };
+
+  if (catsLoading) {
+    return (
+      <DreamSpaceLoadingState />
+    );
+  } else if (!categories.length) {
+    return (
+      <View className="flex-1 justify-center items-center">
+        <Text
+          className={clsx(
+            "text-xl font-bold",
+            isDark ? "text-dark-text" : "text-light-text"
+          )}
+        >
+          No Categories Available
+        </Text>
+      </View>
+    );
+  }
 
   const handleSearch = (text: string) => {
     setSearchQuery(text);
@@ -453,7 +473,6 @@ export default function CategoriesScreen(): React.ReactElement {
         <View className="flex-row items-center px-4 my-1">
           <FlatList
             data={categories}
-            ListHeaderComponent={() => (catsLoading ? <ActivityIndicator /> : null)}
             renderItem={renderCategoryItem}
             keyExtractor={(item) => item.id}
             horizontal

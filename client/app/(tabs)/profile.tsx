@@ -10,13 +10,13 @@ import {
   Bell,
   HelpCircle,
   LogOut,
+  AlertTriangle, // Added for warning icon
 } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
 import Header from "../../components/layout/Header";
 import Sidebar from "../../components/layout/Sidebar";
 import { useAuthStore } from "@/store/authStore";
-import { Use } from "react-native-svg";
 
 export default function ProfileScreen() {
   const { isDark } = useTheme();
@@ -24,7 +24,6 @@ export default function ProfileScreen() {
   const { logout, isLoading, userProfile, customer } = useAuthStore();
 
   useEffect(() => {
-    // Fetch user profile when component mounts
     userProfile().catch((error) => {
       console.error("Failed to fetch user profile:", error);
     });
@@ -57,8 +56,7 @@ export default function ProfileScreen() {
     >
       {icon}
       <Text
-        className={`ml-4 text-base ${isDark ? "text-dark-text" : "text-light-text"
-          }`}
+        className={`ml-4 text-base ${isDark ? "text-dark-text" : "text-light-text"}`}
       >
         {title}
       </Text>
@@ -123,6 +121,34 @@ export default function ProfileScreen() {
                 >
                   {customer.email || "No email provided"}
                 </Text>
+
+                {/* Phone number section with warning */}
+                {customer.phoneNumber ? (
+                  <Text
+                    className={`text-sm mt-1 ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
+                      }`}
+                  >
+                    Phone: {customer.phoneNumber}
+                  </Text>
+                ) : (
+                  <TouchableOpacity
+                    className={`mt-2 py-2 px-3 rounded-lg flex-row items-center ${isDark ? "bg-yellow-800/30" : "bg-yellow-100"
+                      }`}
+                    onPress={() => router.push("/pages/edit-profile")}
+                  >
+                    <AlertTriangle
+                      size={18}
+                      color={Colors.common.warning}
+                      className="mr-2"
+                    />
+                    <Text
+                      className={`text-sm font-medium ${isDark ? "text-yellow-300" : "text-yellow-700"
+                        }`}
+                    >
+                      Add phone number for security
+                    </Text>
+                  </TouchableOpacity>
+                )}
               </>
             ) : (
               <>
@@ -144,7 +170,10 @@ export default function ProfileScreen() {
             )}
           </View>
 
-          <TouchableOpacity className="px-4 py-2 rounded-full bg-primary" onPress={() => router.push("/pages/edit-profile")}>
+          <TouchableOpacity
+            className="px-4 py-2 rounded-full bg-primary"
+            onPress={() => router.push("/pages/edit-profile")}
+          >
             <Text className="text-white font-semibold">Edit</Text>
           </TouchableOpacity>
         </View>
@@ -177,13 +206,9 @@ export default function ProfileScreen() {
           {renderMenuItem(
             <MapPin size={24} color={Colors.primary} className="mr-4" />,
             "Addresses",
-            () => { }
-          )}
-
-          {renderMenuItem(
-            <CreditCard size={24} color={Colors.primary} className="mr-4" />,
-            "Payment Methods",
-            () => { }
+            () => {
+              router.push("/pages/addresses");
+            }
           )}
         </View>
 
@@ -204,7 +229,7 @@ export default function ProfileScreen() {
           {renderMenuItem(
             <HelpCircle size={24} color={Colors.primary} className="mr-4" />,
             "Help & Support",
-            () => { }
+            () => router.push("/pages/helpSupport")
           )}
         </View>
 

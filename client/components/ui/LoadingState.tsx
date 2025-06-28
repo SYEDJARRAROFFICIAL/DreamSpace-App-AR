@@ -6,7 +6,6 @@ import Colors from "@/constants/Colors";
 import { useTheme } from "@/context/ThemeContext";
 
 const DreamSpaceLoadingState = ({
-  message = "Transforming your space...",
   showLogo = true,
   size = 100,
 }) => {
@@ -241,7 +240,7 @@ const DreamSpaceLoadingState = ({
               </Text>
             </MotiView>
           )}
-          <MotiView
+          {/* <MotiView
             animate={{
               opacity: [0.8, 1, 0.8],
             }}
@@ -251,10 +250,8 @@ const DreamSpaceLoadingState = ({
             }}
             style={styles.messageContainer}
           >
-            <Text style={[styles.message, { color: textColor }]}>
-              {message}
-            </Text>
-          </MotiView>
+           
+          </MotiView> */}
           <View style={styles.dotsContainer}>
             {[0, 1, 2].map((index) => (
               <MotiView

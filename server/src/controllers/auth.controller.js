@@ -374,8 +374,11 @@ export const resetPassword = tryCatch(async (req, res, next) => {
 });
 
 export const updateProfile = tryCatch(async (req, res, next) => {
-  const { email, username, avatar } = req.body;
+  const { email, username, avatar, phoneNumber } = req.body;
   logger.info(`Updating profile for ${email}`);
+
+  logger.info(`Profile Number Updated: ${phoneNumber}`);
+
 
   const customer = await Customer.findOne({ email });
   if (!customer) {
@@ -388,6 +391,7 @@ export const updateProfile = tryCatch(async (req, res, next) => {
   }
   if (username) customer.username = username;
   if (avatar) customer.avatar = avatar;
+  if (phoneNumber) customer.phoneNumber = phoneNumber;
   await customer.save();
   logger.info(`Profile updated successfully for ${email}`);
   res.status(200).json({
@@ -397,6 +401,7 @@ export const updateProfile = tryCatch(async (req, res, next) => {
       id: customer._id,
       username: customer.username,
       email: customer.email,
+      phoneNumber: customer.phoneNumber,
       avatar: customer.avatar,
       isVerified: customer.isVerified,
     },

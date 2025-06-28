@@ -14,11 +14,11 @@ import Animated, {
 
 const AnimatedSwitch = Animated.createAnimatedComponent(TouchableOpacity);
 
-const SettingsItem = ({ 
-  title, 
-  icon, 
+const SettingsItem = ({
+  title,
+  icon,
   onPress,
-  rightComponent 
+  rightComponent
 }: {
   title: string;
   icon: React.ReactNode;
@@ -27,7 +27,7 @@ const SettingsItem = ({
 }) => {
   const { isDark } = useTheme();
   const theme = isDark ? Colors.dark : Colors.light;
-  
+
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -80,10 +80,12 @@ const ThemeToggle = ({ isDark, onToggle }: { isDark: boolean; onToggle: () => vo
 
   const animatedThumbStyle = useAnimatedStyle(() => {
     return {
-      transform: [{ translateX: withTiming(togglePosition.value * 20, {
-        duration: 300,
-        easing: Easing.out(Easing.cubic),
-      }) }],
+      transform: [{
+        translateX: withTiming(togglePosition.value * 20, {
+          duration: 300,
+          easing: Easing.out(Easing.cubic),
+        })
+      }],
     };
   });
 
@@ -127,20 +129,20 @@ export default function SettingsPage() {
   };
 
   return (
-    <View style={{ 
-      flex: 1, 
-      backgroundColor: colorsTheme.background 
+    <View style={{
+      flex: 1,
+      backgroundColor: colorsTheme.background
     }}>
       {/* Header */}
-      <View style={{ 
-        paddingHorizontal: 24, 
-        paddingTop: 60, 
+      <View style={{
+        paddingHorizontal: 24,
+        paddingTop: 60,
         paddingBottom: 24,
         borderBottomWidth: 1,
         borderBottomColor: colorsTheme.border
       }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
-          <TouchableOpacity 
+          <TouchableOpacity
             onPress={handleGoBack}
             style={{
               width: 40,
@@ -152,9 +154,9 @@ export default function SettingsPage() {
               marginRight: 12
             }}
           >
-            <ArrowLeft 
-              size={24} 
-              color={colorsTheme.text} 
+            <ArrowLeft
+              size={24}
+              color={colorsTheme.text}
             />
           </TouchableOpacity>
           <Text style={{
@@ -166,7 +168,7 @@ export default function SettingsPage() {
           </Text>
         </View>
       </View>
-      
+
       <ScrollView>
         {/* Theme Settings */}
         <View style={{ marginTop: 24 }}>
@@ -179,7 +181,7 @@ export default function SettingsPage() {
           }}>
             APPEARANCE
           </Text>
-          
+
           <SettingsItem
             title="Dark Mode"
             icon={<View style={{
@@ -219,21 +221,23 @@ export default function SettingsPage() {
           }}>
             ACCOUNT
           </Text>
-          
+
           <SettingsItem
             title="Notifications"
             icon={<Bell size={24} color={colorsTheme.secondaryText} />}
             rightComponent={
-              <ThemeToggle isDark={true} onToggle={() => {}} />
+              <ThemeToggle isDark={true} onToggle={() => { }} />
             }
           />
-          
+
           <SettingsItem
             title="Change Password"
             icon={<Lock size={24} color={colorsTheme.secondaryText} />}
+            onPress={() => router.push('/pages/change-password')}
           />
-          
+
           <SettingsItem
+            onPress={() => router.push('/pages/settings/privacySettings')}
             title="Privacy Settings"
             icon={<Shield size={24} color={colorsTheme.secondaryText} />}
           />
@@ -250,18 +254,20 @@ export default function SettingsPage() {
           }}>
             SUPPORT
           </Text>
-          
-          <SettingsItem
+
+          {/* <SettingsItem
             title="Help Center"
             icon={<HelpCircle size={24} color={colorsTheme.secondaryText} />}
-          />
-          
+          /> */}
+
           <SettingsItem
+            onPress={() => router.push('/pages/settings/contact')}
             title="Contact Us"
             icon={<Mail size={24} color={colorsTheme.secondaryText} />}
           />
-          
+
           <SettingsItem
+            onPress={() => router.push('/pages/settings/about')}
             title="About"
             icon={
               <View style={{
@@ -293,20 +299,22 @@ export default function SettingsPage() {
           }}>
             LEGAL
           </Text>
-          
+
           <SettingsItem
+            onPress={() => router.push('/pages/settings/terms')}
             title="Terms of Service"
-            icon={<Text style={{ 
-              fontFamily: 'Poppins-Bold', 
+            icon={<Text style={{
+              fontFamily: 'Poppins-Bold',
               fontSize: 16,
               color: colorsTheme.secondaryText
             }}>TOS</Text>}
           />
-          
+
           <SettingsItem
+            onPress={() => router.push('/pages/settings/privacy')}
             title="Privacy Policy"
-            icon={<Text style={{ 
-              fontFamily: 'Poppins-Bold', 
+            icon={<Text style={{
+              fontFamily: 'Poppins-Bold',
               fontSize: 16,
               color: colorsTheme.secondaryText
             }}>PP</Text>}
