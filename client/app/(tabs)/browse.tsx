@@ -42,21 +42,30 @@ export default function CategoriesScreen(): React.ReactElement {
   const searchParam = params.search as string;
   const { category: categoryParam } = useLocalSearchParams();
 
-  // Fetch categories and log for debugging
+  // For filter panel inputs
+  const [minInput, setMinInput] = useState("");
+  const [maxInput, setMaxInput] = useState("");
+
+  // Initialize inputs when filter panel opens
+  useEffect(() => {
+    if (showFilters) {
+      setMinInput(priceRange[0] === 0 ? "" : priceRange[0].toString());
+      setMaxInput(priceRange[1] === 300000 ? "" : priceRange[1].toString());
+    }
+  }, [showFilters]);
+
+  // Fetch categories
   useEffect(() => {
     fetchCategories();
   }, [fetchCategories]);
 
-  // Set selectedCategory based on categoryParam using id
+  // Set selectedCategory based on categoryParam
   useEffect(() => {
-    if (categories.length && categoryParam) {
+    if (categoryParam) {
       const catId = Array.isArray(categoryParam) ? categoryParam[0] : categoryParam;
-      const matchedCategory = categories.find((cat) => cat.id === catId);
-      if (matchedCategory) {
-        setSelectedCategory(matchedCategory.id);
-      }
+      setSelectedCategory(catId);
     }
-  }, [categories, categoryParam]);
+  }, [categoryParam]);
 
   // Filter and sort products when dependencies change
   useEffect(() => {
@@ -73,7 +82,10 @@ export default function CategoriesScreen(): React.ReactElement {
 
     // Filter by category using id
     if (selectedCategory) {
-      filtered = filtered.filter((product) => product.category === selectedCategory);
+      filtered = filtered.filter((product) =>
+        product.categories?.includes(selectedCategory)
+      );
+
     }
 
     // Filter by search query
@@ -82,8 +94,7 @@ export default function CategoriesScreen(): React.ReactElement {
       filtered = filtered.filter(
         (product) =>
           product.name.toLowerCase().includes(query) ||
-          product.description.toLowerCase().includes(query) ||
-          product.category.toLowerCase().includes(query)
+          product.description.toLowerCase().includes(query)
       );
     }
 
@@ -139,9 +150,7 @@ export default function CategoriesScreen(): React.ReactElement {
   };
 
   if (catsLoading) {
-    return (
-      <DreamSpaceLoadingState />
-    );
+    return <DreamSpaceLoadingState />;
   } else if (!categories.length) {
     return (
       <View className="flex-1 justify-center items-center">
@@ -168,6 +177,19 @@ export default function CategoriesScreen(): React.ReactElement {
     setPriceRange([0, 300000]);
     setShowFilters(false);
     setShowSortOptions(false);
+  };
+
+  // Apply price filters from inputs
+  const applyPriceFilters = () => {
+    const min = minInput ? parseInt(minInput, 10) : 0;
+    const max = maxInput ? parseInt(maxInput, 10) : 300000;
+
+    if (!isNaN(min) && !isNaN(max)) {
+      setPriceRange([
+        minInput ? Math.max(0, min) : 0,
+        maxInput ? Math.max(0, max) : 300000
+      ]);
+    }
   };
 
   const renderCategoryItem = ({ item }: { item: Category }) => (
@@ -279,10 +301,8 @@ export default function CategoriesScreen(): React.ReactElement {
               "flex-1 ml-1",
               isDark ? "text-dark-text" : "text-light-text"
             )}
-            value={priceRange[0].toString()}
-            onChangeText={(text) =>
-              setPriceRange([Number(text) || 0, priceRange[1]])
-            }
+            value={minInput}
+            onChangeText={setMinInput}
             keyboardType="numeric"
             placeholder="Min"
             placeholderTextColor={
@@ -316,10 +336,8 @@ export default function CategoriesScreen(): React.ReactElement {
               "flex-1 ml-1",
               isDark ? "text-dark-text" : "text-light-text"
             )}
-            value={priceRange[1].toString()}
-            onChangeText={(text) =>
-              setPriceRange([priceRange[0], Number(text) || 300000])
-            }
+            value={maxInput}
+            onChangeText={setMaxInput}
             keyboardType="numeric"
             placeholder="Max"
             placeholderTextColor={
@@ -380,7 +398,10 @@ export default function CategoriesScreen(): React.ReactElement {
         </TouchableOpacity>
         <TouchableOpacity
           className="flex-1 items-center py-3 rounded-lg bg-primary"
-          onPress={() => setShowFilters(false)}
+          onPress={() => {
+            applyPriceFilters();
+            setShowFilters(false);
+          }}
         >
           <Text className="text-white">Apply Filters</Text>
         </TouchableOpacity>

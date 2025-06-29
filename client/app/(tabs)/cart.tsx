@@ -41,20 +41,9 @@ export default function CartScreen(): React.ReactNode {
   const insets = useSafeAreaInsets();
 
   useEffect(() => {
-    const loadCart = async () => {
-      try {
-        if (refreshInProgress) {
-          const newToken = await refreshInProgress;
-          console.log("Waited for refresh:", newToken);
-        }
-
-        await fetchCart();
-      } catch (err) {
-        console.error("Cart fetch error:", err);
-      }
-    };
-
-    loadCart();
+    fetchCart().catch((err) => {
+      console.error("Failed to fetch cart on homepage:", err);
+    });
   }, []);
 
   // useFocusEffect(

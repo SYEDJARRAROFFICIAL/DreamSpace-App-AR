@@ -58,6 +58,9 @@ export default function CheckoutScreen() {
         ...prev,
         fullName: customer.username || "",
         email: customer.email || "",
+        phone: customer.phoneNumber
+          ? customer.phoneNumber.replace(/^\+92/, "0")
+          : "",
       }));
     }
   }, [customer]);

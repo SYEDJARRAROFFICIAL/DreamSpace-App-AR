@@ -40,7 +40,7 @@ export type Product = {
   brand: string;
   price: number;
   description: string;
-  category: string;
+  categories: string;
   images: Array<{url: string}>;
   image: string;
   isFeatured: boolean;

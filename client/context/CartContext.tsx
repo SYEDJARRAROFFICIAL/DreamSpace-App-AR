@@ -1,6 +1,6 @@
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import axios from "axios";
+import api from "../api/apiClient";
 import { CartItem, Product } from "../types";
 import * as SecureStore from "expo-secure-store";
 import { Alert } from "react-native";
@@ -52,7 +52,7 @@ export const CartProvider = ({ children }: CartProviderProps) => {
         return;
       }
 
-      const res = await axios.get("http://192.168.100.7:3000/api/v1/cart", {
+      const res = await api.get("http://192.168.100.7:3000/api/v1/cart", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -70,14 +70,15 @@ export const CartProvider = ({ children }: CartProviderProps) => {
       // console.log("Fetched cart items:", validItems);
       // console.log('====================================');
     } catch (error) {
-      if (axios.isAxiosError(error)) {
-        console.error("Axios error fetching cart:", error.response?.data || error.message);
-        // === CHANGE START: Remove router.push, throw error for 401 ===
-        if (error.response?.status === 401) {
-          Alert.alert("Session Expired", "Please log in again.");
-          throw new Error("Unauthorized: Please log in again");
-        }
-        // === CHANGE END ===
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "response" in error &&
+        typeof (error as any).response?.status === "number" &&
+        (error as any).response.status === 401
+      ) {
+        Alert.alert("Session Expired", "Please log in again.");
+        throw new Error("Unauthorized: Please log in again");
       } else {
         console.error("Unexpected error fetching cart:", error);
       }
@@ -92,7 +93,7 @@ export const CartProvider = ({ children }: CartProviderProps) => {
     const token = await SecureStore.getItemAsync("token");
     if (!token) throw new Error("No authentication token found");
 
-    const res = await axios.post(
+    const res = await api.post(
       "http://192.168.100.7:3000/api/v1/cart/add",
       { productId: product._id, quantity, variant: null },
       {
@@ -123,7 +124,7 @@ export const CartProvider = ({ children }: CartProviderProps) => {
     const token = await SecureStore.getItemAsync("token");
     if (!token) throw new Error("No authentication token found");
 
-    const res = await axios.put(
+    const res = await api.put(
       "http://192.168.100.7:3000/api/v1/cart/update",
       { productId, quantity },
       {
@@ -154,7 +155,7 @@ export const CartProvider = ({ children }: CartProviderProps) => {
     const token = await SecureStore.getItemAsync("token");
     if (!token) throw new Error("No authentication token found");
 
-    await axios.delete(`http://192.168.100.7:3000/api/v1/cart/remove/${productId}`, {
+    await api.delete(`http://192.168.100.7:3000/api/v1/cart/remove/${productId}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
 
@@ -171,20 +172,23 @@ export const CartProvider = ({ children }: CartProviderProps) => {
       if (!token) {
         throw new Error("No authentication token found");
       }
-      await axios.delete("http://192.168.100.7:3000/api/v1/cart/clear", {
+      await api.delete("http://192.168.100.7:3000/api/v1/cart/clear", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
       setItems([]); // Clear items locally after successful API call
     } catch (error) {
-      if (axios.isAxiosError(error)) {
-        console.error("Axios error clearing cart:", error.response?.data || error.message);
-        if (error.response?.status === 401) {
-          Alert.alert("Session Expired", "Please log in again.");
-          throw new Error("Unauthorized: Please log in again");
-        }
-        throw error;
+
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "response" in error &&
+        typeof (error as any).response?.status === "number" &&
+        (error as any).response.status === 401
+      ) {
+        Alert.alert("Session Expired", "Please log in again.");
+        throw new Error("Unauthorized: Please log in again");
       } else {
         console.error("Unexpected error clearing cart:", error);
         throw error;
