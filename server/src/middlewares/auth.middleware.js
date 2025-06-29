@@ -22,15 +22,19 @@ export const protect = tryCatch(async (req, res, next) => {
   try {
     // Verify Token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const customer = await Customer.findById(decoded.id).select(
-      "_id name email"
-    );
+    // const customer = await Customer.findById(decoded.id).select(
+    //   "_id name email "
+    // );
+    const customer = await Customer.findById(decoded.id).select("-password");
+    console.log('====================================');
+    console.log(`customer: ${JSON.stringify(customer)}`);
+    console.log('====================================');
 
     if (!customer) {
       logger.warn("Unauthorized access attempt - User not found");
       return next(new AppError("User no longer exists", 401));
     }
-
+console.log(`Authenticated user: ${customer.username} (${customer.email})`);
     req.customer = customer;
     next();
   } catch (error) {

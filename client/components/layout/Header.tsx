@@ -38,11 +38,9 @@ export const Header: React.FC<HeaderProps> = ({ onMenuPress, onCartPress }) => {
 
   return (
     <View
-      className={`flex-row items-center justify-between px-4 pb-3 ${
-        Platform.OS === "web" ? "pt-2" : "pt-4"
-      } border-b border-b-[rgba(0,0,0,0.05)] ${
-        isDark ? "bg-dark-background" : "bg-light-background"
-      }`}
+      className={`flex-row items-center justify-between px-4 pb-3 ${Platform.OS === "web" ? "pt-2" : "pt-4"
+        } border-b border-b-[rgba(0,0,0,0.05)] ${isDark ? "bg-dark-background" : "bg-light-background"
+        }`}
     >
       <TouchableOpacity onPress={onMenuPress} className="p-2">
         <Menu size={24} color={isDark ? Colors.dark.text : Colors.light.text} />
@@ -62,9 +60,8 @@ export const Header: React.FC<HeaderProps> = ({ onMenuPress, onCartPress }) => {
         </View>
         <View className="flex-row">
           <Text
-            className={`text-2xl font-bold ${
-              isDark ? "text-white" : "text-black"
-            }`}
+            className={`text-2xl font-bold ${isDark ? "text-white" : "text-black"
+              }`}
           >
             Dream
           </Text>

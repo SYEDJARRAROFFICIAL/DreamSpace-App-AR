@@ -2,6 +2,55 @@ import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import validator from "validator";
 
+const addressSchema = new mongoose.Schema({
+  type: {
+    type: String,
+    enum: ["home", "work", "other"],
+    required: true,
+  },
+  label: {
+    type: String,
+    trim: true,
+  },
+  fullName: {
+    type: String,
+    required: true,
+    trim: true,
+  },
+  street: {
+    type: String,
+    required: true,
+    trim: true,
+  },
+  city: {
+    type: String,
+    required: true,
+    trim: true,
+  },
+  state: {
+    type: String,
+    required: true,
+    trim: true,
+  },
+  zipCode: {
+    type: String,
+    required: true,
+    validate: {
+      validator: (v) => /^\d{5}(-\d{4})?$/.test(v),
+      message: (props) => `${props.value} is not a valid zip code!`,
+    },
+  },
+  country: {
+    type: String,
+    default: "United States",
+  },
+  isDefault: {
+    type: Boolean,
+    default: false,
+  },
+});
+
+
 const customerSchema = new mongoose.Schema(
   {
     username: {
@@ -9,7 +58,7 @@ const customerSchema = new mongoose.Schema(
       required: [true, "Username is required"],
       unique: true,
       minlength: [4, "Username must be at least 4 characters long"],
-      maxlength: [20, "Username can't be more than 20 characters"],
+      maxlength: [30, "Username can't be more than 20 characters"],
       trim: true,
     },
     email: {
@@ -20,11 +69,19 @@ const customerSchema = new mongoose.Schema(
       trim: true,
       validate: [validator.isEmail, "Please provide a valid email address"],
     },
+    phoneNumber: {
+      type: String,
+      required: false
+    },
     password: {
       type: String,
       required: [true, "Password is required"],
       minlength: [8, "Password must be at least 8 characters long"],
       select: false,
+    },
+    addresses: {
+      type: [addressSchema],
+      default: [],
     },
     avatar: {
       type: String,
@@ -40,7 +97,7 @@ const customerSchema = new mongoose.Schema(
     },
     expiresAt: {
       type: Date,
-      index: { expires: "15s" },
+      index: { expires: "1m" },
     },
   },
   { timestamps: true }

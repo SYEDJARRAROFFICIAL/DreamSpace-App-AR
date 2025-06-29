@@ -50,9 +50,11 @@ const AnimatedToast: React.FC<ToastProps> = ({
   const scale = useSharedValue(0.9);
 
   // Timer reference for auto-hide
-  const hideTimerRef = useRef<NodeJS.Timeout | null>(null);
+  // const hideTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const hideTimerRef = useRef<number | null>(null);
   // Timer for progress bar
-  const progressTimerRef = useRef<NodeJS.Timeout | null>(null);
+  // const progressTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const progressTimerRef = useRef<number | null>(null);
 
   // Track if the component is mounted
   const [isMounted, setIsMounted] = useState(true);

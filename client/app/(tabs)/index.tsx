@@ -1,29 +1,39 @@
-import React, {useEffect, useState} from "react";
-import {View, Text, ScrollView, TouchableOpacity, FlatList} from "react-native";
-import {router} from "expo-router";
-import {useTheme} from "../../context/ThemeContext";
+import { useFocusEffect } from '@react-navigation/native';
+import React, { useEffect, useState, useCallback, useRef } from "react";
+import { View, Text, ScrollView, TouchableOpacity, FlatList } from "react-native";
+import { router } from "expo-router";
+import { useTheme } from "../../context/ThemeContext";
 import Header from "../../components/layout/Header";
 import Sidebar from "../../components/layout/Sidebar";
 import SearchBar from "../../components/ui/SearchBar";
 import ImageCarousel from "../../components/home/ImageCarousel";
 import CategoryCard from "../../components/home/CategoryCard";
-import {ProductCard} from "../../components/home/ProductCard";
-import {categories, products, carouselImages} from "../../data/mockData";
-import {Category, Product} from "../../types";
-import {useProductStore} from "@/store/productStore";
+import { ProductCard } from "../../components/home/ProductCard";
+import { categories, products, carouselImages } from "../../data/mockData";
+import { Category, Product } from "../../types";
+import { useProductStore } from "@/store/productStore";
+import { useCart } from '@/context/CartContext';
+import { useCategoryStore } from "@/store/categoryStore";
 
 export default function HomeScreen() {
-  const {isDark} = useTheme();
+  const { isDark } = useTheme();
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const {products, fetchProducts, isLoading, error} = useProductStore(); // Add store access
+  const { products, fetchProducts, isLoading, error } = useProductStore();
   const [newProducts, setNewProducts] = useState<Product[]>([]);
+  const { fetchCart } = useCart();
+  const hasFetchedRef = useRef(false);
+  const { categories, fetchCategories, isLoading: catsLoading } = useCategoryStore();
+
+  useEffect(() => {
+    fetchCategories();
+  }, [fetchCategories]);
 
   useEffect(() => {
     const initialize = async () => {
       try {
-        await fetchProducts("?isRecent=true");
-        console.log("Products fetched successfully:", products);
+        await fetchProducts();
+        // console.log("Products fetched successfully:", products);
       } catch (error) {
         console.error("Error fetching new products:", error);
       }
@@ -31,40 +41,42 @@ export default function HomeScreen() {
     initialize();
   }, [fetchProducts]);
 
-  useEffect(() => {
-    if (products?.length) {
-      const filteredProducts = products.filter((product) => {
-        const isRecent = product.isRecent === true;
-        return isRecent;
-      });
-      console.log("Filtered new products:", filteredProducts);
-
-      setNewProducts(filteredProducts);
-    }
-  }, [products]);
+  const carouselProducts = products.filter((product) => product.isCarousel);
   const handleCategoryPress = (category: Category) => {
     router.push({
-      pathname: "/(tabs)/categories",
-      params: {category: category.id},
+      pathname: "/(tabs)/browse",
+      params: { category: category.id },
     });
   };
 
   const handleProductPress = (product: Product) => {
-    console.log("Product pressed:", product);
+    // console.log("Product pressed:", product);
 
     router.push({
-      params: {id: product._id},
+      params: { id: product._id },
       pathname: "/pages/[id]",
     });
   };
+
+  // Add this effect to fetch cart when homepage loads
+  useFocusEffect(
+    useCallback(() => {
+      if (!hasFetchedRef.current) {
+        fetchCart().catch((error) => {
+          console.error("Failed to fetch cart on homepage:", error);
+        });
+        hasFetchedRef.current = true;
+      }
+    }, [fetchCart])
+  );
 
   const handleNavigate = (screen: string) => {
     switch (screen) {
       case "home":
         router.push("/(tabs)");
         break;
-      case "categories":
-        router.push("/(tabs)/categories");
+      case "browse":
+        router.push("/(tabs)/browse");
         break;
       case "cart":
         router.push("/(tabs)/cart");
@@ -79,9 +91,8 @@ export default function HomeScreen() {
 
   return (
     <View
-      className={`flex-1 ${
-        isDark ? "bg-dark-background" : "bg-light-background"
-      }`}
+      className={`flex-1 ${isDark ? "bg-dark-background" : "bg-light-background"
+        }`}
     >
       <Header
         onMenuPress={() => setSidebarVisible(true)}
@@ -104,19 +115,19 @@ export default function HomeScreen() {
         </View>
 
         <View className="px-4 mb-6">
-          <ImageCarousel autoPlay={true} interval={3500} />
+          <ImageCarousel autoPlay={true} interval={3500} products={carouselProducts} />
         </View>
+
 
         <View className="mb-6">
           <View className="px-4 mb-4 flex-row justify-between items-center">
             <Text
-              className={`text-lg font-bold ${
-                isDark ? "text-dark-text" : "text-light-text"
-              }`}
+              className={`text-lg font-bold ${isDark ? "text-dark-text" : "text-light-text"
+                }`}
             >
               Categories
             </Text>
-            <TouchableOpacity onPress={() => router.push("/(tabs)/categories")}>
+            <TouchableOpacity onPress={() => router.push("/pages/all-categories")}>
               <Text className="text-primary font-semibold">See All</Text>
             </TouchableOpacity>
           </View>
@@ -135,9 +146,8 @@ export default function HomeScreen() {
         <View className="mb-6">
           <View className="px-4 mb-4 flex-row justify-between items-center">
             <Text
-              className={`text-lg font-bold ${
-                isDark ? "text-dark-text" : "text-light-text"
-              }`}
+              className={`text-lg font-bold ${isDark ? "text-dark-text" : "text-light-text"
+                }`}
             >
               New Arrivals
             </Text>
@@ -149,9 +159,9 @@ export default function HomeScreen() {
           </View>
 
           <FlatList
-            data={newProducts}
-            renderItem={({item}) => (
-              <ProductCard product={item} onPress={handleProductPress} />
+            data={products.filter((p) => p.isRecent === true)}
+            renderItem={({ item }) => (
+              <ProductCard product={item} onPress={handleProductPress} loading={isLoading} />
             )}
             keyExtractor={(item) => item._id}
             horizontal
@@ -163,9 +173,8 @@ export default function HomeScreen() {
         <View className="mb-6">
           <View className="px-4 mb-4 flex-row justify-between items-center">
             <Text
-              className={`text-lg font-bold ${
-                isDark ? "text-dark-text" : "text-light-text"
-              }`}
+              className={`text-lg font-bold ${isDark ? "text-dark-text" : "text-light-text"
+                }`}
             >
               Popular Products
             </Text>
@@ -175,9 +184,9 @@ export default function HomeScreen() {
           </View>
 
           <FlatList
-            data={products.slice(3, 7)}
-            renderItem={({item}) => (
-              <ProductCard product={item} onPress={handleProductPress} />
+            data={products.filter((p) => p.isFeatured === true)}
+            renderItem={({ item }) => (
+              <ProductCard product={item} onPress={handleProductPress} loading={isLoading} />
             )}
             keyExtractor={(item) => item._id}
             horizontal
@@ -185,6 +194,7 @@ export default function HomeScreen() {
             className="pl-4 pr-2"
           />
         </View>
+
 
         <View className="h-20" />
       </ScrollView>

@@ -106,7 +106,7 @@ export default function ResetPasswordScreen() {
     }
 
     try {
-      console.log("Resetting password for email:", email);
+      // console.log("Resetting password for email:", email);
 
       if (!email) {
         Alert.alert("Error", "Reset process not initialized properly");

@@ -7,6 +7,7 @@ export interface Customer {
   _id: string;
   username: string;
   email: string;
+  phoneNumber?: string;
   avatar: string;
   isVerified: boolean;
   otp?: OtpInfo;
@@ -25,6 +26,7 @@ export interface Category {
 export interface CartItem {
   product: Product;
   quantity: number;
+  _id?: string; 
 }
 
 export type ThemeType = "light" | "dark";
@@ -34,6 +36,8 @@ export type Product = {
   _id: string;
   name: string;
   slug: string;
+  stock: number;
+  brand: string;
   price: number;
   description: string;
   category: string;

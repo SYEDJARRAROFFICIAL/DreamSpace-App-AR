@@ -29,6 +29,7 @@ import {
   LogOut,
   X,
   Menu,
+  LayoutGrid,
 } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
@@ -86,10 +87,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const handleNavigate = (screen: string) => {
     const routes = {
       home: "/(tabs)",
-      categories: "/(tabs)/categories",
+      categories: "/(tabs)/browse",
       cart: "/(tabs)/cart",
       profile: "/(tabs)/profile",
       wishlist: "/(tabs)/wishlist",
+      settings: "/pages/setting",
+      help: "/pages/sidebar/help",
     };
     router.push((routes[screen as keyof typeof routes] || "/(tabs)") as any);
     onClose();
@@ -129,9 +132,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </View>
               <View className="flex-row">
                 <Text
-                  className={`text-xl font-bold ${
-                    isDark ? "text-white" : "text-black"
-                  }`}
+                  className={`text-xl font-bold ${isDark ? "text-white" : "text-black"
+                    }`}
                 >
                   Dream
                 </Text>
@@ -154,8 +156,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {[
               { icon: <HomeIcon size={22} />, label: "Home", screen: "home" },
               {
-                icon: <ShoppingBag size={22} />,
-                label: "Categories",
+                icon: <LayoutGrid size={22} />,
+                label: "browse",
                 screen: "categories",
               },
               {
@@ -200,7 +202,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <MenuItem
               icon={<LogOut size={22} />}
               label="Logout"
-              onPress={() => {}}
+              onPress={() => { }}
               isDark={isDark}
               index={6}
               isDestructive
@@ -248,7 +250,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
 };
 
 interface MenuItemProps {
-  icon: React.ReactElement;
+  icon: React.ReactElement<{
+    color?: string;
+    size?: number;
+    stroke?: string | number;
+  }>;
   label: string;
   onPress: () => void;
   isDark: boolean;
@@ -267,8 +273,8 @@ const MenuItem: React.FC<MenuItemProps> = ({
   const iconColor = isDestructive
     ? Colors.common.error
     : isDark
-    ? Colors.dark.text
-    : Colors.light.text;
+      ? Colors.dark.text
+      : Colors.light.text;
 
   return (
     <Animated.View entering={FadeIn.delay(100 + index * 30)} exiting={FadeOut}>

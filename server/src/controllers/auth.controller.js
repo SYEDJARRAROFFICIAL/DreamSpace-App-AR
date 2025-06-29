@@ -11,7 +11,7 @@ import passport from "passport";
 //access token
 const generateAccessToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, {
-    expiresIn: "15m",
+    expiresIn: "45m",
   });
 };
 
@@ -229,6 +229,7 @@ export const resendOTP = tryCatch(async (req, res, next) => {
 });
 
 export const refreshToken = tryCatch(async (req, res, next) => {
+  console.log("🔄 Refresh endpoint hit, body:", req.body);
   const { refreshToken } = req.body;
   if (!refreshToken) return next(new AppError("Access denied", 401));
 
@@ -369,5 +370,40 @@ export const resetPassword = tryCatch(async (req, res, next) => {
   res.status(200).json({
     status: "success",
     message: "Password reset successfully. You can now log in.",
+  });
+});
+
+export const updateProfile = tryCatch(async (req, res, next) => {
+  const { email, username, avatar, phoneNumber } = req.body;
+  logger.info(`Updating profile for ${email}`);
+
+  logger.info(`Profile Number Updated: ${phoneNumber}`);
+
+
+  const customer = await Customer.findOne({ email });
+  if (!customer) {
+    logger.warn(`Profile update failed: No user found with email ${email}`);
+    return next(new AppError("User not found", 400));
+  }
+  if (customer.isVerified === false) {
+    logger.warn(`Profile update failed: User ${email} is not verified`);
+    return next(new AppError("User not verified", 403));
+  }
+  if (username) customer.username = username;
+  if (avatar) customer.avatar = avatar;
+  if (phoneNumber) customer.phoneNumber = phoneNumber;
+  await customer.save();
+  logger.info(`Profile updated successfully for ${email}`);
+  res.status(200).json({
+    status: "success",
+    message: "Profile updated successfully",
+    customer: {
+      id: customer._id,
+      username: customer.username,
+      email: customer.email,
+      phoneNumber: customer.phoneNumber,
+      avatar: customer.avatar,
+      isVerified: customer.isVerified,
+    },
   });
 });

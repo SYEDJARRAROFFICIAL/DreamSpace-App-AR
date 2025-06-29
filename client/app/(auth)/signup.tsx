@@ -209,7 +209,7 @@ export default function SignupScreen() {
     }
 
     const result = await signup(username, email, password);
-    console.log("Signup result:", result);
+    // console.log("Signup result:", result);
 
     if (result.success) {
       Alert.alert("Success", "Account created successfully!");
