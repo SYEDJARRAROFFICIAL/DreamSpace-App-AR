@@ -347,7 +347,7 @@ export default function EditProfileScreen() {
                             <Text className={`text-sm font-semibold ${secondaryTextStyle}`}>
                                 PHONE NUMBER
                             </Text>
-                            <View className="flex-row items-center bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full">
+                            <View className={`flex-row items-center px-2 py-1 rounded-full ${isDark ? 'bg-dark-background' : 'bg-light-background'}`}>
                                 <Text className={`text-xs font-medium ${secondaryTextStyle}`}>
                                     Optional
                                 </Text>

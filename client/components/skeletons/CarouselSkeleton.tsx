@@ -47,13 +47,6 @@ const CarouselSkeleton = () => {
     ],
   }));
 
-  const skeletonColor = isDark
-    ? Colors.dark.skeleton
-    : Colors.light.skeleton;
-  const shimmerColor = isDark
-    ? "rgba(255, 255, 255, 0.1)"
-    : "rgba(0, 0, 0, 0.05)";
-
   return (
     <View
       className="w-full my-5 justify-center items-center"
@@ -61,27 +54,34 @@ const CarouselSkeleton = () => {
     >
       {/* Main Skeleton Item */}
       <View
-        className="absolute overflow-hidden rounded-3xl"
+        className={clsx(
+          "absolute overflow-hidden rounded-3xl",
+          isDark ? "bg-[#2A2A2A]" : "bg-gray-200"
+        )}
         style={{
           width: IMAGE_WIDTH,
           height: IMAGE_HEIGHT,
-          backgroundColor: skeletonColor,
         }}
       >
         <Animated.View
           className="absolute top-0 left-0 w-20 h-full"
-          style={[{ backgroundColor: shimmerColor }, shimmerStyle]}
+          style={[
+            { backgroundColor: isDark ? "rgba(255,255,255,0.15)" : "rgba(255,255,255,0.8)" },
+            shimmerStyle
+          ]}
         />
       </View>
 
       {/* Side Placeholders */}
       <View className="absolute flex-row w-full justify-between px-4">
         <View
-          className="rounded-2xl opacity-50"
+          className={clsx(
+            "rounded-2xl",
+            isDark ? "bg-[#2A2A2A] opacity-50" : "bg-gray-200 opacity-70"
+          )}
           style={{
             width: IMAGE_WIDTH * 0.3,
             height: IMAGE_HEIGHT * 0.85,
-            backgroundColor: skeletonColor,
             transform: [
               { perspective: 1000 },
               { rotateY: "-30deg" },
@@ -90,11 +90,13 @@ const CarouselSkeleton = () => {
           }}
         />
         <View
-          className="rounded-2xl opacity-50"
+          className={clsx(
+            "rounded-2xl",
+            isDark ? "bg-[#2A2A2A] opacity-50" : "bg-gray-200 opacity-70"
+          )}
           style={{
             width: IMAGE_WIDTH * 0.3,
             height: IMAGE_HEIGHT * 0.85,
-            backgroundColor: skeletonColor,
             transform: [
               { perspective: 1000 },
               { rotateY: "30deg" },
@@ -108,21 +110,24 @@ const CarouselSkeleton = () => {
       <View
         className={clsx(
           "absolute bottom-4 self-center p-2 rounded-full",
-          isDark ? "bg-[rgba(0,0,0,0.15)]" : "bg-[rgba(255,255,255,0.15)]"
+          isDark ? "bg-[rgba(0,0,0,0.25)]" : "bg-[rgba(0,0,0,0.05)]"
         )}
         style={{
-          shadowColor: isDark ? Colors.dark.text : Colors.light.text,
+          shadowColor: isDark ? "#F2F2F2" : "#1A1A1A",
           shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.1,
-          shadowRadius: 8,
+          shadowOpacity: isDark ? 0.15 : 0.1,
+          shadowRadius: isDark ? 8 : 10,
+          elevation: 4,
         }}
       >
         <View className="flex-row px-2">
           {[...Array(5)].map((_, i) => (
             <View
               key={i}
-              className="mx-1.5 h-2 w-2 rounded-full"
-              style={{ backgroundColor: skeletonColor }}
+              className={clsx(
+                "mx-1.5 h-2 w-2 rounded-full",
+                isDark ? "bg-[#333333]" : "bg-gray-300"
+              )}
             />
           ))}
         </View>

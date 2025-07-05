@@ -11,6 +11,8 @@ import { ArrowLeft } from "lucide-react-native";
 import { useTheme } from "@/context/ThemeContext";
 import Colors from "@/constants/Colors";
 import { router } from "expo-router";
+import { useAuthStore } from "@/store/authStore";
+import { useAddressStore } from "@/store/addressStore";
 
 export default function PrivacySettingsScreen(): React.ReactNode {
     const { isDark } = useTheme();
@@ -31,6 +33,8 @@ export default function PrivacySettingsScreen(): React.ReactNode {
         analytics: false,
     });
 
+    const { deleteAccount } = useAuthStore();
+
     const handleToggle = (key: keyof typeof privacyPrefs) => {
         setPrivacyPrefs((prev) => ({ ...prev, [key]: !prev[key] }));
     };
@@ -44,9 +48,15 @@ export default function PrivacySettingsScreen(): React.ReactNode {
                 {
                     text: "Delete",
                     style: "destructive",
-                    onPress: () => {
-                        // 🔒 Call delete API or logout user here
+                    onPress: async () => {
+                        const res = await deleteAccount();
+                        if (!res.success) {
+                            Alert.alert("Error", res.error || "Failed to delete account.");
+                            return;
+                        }
                         Alert.alert("Account Deleted", "Your account has been deleted.");
+                        useAddressStore.getState().clearAddresses();
+                        router.replace("/(auth)/login");
                     },
                 },
             ]

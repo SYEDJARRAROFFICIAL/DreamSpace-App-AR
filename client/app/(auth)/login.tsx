@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -9,8 +9,8 @@ import {
   Platform,
   ScrollView,
 } from "react-native";
-import {router} from "expo-router";
-import {Eye, EyeOff, Mail, Lock, ArrowLeft} from "lucide-react-native";
+import { router } from "expo-router";
+import { Eye, EyeOff, Mail, Lock, ArrowLeft } from "lucide-react-native";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -22,15 +22,15 @@ import Animated, {
   FadeInDown,
   FadeInUp,
 } from "react-native-reanimated";
-import {useGoogleAuth} from "@/utils/GoogleAuthHelper";
+import { useGoogleAuth } from "@/utils/GoogleAuthHelper";
 import Constants from "expo-constants";
-import {useTheme} from "../../context/ThemeContext";
+import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
 import SocialAuthButton from "@/components/ui/SocialAuthButton";
 import OrDivider from "@/components/ui/OrDivider";
-import {useAuthStore} from "@/store/authStore";
+import { useAuthStore } from "@/store/authStore";
 import Loader from "@/components/ui/Loader";
-import {useToast} from "@/components/ui/Toast/ToastManager";
+import { useToast } from "@/components/ui/Toast/ToastManager";
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -38,13 +38,13 @@ const AnimatedTouchableOpacity =
   Animated.createAnimatedComponent(TouchableOpacity);
 
 export default function LoginScreen() {
-  const {isDark} = useTheme();
-  const {login, isLoading} = useAuthStore();
+  const { isDark } = useTheme();
+  const { login, isLoading } = useAuthStore();
   const toast = useToast();
 
   // Google Auth
   const webClientId = Constants.expoConfig?.extra?.webClientId;
-  const {request, response, promptAsync} = useGoogleAuth();
+  const { request, response, promptAsync } = useGoogleAuth();
   // const googleLogin = useAuthStore((state) => state.googleLogin);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -64,20 +64,20 @@ export default function LoginScreen() {
 
   useEffect(() => {
     logoScale.value = withSequence(
-      withTiming(1.2, {duration: 400, easing: Easing.out(Easing.exp)}),
-      withTiming(1, {duration: 300, easing: Easing.inOut(Easing.quad)})
+      withTiming(1.2, { duration: 400, easing: Easing.out(Easing.exp) }),
+      withTiming(1, { duration: 300, easing: Easing.inOut(Easing.quad) })
     );
 
     logoRotate.value = withSequence(
-      withTiming(0.05, {duration: 200}),
-      withTiming(-0.05, {duration: 200}),
-      withTiming(0, {duration: 200})
+      withTiming(0.05, { duration: 200 }),
+      withTiming(-0.05, { duration: 200 }),
+      withTiming(0, { duration: 200 })
     );
 
     const pulse = setInterval(() => {
       logoScale.value = withSequence(
-        withTiming(1.05, {duration: 1500, easing: Easing.inOut(Easing.sin)}),
-        withTiming(1, {duration: 1500, easing: Easing.inOut(Easing.sin)})
+        withTiming(1.05, { duration: 1500, easing: Easing.inOut(Easing.sin) }),
+        withTiming(1, { duration: 1500, easing: Easing.inOut(Easing.sin) })
       );
     }, 3000);
 
@@ -114,11 +114,11 @@ export default function LoginScreen() {
     const valid = validateEmail(email) && validatePassword(password); // bitwise ensures both run
     if (!valid) {
       buttonScale.value = withSequence(
-        withTiming(1.05, {duration: 100}),
-        withTiming(0.95, {duration: 100}),
-        withTiming(1.05, {duration: 100}),
-        withTiming(0.95, {duration: 100}),
-        withTiming(1, {duration: 100})
+        withTiming(1.05, { duration: 100 }),
+        withTiming(0.95, { duration: 100 }),
+        withTiming(1.05, { duration: 100 }),
+        withTiming(0.95, { duration: 100 }),
+        withTiming(1, { duration: 100 })
       );
       return;
     }
@@ -149,7 +149,7 @@ export default function LoginScreen() {
     backgroundColor: isDark
       ? Colors.dark.inputBackground
       : Colors.light.inputBackground,
-    transform: [{scale: withTiming(emailError ? 1.02 : 1, {duration: 200})}],
+    transform: [{ scale: withTiming(emailError ? 1.02 : 1, { duration: 200 }) }],
   }));
 
   const passwordContainerStyle = useAnimatedStyle(() => ({
@@ -162,16 +162,16 @@ export default function LoginScreen() {
     backgroundColor: isDark
       ? Colors.dark.inputBackground
       : Colors.light.inputBackground,
-    transform: [{scale: withTiming(passwordError ? 1.02 : 1, {duration: 200})}],
+    transform: [{ scale: withTiming(passwordError ? 1.02 : 1, { duration: 200 }) }],
   }));
 
   const buttonStyle = useAnimatedStyle(() => ({
-    transform: [{scale: buttonScale.value}],
+    transform: [{ scale: buttonScale.value }],
     backgroundColor: isLoading ? Colors.primaryDark : Colors.primary,
   }));
 
   const logoStyle = useAnimatedStyle(() => ({
-    transform: [{scale: logoScale.value}, {rotate: `${logoRotate.value}rad`}],
+    transform: [{ scale: logoScale.value }, { rotate: `${logoRotate.value}rad` }],
   }));
 
   return (
@@ -181,18 +181,17 @@ export default function LoginScreen() {
       keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
     >
       <ScrollView
-        className="flex-grow py-6 pb-10"
+        className="flex-grow py-6 pb-10 pt-24"
         showsVerticalScrollIndicator={false}
       >
         {/* Back Button */}
-        <Animated.View
+        {/* <Animated.View
           className="flex-row items-center mb-6"
           entering={FadeIn.delay(200).duration(500)}
         >
           <TouchableOpacity
-            className={`w-12 h-12 rounded-2xl items-center justify-center ${
-              isDark ? "bg-dark-card" : "bg-light-card"
-            }`}
+            className={`w-12 h-12 rounded-2xl items-center justify-center ${isDark ? "bg-dark-card" : "bg-light-card"
+              }`}
             onPress={router.back}
           >
             <ArrowLeft
@@ -200,7 +199,7 @@ export default function LoginScreen() {
               color={isDark ? Colors.dark.text : Colors.light.text}
             />
           </TouchableOpacity>
-        </Animated.View>
+        </Animated.View> */}
 
         {/* Logo */}
         <Animated.View
@@ -217,9 +216,8 @@ export default function LoginScreen() {
           </View>
           <View className="flex-row">
             <Text
-              className={`text-2xl font-bold ${
-                isDark ? "text-white" : "text-black"
-              }`}
+              className={`text-2xl font-bold ${isDark ? "text-white" : "text-black"
+                }`}
             >
               Dream
             </Text>
@@ -230,18 +228,16 @@ export default function LoginScreen() {
         {/* Greetings */}
         <Animated.View entering={FadeInUp.delay(400).duration(800).springify()}>
           <Text
-            className={`text-3xl font-bold text-center ${
-              isDark ? "text-dark-text" : "text-light-text"
-            }`}
+            className={`text-3xl font-bold text-center ${isDark ? "text-dark-text" : "text-light-text"
+              }`}
           >
             Welcome Back!
           </Text>
         </Animated.View>
         <Animated.View entering={FadeInUp.delay(500).duration(800).springify()}>
           <Text
-            className={`text-lg mt-2 text-center ${
-              isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
-            }`}
+            className={`text-lg mt-2 text-center ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
+              }`}
           >
             Sign in to your account to continue
           </Text>
@@ -255,9 +251,8 @@ export default function LoginScreen() {
           {/* Email Field */}
           <View className="mb-5">
             <Text
-              className={`text-lg font-semibold mb-2 ${
-                isDark ? "text-dark-text" : "text-light-text"
-              }`}
+              className={`text-lg font-semibold mb-2 ${isDark ? "text-dark-text" : "text-light-text"
+                }`}
             >
               Email
             </Text>
@@ -271,15 +266,14 @@ export default function LoginScreen() {
                   emailFocused
                     ? Colors.primary
                     : isDark
-                    ? Colors.dark.secondaryText
-                    : Colors.light.secondaryText
+                      ? Colors.dark.secondaryText
+                      : Colors.light.secondaryText
                 }
                 className="mr-3"
               />
               <AnimatedTextInput
-                className={`flex-1 text-lg h-full placeholder:ml-3 placeholder:mb-1.5 ${
-                  isDark ? "text-dark-text" : "text-light-text"
-                }`}
+                className={`flex-1 text-lg h-full placeholder:ml-3 placeholder:mb-1.5 ${isDark ? "text-dark-text" : "text-light-text"
+                  }`}
                 placeholder="Enter your Email address"
                 placeholderTextColor={
                   isDark
@@ -326,9 +320,8 @@ export default function LoginScreen() {
           {/* Password Field */}
           <View className="mb-5">
             <Text
-              className={`text-lg font-semibold mb-2 ${
-                isDark ? "text-dark-text" : "text-light-text"
-              }`}
+              className={`text-lg font-semibold mb-2 ${isDark ? "text-dark-text" : "text-light-text"
+                }`}
             >
               Password
             </Text>
@@ -342,15 +335,14 @@ export default function LoginScreen() {
                   passwordFocused
                     ? Colors.primary
                     : isDark
-                    ? Colors.dark.secondaryText
-                    : Colors.light.secondaryText
+                      ? Colors.dark.secondaryText
+                      : Colors.light.secondaryText
                 }
                 className="mr-3"
               />
               <AnimatedTextInput
-                className={`flex-1 text-lg h-full placeholder:ml-3 placeholder:mb-1.5 ${
-                  isDark ? "text-dark-text" : "text-light-text"
-                }`}
+                className={`flex-1 text-lg h-full placeholder:ml-3 placeholder:mb-1.5 ${isDark ? "text-dark-text" : "text-light-text"
+                  }`}
                 placeholder="Enter your password"
                 placeholderTextColor={
                   isDark
@@ -434,9 +426,8 @@ export default function LoginScreen() {
             </AnimatedPressable>
           </Animated.View>
 
-          <OrDivider delay={750} />
+          {/* <OrDivider delay={750} />
 
-          {/* Social Logins */}
           <Animated.View
             className="w-full mb-6"
             entering={FadeInUp.delay(800).duration(800).springify()}
@@ -458,7 +449,7 @@ export default function LoginScreen() {
                 delay={950}
               />
             )}
-          </Animated.View>
+          </Animated.View> */}
 
           {/* Sign Up */}
           <Animated.View
@@ -466,11 +457,10 @@ export default function LoginScreen() {
             entering={FadeInUp.delay(1000).duration(800).springify()}
           >
             <Text
-              className={`text-base mr-1 ${
-                isDark
-                  ? "text-dark-secondary-text"
-                  : "text-light-secondary-text"
-              }`}
+              className={`text-base mr-1 ${isDark
+                ? "text-dark-secondary-text"
+                : "text-light-secondary-text"
+                }`}
             >
               Don't have an account?
             </Text>

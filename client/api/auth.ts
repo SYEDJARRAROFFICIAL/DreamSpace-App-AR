@@ -93,6 +93,17 @@ export const logoutApi = async () => {
   }
 };
 
+export const deleteAccountApi = async (id:any) => {
+  try {
+    const response = await api.delete(`/auth/${id}`);
+    console.log("Account deleted successfully:", response.data);
+    
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "Delete account error");
+  }
+}
+
 export const updateCustomerProfileApi = async (
   username: string,
   email: string,

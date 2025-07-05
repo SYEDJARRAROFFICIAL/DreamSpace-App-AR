@@ -183,7 +183,7 @@ export default function SignupScreen() {
     }
   };
 
-  const handleSocialSignup = (provider: "google" | "facebook" | "apple") => {};
+  const handleSocialSignup = (provider: "google" | "facebook" | "apple") => { };
 
   const handleSignup = async () => {
     const isUsernameValid = validateUsername(username);
@@ -335,9 +335,8 @@ export default function SignupScreen() {
           entering={FadeIn.delay(100).duration(500)}
         >
           <TouchableOpacity
-            className={`w-12 h-12 rounded-3xl flex items-center justify-center ${
-              isDark ? "bg-dark-card" : "bg-light-card"
-            }`}
+            className={`w-12 h-12 rounded-3xl flex items-center justify-center ${isDark ? "bg-dark-card" : "bg-light-card"
+              }`}
             onPress={goBack}
           >
             <ArrowLeft
@@ -361,9 +360,8 @@ export default function SignupScreen() {
           </View>
           <View className="flex-row">
             <Text
-              className={`text-2xl font-bold ${
-                isDark ? "text-white" : "text-black"
-              }`}
+              className={`text-2xl font-bold ${isDark ? "text-white" : "text-black"
+                }`}
             >
               Dream
             </Text>
@@ -372,17 +370,15 @@ export default function SignupScreen() {
         </Animated.View>
 
         <Animated.Text
-          className={`text-3xl font-bold text-center ${
-            isDark ? "text-dark-text" : "text-light-text"
-          }`}
+          className={`text-3xl font-bold text-center ${isDark ? "text-dark-text" : "text-light-text"
+            }`}
           entering={FadeInUp.delay(300).duration(800).springify()}
         >
           Create Account!
         </Animated.Text>
         <Animated.Text
-          className={`text-lg mt-2 text-center ${
-            isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
-          }`}
+          className={`text-lg mt-2 text-center ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
+            }`}
           entering={FadeInUp.delay(400).duration(800).springify()}
         >
           Sign up to get started with DreamSpace
@@ -394,9 +390,8 @@ export default function SignupScreen() {
         >
           <View className="mb-5">
             <Text
-              className={`text-lg font-semibold mb-2 ${
-                isDark ? "text-dark-text" : "text-light-text"
-              }`}
+              className={`text-lg font-semibold mb-2 ${isDark ? "text-dark-text" : "text-light-text"
+                }`}
             >
               Username
             </Text>
@@ -424,9 +419,8 @@ export default function SignupScreen() {
               />
 
               <AnimatedTextInput
-                className={`flex-1 text-lg h-full placeholder:ml-3 placeholder:mb-1.5 ${
-                  isDark ? "text-dark-text" : "text-light-text"
-                }`}
+                className={`flex-1 text-lg h-full placeholder:ml-3 placeholder:mb-1.5 ${isDark ? "text-dark-text" : "text-light-text"
+                  }`}
                 placeholder="Enter your Username"
                 placeholderTextColor={
                   isDark
@@ -477,11 +471,10 @@ export default function SignupScreen() {
               >
                 <View className="flex-row items-center mt-2">
                   <View
-                    className={`w-4 h-4 rounded-lg items-center justify-center mr-2 border border-dark-border ${
-                      isUsernameAvailable && [
+                    className={`w-4 h-4 rounded-lg items-center justify-center mr-2 border border-dark-border ${isUsernameAvailable && [
                         "!border-common-success bg-common-success ",
                       ]
-                    }`}
+                      }`}
                   >
                     {isUsernameAvailable ? (
                       <Check size={12} color={Colors.common.white} />
@@ -495,13 +488,11 @@ export default function SignupScreen() {
                     )}
                   </View>
                   <Text
-                    className={`text-sm ${
-                      isUsernameAvailable && "text-common-success"
-                    } ${
-                      isDark
+                    className={`text-sm ${isUsernameAvailable && "text-common-success"
+                      } ${isDark
                         ? "text-dark-secondary-text"
                         : "text-light-secondary-text"
-                    }`}
+                      }`}
                   >
                     Username is available
                   </Text>
@@ -511,9 +502,8 @@ export default function SignupScreen() {
           </View>
           <View className="mb-5">
             <Text
-              className={`text-lg font-semibold mb-2 ${
-                isDark ? "text-dark-text" : "text-light-text"
-              }`}
+              className={`text-lg font-semibold mb-2 ${isDark ? "text-dark-text" : "text-light-text"
+                }`}
             >
               Email
             </Text>
@@ -541,9 +531,8 @@ export default function SignupScreen() {
               />
 
               <AnimatedTextInput
-                className={`flex-1 text-lg h-full placeholder:ml-3 placeholder:mb-1.5 ${
-                  isDark ? "text-dark-text" : "text-light-text"
-                }`}
+                className={`flex-1 text-lg h-full placeholder:ml-3 placeholder:mb-1.5 ${isDark ? "text-dark-text" : "text-light-text"
+                  }`}
                 placeholder="Enter your Email address"
                 placeholderTextColor={
                   isDark
@@ -591,9 +580,8 @@ export default function SignupScreen() {
           </View>
           <View className="mb-5">
             <Text
-              className={`text-lg font-semibold mb-2 ${
-                isDark ? "text-dark-text" : "text-light-text"
-              }`}
+              className={`text-lg font-semibold mb-2 ${isDark ? "text-dark-text" : "text-light-text"
+                }`}
             >
               Password
             </Text>
@@ -620,9 +608,8 @@ export default function SignupScreen() {
                 className="mr-3"
               />
               <AnimatedTextInput
-                className={`flex-1 text-lg h-full placeholder:ml-3 placeholder:mb-1.5 ${
-                  isDark ? "text-dark-text" : "text-light-text"
-                }`}
+                className={`flex-1 text-lg h-full placeholder:ml-3 placeholder:mb-1.5 ${isDark ? "text-dark-text" : "text-light-text"
+                  }`}
                 placeholder="Create a password"
                 placeholderTextColor={
                   isDark
@@ -683,9 +670,8 @@ export default function SignupScreen() {
           </View>
           <View className="mb-5">
             <Text
-              className={`text-lg font-semibold mb-2 ${
-                isDark ? "text-dark-text" : "text-light-text"
-              }`}
+              className={`text-lg font-semibold mb-2 ${isDark ? "text-dark-text" : "text-light-text"
+                }`}
             >
               Confirm Password
             </Text>
@@ -712,9 +698,8 @@ export default function SignupScreen() {
                 className="mr-3"
               />
               <AnimatedTextInput
-                className={`flex-1 text-lg h-full placeholder:ml-3 placeholder:mb-1.5 ${
-                  isDark ? "text-dark-text" : "text-light-text"
-                }`}
+                className={`flex-1 text-lg h-full placeholder:ml-3 placeholder:mb-1.5 ${isDark ? "text-dark-text" : "text-light-text"
+                  }`}
                 placeholder="Confirm your password"
                 placeholderTextColor={
                   isDark
@@ -773,9 +758,8 @@ export default function SignupScreen() {
             entering={FadeInUp.delay(600).duration(800)}
           >
             <Text
-              className={`text-sm font-semibold mb-2 ${
-                isDark ? "text-dark-text" : "text-light-text"
-              }`}
+              className={`text-sm font-semibold mb-2 ${isDark ? "text-dark-text" : "text-light-text"
+                }`}
             >
               Password Requirements:
             </Text>
@@ -784,9 +768,8 @@ export default function SignupScreen() {
               entering={FadeIn.delay(650).duration(500)}
             >
               <View
-                className={`w-4 h-4 rounded-lg items-center justify-center mr-2 border border-dark-border ${
-                  hasMinLength && ["!border-common-success bg-common-success "]
-                }`}
+                className={`w-4 h-4 rounded-lg items-center justify-center mr-2 border border-dark-border ${hasMinLength && ["!border-common-success bg-common-success "]
+                  }`}
               >
                 {hasMinLength ? (
                   <Check size={12} color={Colors.common.white} />
@@ -798,11 +781,10 @@ export default function SignupScreen() {
                 )}
               </View>
               <Text
-                className={`text-sm ${hasMinLength && "text-common-success"} ${
-                  isDark
+                className={`text-sm ${hasMinLength && "text-common-success"} ${isDark
                     ? "text-dark-secondary-text"
                     : "text-light-secondary-text"
-                }`}
+                  }`}
               >
                 Minimum 8 characters
               </Text>
@@ -812,9 +794,8 @@ export default function SignupScreen() {
               entering={FadeIn.delay(700).duration(500)}
             >
               <View
-                className={`w-4 h-4 rounded-lg items-center justify-center mr-2 border border-dark-border ${
-                  hasUpperCase && ["!border-common-success bg-common-success "]
-                }`}
+                className={`w-4 h-4 rounded-lg items-center justify-center mr-2 border border-dark-border ${hasUpperCase && ["!border-common-success bg-common-success "]
+                  }`}
               >
                 {hasUpperCase ? (
                   <Check size={12} color={Colors.common.white} />
@@ -826,11 +807,10 @@ export default function SignupScreen() {
                 )}
               </View>
               <Text
-                className={`text-sm ${hasUpperCase && "text-common-success"} ${
-                  isDark
+                className={`text-sm ${hasUpperCase && "text-common-success"} ${isDark
                     ? "text-dark-secondary-text"
                     : "text-light-secondary-text"
-                }`}
+                  }`}
               >
                 At least one uppercase letter
               </Text>
@@ -840,9 +820,8 @@ export default function SignupScreen() {
               entering={FadeIn.delay(750).duration(500)}
             >
               <View
-                className={`w-4 h-4 rounded-lg items-center justify-center mr-2 border border-dark-border ${
-                  hasNumber && ["!border-common-success bg-common-success "]
-                }`}
+                className={`w-4 h-4 rounded-lg items-center justify-center mr-2 border border-dark-border ${hasNumber && ["!border-common-success bg-common-success "]
+                  }`}
               >
                 {hasNumber ? (
                   <Check size={12} color={Colors.common.white} />
@@ -854,11 +833,10 @@ export default function SignupScreen() {
                 )}
               </View>
               <Text
-                className={`text-sm ${hasNumber && "text-common-success"} ${
-                  isDark
+                className={`text-sm ${hasNumber && "text-common-success"} ${isDark
                     ? "text-dark-secondary-text"
                     : "text-light-secondary-text"
-                }`}
+                  }`}
               >
                 At least one number
               </Text>
@@ -868,11 +846,10 @@ export default function SignupScreen() {
               entering={FadeIn.delay(800).duration(500)}
             >
               <View
-                className={`w-4 h-4 rounded-lg items-center justify-center mr-2 border border-dark-border ${
-                  passwordsMatch && [
+                className={`w-4 h-4 rounded-lg items-center justify-center mr-2 border border-dark-border ${passwordsMatch && [
                     "!border-common-success bg-common-success ",
                   ]
-                }`}
+                  }`}
               >
                 {passwordsMatch ? (
                   <Check size={12} color={Colors.common.white} />
@@ -884,13 +861,11 @@ export default function SignupScreen() {
                 )}
               </View>
               <Text
-                className={`text-sm ${
-                  passwordsMatch && "text-common-success"
-                } ${
-                  isDark
+                className={`text-sm ${passwordsMatch && "text-common-success"
+                  } ${isDark
                     ? "text-dark-secondary-text"
                     : "text-light-secondary-text"
-                }`}
+                  }`}
               >
                 Passwords match
               </Text>
@@ -918,7 +893,7 @@ export default function SignupScreen() {
             </AnimatedPressable>
           </Animated.View>
 
-          <OrDivider delay={900} />
+          {/* <OrDivider delay={900} />
 
           <Animated.View
             className={`w-full mb-6`}
@@ -941,17 +916,16 @@ export default function SignupScreen() {
                 delay={950}
               />
             )}
-          </Animated.View>
+          </Animated.View> */}
           <Animated.View
             className={`flex-row items-center justify-center mb-20`}
             entering={FadeInUp.delay(1150).duration(800).springify()}
           >
             <Text
-              className={`text-base mr-1 ${
-                isDark
+              className={`text-base mr-1 ${isDark
                   ? "text-dark-secondary-text"
                   : "text-light-secondary-text"
-              }`}
+                }`}
             >
               Already have an account?
             </Text>

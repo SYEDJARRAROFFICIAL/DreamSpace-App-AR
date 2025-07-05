@@ -14,6 +14,7 @@ import { Category, Product } from "../../types";
 import { useProductStore } from "@/store/productStore";
 import { useCart } from '@/context/CartContext';
 import { useCategoryStore } from "@/store/categoryStore";
+import CategoryCardSkeleton from '@/components/skeletons/CategoryCardSkeleton';
 
 export default function HomeScreen() {
   const { isDark } = useTheme();
@@ -133,13 +134,20 @@ export default function HomeScreen() {
           </View>
 
           <View className="px-4 flex-row flex-wrap justify-between">
-            {categories.slice(0, 4).map((category) => (
-              <CategoryCard
-                key={category.id}
-                category={category}
-                onPress={handleCategoryPress}
-              />
-            ))}
+            {catsLoading ? (
+              [...Array(4)].map((_, index) => (
+                <CategoryCardSkeleton key={`skeleton-${index}`} />
+              ))
+            ) : (
+              categories.slice(0, 4).map((category) => (
+                <CategoryCard
+                  key={category.id}
+                  category={category}
+                  onPress={handleCategoryPress}
+                />
+
+              ))
+            )}
           </View>
         </View>
 

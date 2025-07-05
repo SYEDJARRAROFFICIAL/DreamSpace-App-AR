@@ -1,5 +1,6 @@
 import express from "express";
 import {
+  deleteAccount,
   forgotPassword,
   googleLogin,
   login,
@@ -29,6 +30,8 @@ const router = express.Router();
 router.post("/login", authLimiter, login);
 
 router.post("/signup", authLimiter, validateSignup, signup);
+
+router.delete("/:id", protect, deleteAccount)
 
 router.post("/logout", apiLimiter, logout);
 

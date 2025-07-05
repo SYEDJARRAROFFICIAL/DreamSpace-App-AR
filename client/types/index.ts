@@ -7,7 +7,7 @@ export interface Customer {
   _id: string;
   username: string;
   email: string;
-  phoneNumber?: string;
+  phoneNumber: string;
   avatar: string;
   isVerified: boolean;
   otp?: OtpInfo;

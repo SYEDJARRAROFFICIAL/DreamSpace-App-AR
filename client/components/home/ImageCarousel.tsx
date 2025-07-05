@@ -34,7 +34,7 @@ const VISIBLE_OFFSET = (width - IMAGE_WIDTH) / 2;
 interface ImageCarouselProps {
   autoPlay?: boolean;
   interval?: number;
-  products?: Product[]; 
+  products?: Product[];
 }
 
 const ImageCarousel: React.FC<ImageCarouselProps> = ({
@@ -215,7 +215,7 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
                       className={clsx(
                         "absolute inset-0 rounded-full bg-primary shadow-lg shadow-primary/30",
                         activeIndex !== index &&
-                          (isDark ? "bg-white/30" : "bg-black/30"),
+                        (isDark ? "bg-white/30" : "bg-black/30"),
                         activeIndex !== index && "shadow-transparent"
                       )}
                     />

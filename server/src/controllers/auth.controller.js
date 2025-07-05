@@ -94,6 +94,7 @@ export const login = tryCatch(async (req, res, next) => {
       id: customer._id,
       username: customer.username,
       email: customer.email,
+      phoneNumber: customer.phoneNumber,
       avatar: customer.avatar,
       isVerified: customer.isVerified,
     },
@@ -407,3 +408,21 @@ export const updateProfile = tryCatch(async (req, res, next) => {
     },
   });
 });
+
+export const deleteAccount = tryCatch(async (req, res, next) => {
+  const customer = req.customer;
+
+  if (!customer) {
+    logger.warn("Delete account failed: No user found in request");
+    return next(new AppError("User not found", 404));
+  }
+
+  await Customer.findByIdAndDelete(customer._id);
+  logger.info(`Account deleted successfully for ${customer.email}`);
+
+  res.status(200).json({
+    status: "success",
+    message: "Account deleted successfully",
+  });
+}
+);
