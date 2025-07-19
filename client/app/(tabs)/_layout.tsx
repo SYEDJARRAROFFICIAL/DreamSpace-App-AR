@@ -18,9 +18,9 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="categories"
+        name="browse"
         options={{
-          title: "Categories",
+          title: "Browse",
         }}
       />
       <Tabs.Screen

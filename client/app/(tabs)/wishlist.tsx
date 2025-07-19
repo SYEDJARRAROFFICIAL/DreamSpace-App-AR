@@ -1,26 +1,26 @@
-import React, {useState} from "react";
-import {View, Text, FlatList, Image, Pressable} from "react-native";
-import {router} from "expo-router";
-import {Heart, ShoppingCart, Trash2} from "lucide-react-native";
-import {useTheme} from "../../context/ThemeContext";
+import React, { useState } from "react";
+import { View, Text, FlatList, Image, Pressable } from "react-native";
+import { router } from "expo-router";
+import { Heart, ShoppingCart, Trash2 } from "lucide-react-native";
+import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
 import Header from "../../components/layout/Header";
 import Sidebar from "../../components/layout/Sidebar";
 import Button from "../../components/ui/Button";
-import {useWishlist} from "../../context/WishlistContext";
-import {useCart} from "../../context/CartContext";
+import { useWishlist } from "../../context/WishlistContext";
+import { useCart } from "../../context/CartContext";
 import clsx from "clsx";
 
 export default function WishlistScreen() {
-  const {isDark} = useTheme();
-  const {wishlist, removeFromWishlist, clearWishlist} = useWishlist();
-  const {items, addToCart} = useCart(); // using items from CartContext
+  const { isDark } = useTheme();
+  const { wishlist, removeFromWishlist, clearWishlist } = useWishlist();
+  const { items, addToCart } = useCart();
   const [sidebarVisible, setSidebarVisible] = useState(false);
 
   const handleNavigate = (screen: string) => {
     const routes = {
       home: "/(tabs)",
-      categories: "/(tabs)/categories",
+      categories: "/(tabs)/browse",
       cart: "/(tabs)/cart",
       profile: "/(tabs)/profile",
     };
@@ -30,13 +30,13 @@ export default function WishlistScreen() {
   const handleProductPress = (productId: string) => {
     router.push({
       pathname: "/pages/[id]",
-      params: {id: productId},
+      params: { id: productId },
     });
   };
 
-  const renderWishlistItem = ({item}: {item: any}) => {
-    // Check if this product is in the cart by matching product id
-    const inCart = items.some((cartItem) => cartItem.product._id === item.id);
+  const renderWishlistItem = ({ item }: { item: any }) => {
+    // Check if this product is in the cart by matching product _id
+    const inCart = items.some((cartItem) => cartItem.product._id === item._id);
 
     return (
       <View
@@ -46,13 +46,15 @@ export default function WishlistScreen() {
         )}
       >
         <Image
-          source={{uri: item.image}}
+          source={{
+            uri: item.images?.[0]?.url || "https://via.placeholder.com/300x300",
+          }}
           className="w-20 h-20 rounded-lg"
           resizeMode="cover"
         />
 
         <View className="flex-1 ml-3 justify-between">
-          <Pressable onPress={() => handleProductPress(item.id)}>
+          <Pressable onPress={() => handleProductPress(item._id)}>
             <Text
               className={clsx(
                 "text-base font-semibold mb-1",
@@ -75,7 +77,7 @@ export default function WishlistScreen() {
 
           <View className="flex-row items-center">
             {inCart ? (
-              // If item is already in cart, show a non-clickable "Added to Cart" button
+              // Show non-clickable "Added to Cart" button if item is in cart
               <View
                 className={clsx(
                   "flex-row items-center rounded-full px-3 py-2 mr-2",
@@ -90,16 +92,18 @@ export default function WishlistScreen() {
                 </Text>
               </View>
             ) : (
-              // Otherwise, show the clickable "Add to Cart" button
+              // Show clickable "Add to Cart" button if item is not in cart
               <Pressable
                 onPress={() => addToCart(item, 1)}
+                disabled={inCart} // Explicitly disable if in cart
                 className={clsx(
                   "flex-row items-center rounded-full px-3 py-2 mr-2",
                   isDark
                     ? "bg-dark-inputBackground"
-                    : "bg-light-inputBackground"
+                    : "bg-light-inputBackground",
+                  inCart && "opacity-50" // Visual feedback for disabled state
                 )}
-                style={({pressed}) => pressed && {opacity: 0.75}}
+                style={({ pressed }) => pressed && !inCart && { opacity: 0.75 }}
               >
                 <ShoppingCart
                   size={16}
@@ -117,12 +121,12 @@ export default function WishlistScreen() {
             )}
 
             <Pressable
-              onPress={() => removeFromWishlist(item.id)}
+              onPress={() => removeFromWishlist(item._id)}
               className={clsx(
                 "w-10 h-10 rounded-full items-center justify-center",
                 isDark ? "bg-dark-inputBackground" : "bg-light-inputBackground"
               )}
-              style={({pressed}) => pressed && {opacity: 0.75}}
+              style={({ pressed }) => pressed && { opacity: 0.75 }}
             >
               <Trash2 size={16} color={Colors.common.error} />
             </Pressable>
@@ -168,7 +172,7 @@ export default function WishlistScreen() {
                 "py-2 px-4 rounded-full",
                 isDark ? "bg-dark-danger" : "bg-light-danger"
               )}
-              style={({pressed}) => pressed && {opacity: 0.85}}
+              style={({ pressed }) => pressed && { opacity: 0.85 }}
             >
               <Text className="text-white font-semibold">Clear All</Text>
             </Pressable>
@@ -180,7 +184,7 @@ export default function WishlistScreen() {
             data={wishlist}
             renderItem={renderWishlistItem}
             keyExtractor={(item) => item._id}
-            contentContainerStyle={{paddingHorizontal: 16, paddingBottom: 16}}
+            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}
             showsVerticalScrollIndicator={false}
           />
         ) : (

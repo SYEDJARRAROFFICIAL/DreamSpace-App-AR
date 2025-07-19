@@ -12,6 +12,8 @@ export const Colors = {
     notification: '#FF3B30',
     secondaryText: '#6E6E6E',
     inputBackground: '#F2F2F2',
+     skeleton: '#E0E0E0',
+    skeletonHighlight: '#F5F5F5',
   },
   
   // Dark mode
@@ -23,6 +25,8 @@ export const Colors = {
     notification: '#FF453A',
     secondaryText: '#A0A0A0',
     inputBackground: '#2C2C2C',
+    skeleton: '#2A2A2A',
+    skeletonHighlight: '#333333',
   },
   
   // Common colors

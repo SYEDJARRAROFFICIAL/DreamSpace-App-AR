@@ -13,38 +13,116 @@ export const getCart = tryCatch(async (req, res) => {
     logger.info(`Cart not found for customer: ${req.customer._id}`);
     return res.status(200).json({ cart: { items: [] } });
   }
-
+  console.log('====================================');
+  console.log(cart);
+  console.log('====================================');
   logger.info(`Cart fetched for customer: ${req.customer._id}`);
+  
   res.status(200).json({ cart });
 });
+// function variantsEqual(a, b) {
+//   if (a == null && b == null) return true; // Treat null and undefined as equal
+//   if (a == null || b == null) return false;
+//   return JSON.stringify(a) === JSON.stringify(b);
+// }
+
+
+// export const addToCart = tryCatch(async (req, res, next) => {
+//   if (!req.customer?._id) {
+//     return next(new AppError("Authentication required: No customer ID found", 401));
+//   }
+//   logger.info(`Processing addToCart for customer: ${req.customer._id}`);
+
+//   const { productId, quantity, variant } = req.body;
+
+//   if (!Number.isFinite(quantity) || quantity <= 0) {
+//     logger.error(`Invalid quantity received: ${quantity}`);
+//     return next(new AppError("Quantity must be a positive number", 400));
+//   }
+//   logger.info(`Received payload: ${JSON.stringify(req.body, null, 2)}`);
+
+//   // === CHANGE START: Validate product existence ===
+//   const product = await Product.findById(productId);
+//   if (!product) {
+//     logger.error(`Product not found: ${productId}`);
+//     return next(new AppError("Product not found", 404));
+//   }
+//   // === CHANGE END ===
+
+//   let cart = await Cart.findOne({ customer: req.customer._id });
+
+//   if (!cart) {
+//     cart = new Cart({
+//       customer: req.customer._id,
+//       items: [{ product: productId, quantity, variant: variant || null }],
+//     });
+//   } else {
+//     const itemIndex = cart.items.findIndex(
+//       (item) =>
+//         item.product.toString() === productId &&
+//       variantsEqual(item.variant, variant)
+
+//     );
+//     logger.info("hello jarrar cart: ",itemIndex)
+//     if (itemIndex > -1) {
+//       cart.items[itemIndex].quantity += quantity;
+//     } else {
+//       cart.items.push({ product: productId, quantity, variant: variant || null });
+//     }
+//   }
+
+//   logger.info(`Cart before save: ${JSON.stringify(cart.items, null, 2)}`);
+//   // === CHANGE START: Ensure population and log populated cart ===
+//   await cart.populate({ path: "items.product", select: "name price images" });
+//   logger.info(`Populated cart: ${JSON.stringify(cart.items, null, 2)}`);
+//   // === CHANGE END ===
+//   await cart.save();
+//   logger.info(`Product added to cart for customer: ${req.customer._id}`);
+//   res.status(200).json({ message: "Added to cart", cart });
+// });
 
 export const addToCart = tryCatch(async (req, res, next) => {
-  const { productId, quantity, variant } = req.body;
+  if (!req.customer?._id) {
+    return next(new AppError("Authentication required: No customer ID found", 401));
+  }
+  logger.info(`Processing addToCart for customer: ${req.customer._id}`);
 
+  const { productId, quantity } = req.body;
+
+  if (!Number.isFinite(quantity) || quantity <= 0) {
+    logger.error(`Invalid quantity received: ${quantity}`);
+    return next(new AppError("Quantity must be a positive number", 400));
+  }
+  logger.info(`Received payload: ${JSON.stringify(req.body, null, 2)}`);
+
+  // Validate product existence
   const product = await Product.findById(productId);
-  if (!product) return next(new AppError("Product not found", 404));
+  if (!product) {
+    logger.error(`Product not found: ${productId}`);
+    return next(new AppError("Product not found", 404));
+  }
 
   let cart = await Cart.findOne({ customer: req.customer._id });
 
   if (!cart) {
     cart = new Cart({
       customer: req.customer._id,
-      items: [{ product: productId, quantity, variant }],
+      items: [{ product: productId, quantity }],
     });
   } else {
     const itemIndex = cart.items.findIndex(
-      (item) =>
-        item.product.toString() === productId &&
-        JSON.stringify(item.variant) === JSON.stringify(variant)
+      (item) => item.product.toString() === productId
     );
-
     if (itemIndex > -1) {
       cart.items[itemIndex].quantity += quantity;
     } else {
-      cart.items.push({ product: productId, quantity, variant });
+      cart.items.push({ product: productId, quantity });
     }
   }
 
+  logger.info(`Cart before save: ${JSON.stringify(cart.items, null, 2)}`);
+  await cart.populate({ path: "items.product", select: "name price images" });
+  logger.info(`Populated cart: ${JSON.stringify(cart.items, null, 2)}`);
   await cart.save();
   logger.info(`Product added to cart for customer: ${req.customer._id}`);
   res.status(200).json({ message: "Added to cart", cart });
@@ -58,14 +136,16 @@ export const updateCartItem = tryCatch(async (req, res) => {
 
   const item = cart.items.find(
     (item) =>
-      item.product.toString() === productId &&
-      JSON.stringify(item.variant) === JSON.stringify(variant)
+      item.product.toString() === productId
+      // &&
+      // JSON.stringify(item.variant) === JSON.stringify(variant)
   );
 
   if (!item) return res.status(404).json({ message: "Item not in cart" });
 
   item.quantity = quantity;
   await cart.save();
+await cart.populate({ path: "items.product", select: "name price images" });
 
   logger.info(`Cart item updated for customer: ${req.customer._id}`);
   res.status(200).json({ message: "Cart item updated", cart });

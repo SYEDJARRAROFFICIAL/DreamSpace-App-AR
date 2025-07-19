@@ -26,29 +26,35 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const addToWishlist = (product: Product) => {
     setWishlist((prev) =>
-      prev.some((item) => item.id === product.id) ? prev : [...prev, product]
+      prev.some((item) => item._id === product._id) ? prev : [...prev, product]
     );
   };
 
   const removeFromWishlist = (productId: string) => {
-    setWishlist((prev) => prev.filter((item) => item.id !== productId));
+    setWishlist((prev) => prev.filter((item) => item._id !== productId));
   };
 
-  const toggleWishlist = (product: Product) => {
-    setWishlist((prev) => {
-      const exists = prev.some((item) => item.id === product.id);
-      return exists
-        ? prev.filter((item) => item.id !== product.id)
-        : [...prev, product];
-    });
-  };
+  // From your initial WishlistContext
+const toggleWishlist = (product: Product) => {
+  setWishlist((prev) => { // 'wishlist' is the local state array
+    const exists = prev.some((item) => item._id === product._id); // Assuming product.id is the unique key
+    return exists
+      ? prev.filter((item) => item._id !== product._id)
+      : [...prev, product];
+  });
+  
+  // !!! IMPORTANT: A backend call should be made here to sync the change !!!
+  // e.g., api.toggleWishlistOnServer(product.id, productDataForBackend);
+  // After the backend call, you MUST update the local 'wishlist' state
+  // with the TRUE state from the server.
+};
 
   const clearWishlist = () => {
     setWishlist([]);
   };
 
   const isInWishlist = (productId: string) => {
-    return wishlist.some((item) => item.id === productId);
+    return wishlist.some((item) => item._id === productId);
   };
 
   return (

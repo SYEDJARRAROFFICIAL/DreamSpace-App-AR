@@ -89,7 +89,7 @@ const TabBarItem: React.FC<TabBarItemProps> = ({
             strokeWidth={isFocused ? 2.5 : 1.5}
           />
         );
-      case "categories":
+      case "browse":
         return (
           <LayoutGrid
             size={size}
