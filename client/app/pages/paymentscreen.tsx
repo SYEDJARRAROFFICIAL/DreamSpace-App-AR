@@ -824,7 +824,7 @@ export default function PaymentScreen() {
             onPress={handlePlaceOrder}
             loading={loading}
             disabled={!paymentSheetLoaded}
-            className="h-14 rounded-xl shadow-lg"
+            className="h-14 rounded-xl"
             textClassName="text-base font-bold"
           />
 

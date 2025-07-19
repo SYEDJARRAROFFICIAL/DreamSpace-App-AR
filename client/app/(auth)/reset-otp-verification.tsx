@@ -138,9 +138,8 @@ export default function ResetOtpVerificationScreen() {
         {/* Back Button */}
         <Animated.View entering={FadeIn.delay(200).duration(500)}>
           <TouchableOpacity
-            className={`w-12 h-12 rounded-2xl items-center justify-center ${
-              isDark ? "bg-dark-card" : "bg-light-card"
-            }`}
+            className={`w-12 h-12 rounded-2xl items-center justify-center ${isDark ? "bg-dark-card" : "bg-light-card"
+              }`}
             onPress={() => router.back()}
           >
             <ArrowLeft
@@ -156,7 +155,15 @@ export default function ResetOtpVerificationScreen() {
           entering={FadeInDown.delay(200).duration(800).springify()}
         >
           <View className="w-20 h-20 rounded-3xl bg-primary/10 items-center justify-center mb-3">
-            <View className="w-16 h-16 rounded-2xl bg-primary-dark items-center justify-center shadow-lg shadow-primary">
+            <View className="w-16 h-16 rounded-2xl bg-primary-dark items-center justify-center"
+              style={{
+                shadowColor: Colors.primary,
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.15,
+                shadowRadius: 4,
+                elevation: 4,
+              }}
+            >
               <MailCheck size={32} color="white" />
             </View>
           </View>
@@ -171,9 +178,8 @@ export default function ResetOtpVerificationScreen() {
           entering={FadeInUp.delay(400).duration(1000).springify()}
         >
           <Text
-            className={`text-center text-lg mb-8 ${
-              isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
-            }`}
+            className={`text-center text-lg mb-8 ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
+              }`}
           >
             Enter 6-digit code sent to {resetEmail}
           </Text>
@@ -186,15 +192,13 @@ export default function ResetOtpVerificationScreen() {
                 <Animated.View
                   key={index}
                   style={inputFocusStyle}
-                  className={`w-14 h-14 rounded-xl border items-center justify-center ${
-                    isDark ? "bg-dark-background" : "bg-light-background"
-                  }`}
+                  className={`w-14 h-14 rounded-xl border items-center justify-center ${isDark ? "bg-dark-background" : "bg-light-background"
+                    }`}
                 >
                   <TextInput
                     ref={(ref) => { inputs.current[index] = ref; }}
-                    className={`text-3xl text-center ${
-                      isDark ? "text-dark-text" : "text-light-text"
-                    }`}
+                    className={`text-3xl text-center ${isDark ? "text-dark-text" : "text-light-text"
+                      }`}
                     keyboardType="number-pad"
                     maxLength={1}
                     value={otp[index]}
@@ -228,9 +232,8 @@ export default function ResetOtpVerificationScreen() {
 
           {/* Submit Button */}
           <AnimatedPressable
-            className={`h-16 rounded-xl items-center justify-center bg-primary ${
-              isSubmitting ? "opacity-80" : "opacity-100"
-            }`}
+            className={`h-16 rounded-xl items-center justify-center bg-primary ${isSubmitting ? "opacity-80" : "opacity-100"
+              }`}
             style={useAnimatedStyle(() => ({
               transform: [{ scale: buttonScale.value }],
             }))}

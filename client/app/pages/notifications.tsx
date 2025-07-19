@@ -44,9 +44,8 @@ export default function NotificationsScreen() {
         color={isDark ? Colors.dark.secondaryText : Colors.light.secondaryText}
       />
       <Text
-        className={`text-lg mt-4 text-center ${
-          isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
-        }`}
+        className={`text-lg mt-4 text-center ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
+          }`}
       >
         No new notifications
       </Text>
@@ -62,9 +61,15 @@ export default function NotificationsScreen() {
   }) => (
     <Animated.View
       entering={FadeInDown.delay(index * 50)}
-      className={`flex-row p-4 rounded-xl mb-2 shadow-md ${
-        isDark ? "bg-dark-card" : "bg-light-card"
-      } ${item.read ? "opacity-80" : "opacity-100"}`}
+      className={`flex-row p-4 rounded-xl mb-2 ${isDark ? "bg-dark-card" : "bg-light-card"
+        } ${item.read ? "opacity-80" : "opacity-100"}`}
+      style={{
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.1,
+        shadowRadius: 2,
+        elevation: 2,
+      }}
     >
       <View
         className="w-12 h-12 rounded-full items-center justify-center mr-4"
@@ -76,9 +81,8 @@ export default function NotificationsScreen() {
       <View className="flex-1">
         <View className="flex-row items-center justify-between mb-1">
           <Text
-            className={`text-base font-semibold ${
-              isDark ? "text-dark-text" : "text-light-text"
-            }`}
+            className={`text-base font-semibold ${isDark ? "text-dark-text" : "text-light-text"
+              }`}
           >
             {item.title}
           </Text>
@@ -103,17 +107,15 @@ export default function NotificationsScreen() {
         </View>
 
         <Text
-          className={`text-sm mb-1 leading-5 ${
-            isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
-          }`}
+          className={`text-sm mb-1 leading-5 ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
+            }`}
         >
           {item.message}
         </Text>
 
         <Text
-          className={`text-xs ${
-            isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
-          }`}
+          className={`text-xs ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
+            }`}
         >
           {item.time}
         </Text>
@@ -123,9 +125,8 @@ export default function NotificationsScreen() {
 
   return (
     <SafeAreaView
-      className={`flex-1 mt-[-40px] ${
-        isDark ? "bg-dark-background" : "bg-light-background"
-      }`}
+      className={`flex-1 mt-[-40px] ${isDark ? "bg-dark-background" : "bg-light-background"
+        }`}
     >
       <View className="flex-1">
         <View className="flex-row justify-between items-center px-4 py-4 border-b border-neutral-300 dark:border-neutral-700">
@@ -141,9 +142,8 @@ export default function NotificationsScreen() {
           </TouchableOpacity>
 
           <Text
-            className={`text-xl font-bold ${
-              isDark ? "text-dark-text" : "text-light-text"
-            }`}
+            className={`text-xl font-bold ${isDark ? "text-dark-text" : "text-light-text"
+              }`}
           >
             Notifications
           </Text>
@@ -154,9 +154,8 @@ export default function NotificationsScreen() {
             accessibilityLabel="Clear all notifications"
           >
             <Text
-              className={`text-sm font-semibold ${
-                notifications.length === 0 ? "opacity-50" : ""
-              } ${isDark ? "text-primary" : "text-primary"}`}
+              className={`text-sm font-semibold ${notifications.length === 0 ? "opacity-50" : ""
+                } ${isDark ? "text-primary" : "text-primary"}`}
             >
               Clear All
             </Text>

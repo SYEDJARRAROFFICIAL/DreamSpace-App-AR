@@ -216,9 +216,16 @@ export default function CategoriesScreen(): React.ReactElement {
   const renderSortOptions = () => (
     <View
       className={clsx(
-        "absolute top-36 right-4 w-48 rounded-xl p-3 shadow-lg z-10",
+        "absolute top-36 right-4 w-48 rounded-xl p-3 z-10",
         isDark ? "bg-dark-card" : "bg-light-card"
       )}
+      style={{
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.15,
+        shadowRadius: 4,
+        elevation: 4,
+      }}
     >
       <Text
         className={clsx(
@@ -257,9 +264,16 @@ export default function CategoriesScreen(): React.ReactElement {
   const renderFilterPanel = () => (
     <View
       className={clsx(
-        "absolute top-36 left-4 right-4 rounded-xl p-4 shadow-lg z-10",
+        "absolute top-36 left-4 right-4 rounded-xl p-4 z-10",
         isDark ? "bg-dark-card" : "bg-light-card"
       )}
+      style={{
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.15,
+        shadowRadius: 4,
+        elevation: 4,
+      }}
     >
       <View className="flex-row justify-between items-center mb-4">
         <Text
@@ -585,7 +599,14 @@ export default function CategoriesScreen(): React.ReactElement {
                 Try adjusting your search terms or filters
               </Text>
               <TouchableOpacity
-                className="px-8 py-4 rounded-full bg-primary shadow-lg shadow-primary/30"
+                className="px-8 py-4 rounded-full bg-primary"
+                style={{
+                  shadowColor: Colors.primary,
+                  shadowOffset: { width: 0, height: 2 },
+                  shadowOpacity: 0.3,
+                  shadowRadius: 4,
+                  elevation: 4,
+                }}
                 onPress={handleClearFilters}
               >
                 <Text className="text-white font-bold text-base">

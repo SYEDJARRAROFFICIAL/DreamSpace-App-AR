@@ -278,9 +278,16 @@ export default function CartScreen(): React.ReactNode {
             >
               <View
                 className={clsx(
-                  "px-4 pt-6 pb-8 rounded-t-3xl shadow-lg",
+                  "px-4 pt-6 pb-8 rounded-t-3xl",
                   isDark ? "bg-dark-card" : "bg-light-card"
                 )}
+                style={{
+                  shadowColor: '#000',
+                  shadowOffset: { width: 0, height: 2 },
+                  shadowOpacity: 0.15,
+                  shadowRadius: 4,
+                  elevation: 4,
+                }}
               >
                 <View className="flex-row justify-between mb-3">
                   <Text

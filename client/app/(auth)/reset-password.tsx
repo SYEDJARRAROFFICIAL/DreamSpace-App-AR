@@ -196,9 +196,8 @@ export default function ResetPasswordScreen() {
         {/* Back Button */}
         <Animated.View entering={FadeIn.delay(200).duration(500)}>
           <TouchableOpacity
-            className={`w-12 h-12 rounded-2xl items-center justify-center ${
-              isDark ? "bg-dark-card" : "bg-light-card"
-            }`}
+            className={`w-12 h-12 rounded-2xl items-center justify-center ${isDark ? "bg-dark-card" : "bg-light-card"
+              }`}
             onPress={() => router.back()}
           >
             <ArrowLeft
@@ -214,7 +213,15 @@ export default function ResetPasswordScreen() {
           entering={FadeInDown.delay(200).duration(800).springify()}
         >
           <View className="w-20 h-20 rounded-3xl bg-primary/10 items-center justify-center mb-3">
-            <View className="w-16 h-16 rounded-2xl bg-primary-dark items-center justify-center shadow-lg shadow-primary">
+            <View className="w-16 h-16 rounded-2xl bg-primary-dark items-center justify-center"
+              style={{
+                shadowColor: Colors.primary,
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.15,
+                shadowRadius: 4,
+                elevation: 4,
+              }}
+            >
               <Lock size={32} color="white" />
             </View>
           </View>
@@ -231,9 +238,8 @@ export default function ResetPasswordScreen() {
           {/* New Password Input */}
           <View className="mb-5">
             <Text
-              className={`text-lg font-semibold mb-2 ${
-                isDark ? "text-dark-text" : "text-light-text"
-              }`}
+              className={`text-lg font-semibold mb-2 ${isDark ? "text-dark-text" : "text-light-text"
+                }`}
             >
               New Password
             </Text>
@@ -257,9 +263,8 @@ export default function ResetPasswordScreen() {
                 className="mr-3"
               />
               <AnimatedTextInput
-                className={`flex-1 text-lg placeholder:ml-3 placeholder:mb-1.5  ${
-                  isDark ? "text-dark-text" : "text-light-text"
-                }`}
+                className={`flex-1 text-lg placeholder:ml-3 placeholder:mb-1.5  ${isDark ? "text-dark-text" : "text-light-text"
+                  }`}
                 placeholder="Enter new password"
                 placeholderTextColor={
                   isDark
@@ -305,11 +310,10 @@ export default function ResetPasswordScreen() {
             {/* Password Requirements */}
             <View className="mt-4">
               <Text
-                className={`text-sm mb-2 ${
-                  isDark
+                className={`text-sm mb-2 ${isDark
                     ? "text-dark-secondary-text"
                     : "text-light-secondary-text"
-                }`}
+                  }`}
               >
                 Password must contain:
               </Text>
@@ -321,9 +325,8 @@ export default function ResetPasswordScreen() {
                   >
                     <View
                       className={`w-5 h-5 rounded-full items-center justify-center 
-                    ${
-                      req.regex.test(newPassword) ? "bg-primary" : "bg-gray-300"
-                    }`}
+                    ${req.regex.test(newPassword) ? "bg-primary" : "bg-gray-300"
+                        }`}
                     >
                       {req.regex.test(newPassword) ? (
                         <CheckCircle size={14} color="white" />
@@ -332,15 +335,14 @@ export default function ResetPasswordScreen() {
                       )}
                     </View>
                     <Text
-                      className={`text-sm ml-2 ${
-                        req.regex.test(newPassword)
+                      className={`text-sm ml-2 ${req.regex.test(newPassword)
                           ? isDark
                             ? "text-dark-text"
                             : "text-light-text"
                           : isDark
                             ? "text-dark-secondary-text"
                             : "text-light-secondary-text"
-                      }`}
+                        }`}
                     >
                       {req.text}
                     </Text>
@@ -353,22 +355,20 @@ export default function ResetPasswordScreen() {
             <View className="mt-4">
               <View className="flex-row justify-between mb-1">
                 <Text
-                  className={`text-sm ${
-                    isDark
+                  className={`text-sm ${isDark
                       ? "text-dark-secondary-text"
                       : "text-light-secondary-text"
-                  }`}
+                    }`}
                 >
                   Password Strength:
                 </Text>
                 <Text
-                  className={`text-sm font-medium ${
-                    passwordStrength < 2
+                  className={`text-sm font-medium ${passwordStrength < 2
                       ? "text-common-error"
                       : passwordStrength < 4
                         ? "text-common-warning"
                         : "text-common-success"
-                  }`}
+                    }`}
                 >
                   {passwordStrength < 2
                     ? "Weak"
@@ -395,9 +395,8 @@ export default function ResetPasswordScreen() {
           {/* Confirm Password Input */}
           <View className="mb-6">
             <Text
-              className={`text-lg font-semibold mb-2 ${
-                isDark ? "text-dark-text" : "text-light-text"
-              }`}
+              className={`text-lg font-semibold mb-2 ${isDark ? "text-dark-text" : "text-light-text"
+                }`}
             >
               Confirm Password
             </Text>
@@ -421,9 +420,8 @@ export default function ResetPasswordScreen() {
                 className="mr-3"
               />
               <AnimatedTextInput
-                className={`flex-1 text-lg placeholder:ml-3 placeholder:mb-1.5  ${
-                  isDark ? "text-dark-text" : "text-light-text"
-                }`}
+                className={`flex-1 text-lg placeholder:ml-3 placeholder:mb-1.5  ${isDark ? "text-dark-text" : "text-light-text"
+                  }`}
                 placeholder="Confirm new password"
                 placeholderTextColor={
                   isDark
@@ -474,9 +472,8 @@ export default function ResetPasswordScreen() {
 
           {/* Submit Button */}
           <AnimatedPressable
-            className={`h-16 rounded-xl items-center justify-center bg-primary ${
-              isLoading ? "opacity-80" : "opacity-100"
-            }`}
+            className={`h-16 rounded-xl items-center justify-center bg-primary ${isLoading ? "opacity-80" : "opacity-100"
+              }`}
             style={useAnimatedStyle(() => ({
               transform: [{ scale: buttonScale.value }],
             }))}

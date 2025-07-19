@@ -130,8 +130,15 @@ export default function ProductScreen() {
       {/* Floating Header */}
       <View className="absolute top-12 left-4 right-4 z-10 flex-row justify-between">
         <TouchableOpacity
-          className={`w-10 h-10 rounded-full items-center justify-center shadow-lg ${isDark ? "bg-dark-card/90" : "bg-light-card/90"
+          className={`w-10 h-10 rounded-full items-center justify-center ${isDark ? "bg-dark-card/90" : "bg-light-card/90"
             }`}
+          style={{
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.15,
+            shadowRadius: 4,
+            elevation: 4,
+          }}
           onPress={() => router.back()}
         >
           <ChevronLeft
@@ -142,8 +149,15 @@ export default function ProductScreen() {
 
         <View className="flex-row">
           <TouchableOpacity
-            className={`w-10 h-10 rounded-full items-center justify-center mx-2 shadow-lg ${isDark ? "bg-dark-card/90" : "bg-light-card/90"
+            className={`w-10 h-10 rounded-full items-center justify-center mx-2 ${isDark ? "bg-dark-card/90" : "bg-light-card/90"
               }`}
+            style={{
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.15,
+              shadowRadius: 4,
+              elevation: 4,
+            }}
             onPress={handleShare}
           >
             <Share
@@ -153,8 +167,15 @@ export default function ProductScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity
-            className={`w-10 h-10 rounded-full items-center justify-center shadow-lg ${isDark ? "bg-dark-card/90" : "bg-light-card/90"
+            className={`w-10 h-10 rounded-full items-center justify-center ${isDark ? "bg-dark-card/90" : "bg-light-card/90"
               }`}
+            style={{
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.15,
+              shadowRadius: 4,
+              elevation: 4,
+            }}
             onPress={handleFavoritePress}
           >
             <Animated.View style={{ transform: [{ scale: favoriteScale }] }}>
@@ -176,7 +197,15 @@ export default function ProductScreen() {
 
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         {/* Product Image with Parallax Effect */}
-        <View className="overflow-hidden rounded-b-3xl shadow-xl">
+        <View className="overflow-hidden rounded-b-3xl"
+          style={{
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 4 },
+            shadowOpacity: 0.2,
+            shadowRadius: 8,
+            elevation: 8,
+          }}
+        >
           <Image
             source={{ uri: product.images[0].url }}
             className="w-full h-96"
@@ -187,7 +216,14 @@ export default function ProductScreen() {
         {/* Product Info Card */}
         <View
           className={`-mt-8 p-6 rounded-t-3xl ${isDark ? "bg-dark-card" : "bg-light-card"
-            } shadow-lg`}
+            }`}
+          style={{
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.15,
+            shadowRadius: 4,
+            elevation: 4,
+          }}
         >
           <View className="flex-row justify-between items-start mb-4">
             <Text
@@ -239,13 +275,13 @@ export default function ProductScreen() {
               </Text>
             </View>
 
-            <View className={`px-3 py-1 rounded-full ${isDark ? "bg-dark-secondary" : "bg-light-secondary"
+            {/* <View className={`px-3 py-1 rounded-full ${isDark ? "bg-dark-secondary" : "bg-light-secondary"
               }`}>
               <Text className={`text-xs font-medium ${isDark ? "text-dark-text" : "text-light-text"
                 }`}>
-                {product.category}
+                {product.categories}
               </Text>
-            </View>
+            </View> */}
           </View>
 
           {/* Description */}
@@ -365,11 +401,18 @@ export default function ProductScreen() {
 
       {/* Sticky Footer */}
       <Animated.View
-        style={{ opacity: addToCartOpacity }}
+        style={{
+          opacity: addToCartOpacity,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.15,
+          shadowRadius: 4,
+          elevation: 4,
+        }}
         className={`flex-row justify-between items-center p-5 border-t ${isDark
           ? "bg-dark-card border-dark-border"
           : "bg-light-card border-light-border"
-          } shadow-lg`}
+          }`}
       >
         <View>
           <Text

@@ -233,7 +233,15 @@ export default function EditProfileScreen() {
     return (
         <View className={`flex-1 ${backgroundStyle}`}>
             {/* Enhanced Sticky Header */}
-            <View className={`flex-row items-center px-6 py-5 ${cardStyle} border-b ${borderColor} shadow-lg z-10`}>
+            <View className={`flex-row items-center px-6 py-5 ${cardStyle} border-b ${borderColor} z-10`}
+                style={{
+                    shadowColor: '#000',
+                    shadowOffset: { width: 0, height: 2 },
+                    shadowOpacity: 0.15,
+                    shadowRadius: 4,
+                    elevation: 4,
+                }}
+            >
                 <TouchableOpacity
                     onPress={() => router.back()}
                     className="p-2 rounded-full active:opacity-70"
@@ -248,7 +256,14 @@ export default function EditProfileScreen() {
                     Edit Profile
                 </Text>
                 <TouchableOpacity
-                    className={`ml-auto px-5 py-3 rounded-full bg-primary flex-row items-center shadow-lg ${(isSaving || isStoreLoading) ? 'opacity-90' : 'active:opacity-90'}`}
+                    className={`ml-auto px-5 py-3 rounded-full bg-primary flex-row items-center ${(isSaving || isStoreLoading) ? 'opacity-90' : 'active:opacity-90'}`}
+                    style={{
+                        shadowColor: '#000',
+                        shadowOffset: { width: 0, height: 2 },
+                        shadowOpacity: 0.15,
+                        shadowRadius: 4,
+                        elevation: 4,
+                    }}
                     onPress={handleSave}
                     disabled={isSaving || isStoreLoading}
                     testID="save-button"
@@ -289,7 +304,15 @@ export default function EditProfileScreen() {
                                     <User size={80} color={Colors.primary} />
                                 </View>
                             )}
-                            <View className={`absolute bottom-2 right-2 bg-primary rounded-full p-4 border-2 border-white shadow-xl ${isLoadingImage ? 'opacity-90' : ''}`}>
+                            <View className={`absolute bottom-2 right-2 bg-primary rounded-full p-4 border-2 border-white ${isLoadingImage ? 'opacity-90' : ''}`}
+                                style={{
+                                    shadowColor: '#000',
+                                    shadowOffset: { width: 0, height: 4 },
+                                    shadowOpacity: 0.25,
+                                    shadowRadius: 8,
+                                    elevation: 8,
+                                }}
+                            >
                                 {isLoadingImage ? (
                                     <ActivityIndicator color="white" size="small" />
                                 ) : (

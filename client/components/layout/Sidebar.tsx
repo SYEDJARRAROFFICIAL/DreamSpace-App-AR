@@ -57,6 +57,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const overlayOpacity = useSharedValue(0);
 
   useEffect(() => {
+    console.log('Sidebar visibility changed:', isVisible);
     if (isVisible) {
       progress.value = withSpring(1, {
         mass: 0.7,
@@ -88,7 +89,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         translateX: interpolate(
           progress.value,
           [0, 1],
-          [-SIDEBAR_WIDTH, 0],
+          [-SIDEBAR_WIDTH - 50, 0], // Add extra offset for Android
           Extrapolation.CLAMP
         ),
       },
@@ -128,9 +129,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <Modal
       visible={isVisible}
       transparent
-      animationType="none"
+      animationType="fade"
       onRequestClose={handleClose}
-      statusBarTranslucent
+      statusBarTranslucent={Platform.OS === 'ios'}
+      hardwareAccelerated={Platform.OS === 'android'}
     >
       <View style={styles.container}>
         {/* Overlay */}
@@ -148,6 +150,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             style={StyleSheet.absoluteFillObject}
             onPress={handleClose}
             activeOpacity={1}
+            accessible={false}
           />
         </Animated.View>
 
@@ -338,18 +341,18 @@ const styles = StyleSheet.create({
   },
   sidebar: {
     height: '100%',
-    elevation: 8,
+    elevation: Platform.OS === 'android' ? 16 : 8,
     shadowColor: '#000',
-    shadowOffset: {
-      width: 2,
-      height: 0,
-    },
+    shadowOffset: { width: 2, height: 0 },
     shadowOpacity: 0.25,
     shadowRadius: 8,
-    zIndex: 1000,
+    zIndex: Platform.OS === 'android' ? 1000 : 1000,
+    borderTopRightRadius: Platform.OS === 'android' ? 16 : 0,
+    borderBottomRightRadius: Platform.OS === 'android' ? 16 : 0,
   },
   androidOverlay: {
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    zIndex: 999,
   },
   header: {
     flexDirection: 'row',
@@ -380,10 +383,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 2,

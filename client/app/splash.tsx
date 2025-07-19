@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { View, Text } from "react-native";
 import { useRouter } from "expo-router";
 import { useTheme } from "../context/ThemeContext";
+import Colors from "../constants/Colors";
 import Animated, {
   FadeIn,
   FadeOut,
@@ -57,7 +58,7 @@ export default function SplashScreen() {
 
       const { isAuthenticated } = useAuthStore.getState();
 
-      let destination: "/(tabs)" | "/(auth)" = "/(auth)"; 
+      let destination: "/(tabs)" | "/(auth)" = "/(auth)";
 
       if (isAuthenticated) {
         const wasRefreshSuccessful = await refreshAccessToken();
@@ -75,7 +76,7 @@ export default function SplashScreen() {
 
     const timer = setTimeout(() => {
       prepareAndNavigate();
-    }, 3000); 
+    }, 3000);
     return () => clearTimeout(timer);
   }, []);
 
@@ -102,9 +103,8 @@ export default function SplashScreen() {
 
   return (
     <View
-      className={`flex-1 items-center justify-center ${
-        isDark ? "bg-dark-background" : "bg-light-background"
-      }`}
+      className={`flex-1 items-center justify-center ${isDark ? "bg-dark-background" : "bg-light-background"
+        }`}
     >
       {/* Wrapped the animated logo inside Animated.View only */}
       <Animated.View
@@ -113,10 +113,37 @@ export default function SplashScreen() {
         entering={FadeIn.duration(800).springify()}
         exiting={FadeOut.duration(500)}
       >
-        <View className="w-20 h-20 rounded-2xl bg-primary/20 backdrop-blur-lg items-center justify-center shadow-2xl shadow-primary/50">
-          <View className="w-16 h-16 rounded-xl bg-white/10 backdrop-blur-xl items-center justify-center border border-white/20 shadow-xl shadow-primary/60">
+        <View
+          className="w-20 h-20 rounded-2xl bg-primary/20 backdrop-blur-lg items-center justify-center"
+          style={{
+            shadowColor: Colors.primary,
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.5,
+            shadowRadius: 16,
+            elevation: 8,
+          }}
+        >
+          <View
+            className="w-16 h-16 rounded-xl bg-white/10 backdrop-blur-xl items-center justify-center border border-white/20"
+            style={{
+              shadowColor: Colors.primary,
+              shadowOffset: { width: 0, height: 6 },
+              shadowOpacity: 0.6,
+              shadowRadius: 12,
+              elevation: 6,
+            }}
+          >
             {/* ✅ Clean: move animation wrapper outside Text */}
-            <Animated.View className="w-12 h-12 rounded-xl bg-primary items-center justify-center shadow-lg shadow-primary/80">
+            <Animated.View
+              className="w-12 h-12 rounded-xl bg-primary items-center justify-center"
+              style={{
+                shadowColor: Colors.primary,
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.8,
+                shadowRadius: 8,
+                elevation: 4,
+              }}
+            >
               <Text className="text-3xl font-extrabold text-white">D</Text>
             </Animated.View>
           </View>
@@ -127,13 +154,12 @@ export default function SplashScreen() {
         {"DreamSpace".split("").map((char, index) => (
           <Animated.View key={index} style={letterStyle(index)}>
             <Text
-              className={`text-4xl font-bold ${
-                index >= 5
+              className={`text-4xl font-bold ${index >= 5
                   ? "text-primary"
                   : isDark
                     ? "text-white"
                     : "text-black"
-              }`}
+                }`}
             >
               {char}
             </Text>

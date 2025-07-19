@@ -42,7 +42,13 @@ export const Header: React.FC<HeaderProps> = ({ onMenuPress, onCartPress }) => {
         } border-b border-b-[rgba(0,0,0,0.05)] ${isDark ? "bg-dark-background" : "bg-light-background"
         }`}
     >
-      <TouchableOpacity onPress={onMenuPress} className="p-2">
+      <TouchableOpacity
+        onPress={() => {
+          console.log('Menu button pressed');
+          onMenuPress();
+        }}
+        className="p-2"
+      >
         <Menu size={24} color={isDark ? Colors.dark.text : Colors.light.text} />
       </TouchableOpacity>
 
@@ -52,7 +58,16 @@ export const Header: React.FC<HeaderProps> = ({ onMenuPress, onCartPress }) => {
         onPress={handleLogoPress}
       >
         <View className="w-10 h-10 rounded-xl bg-primary/10 items-center justify-center mb-3">
-          <View className="w-8 h-8 rounded-lg bg-primary-dark items-center justify-center shadow-sm shadow-primary">
+          <View
+            className="w-8 h-8 rounded-lg bg-primary-dark items-center justify-center"
+            style={{
+              shadowColor: Colors.primary,
+              shadowOffset: { width: 0, height: 1 },
+              shadowOpacity: 0.2,
+              shadowRadius: 2,
+              elevation: 2,
+            }}
+          >
             <View className="w-6 h-6 rounded-lg bg-primary items-center justify-center">
               <Text className="text-md font-extrabold text-white">D</Text>
             </View>

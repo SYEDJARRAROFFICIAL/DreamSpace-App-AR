@@ -352,7 +352,15 @@ export default function SignupScreen() {
           entering={FadeInDown.delay(200).duration(800).springify()}
         >
           <View className="w-20 h-20 rounded-3xl bg-primary/10 items-center justify-center mb-3">
-            <View className="w-16 h-16 rounded-2xl bg-primary-dark items-center justify-center shadow-lg shadow-primary">
+            <View className="w-16 h-16 rounded-2xl bg-primary-dark items-center justify-center"
+              style={{
+                shadowColor: Colors.primary,
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.15,
+                shadowRadius: 4,
+                elevation: 4,
+              }}
+            >
               <View className="w-12 h-12 rounded-xl bg-primary items-center justify-center">
                 <Text className="text-4xl font-extrabold text-white">D</Text>
               </View>
@@ -472,8 +480,8 @@ export default function SignupScreen() {
                 <View className="flex-row items-center mt-2">
                   <View
                     className={`w-4 h-4 rounded-lg items-center justify-center mr-2 border border-dark-border ${isUsernameAvailable && [
-                        "!border-common-success bg-common-success ",
-                      ]
+                      "!border-common-success bg-common-success ",
+                    ]
                       }`}
                   >
                     {isUsernameAvailable ? (
@@ -782,8 +790,8 @@ export default function SignupScreen() {
               </View>
               <Text
                 className={`text-sm ${hasMinLength && "text-common-success"} ${isDark
-                    ? "text-dark-secondary-text"
-                    : "text-light-secondary-text"
+                  ? "text-dark-secondary-text"
+                  : "text-light-secondary-text"
                   }`}
               >
                 Minimum 8 characters
@@ -808,8 +816,8 @@ export default function SignupScreen() {
               </View>
               <Text
                 className={`text-sm ${hasUpperCase && "text-common-success"} ${isDark
-                    ? "text-dark-secondary-text"
-                    : "text-light-secondary-text"
+                  ? "text-dark-secondary-text"
+                  : "text-light-secondary-text"
                   }`}
               >
                 At least one uppercase letter
@@ -834,8 +842,8 @@ export default function SignupScreen() {
               </View>
               <Text
                 className={`text-sm ${hasNumber && "text-common-success"} ${isDark
-                    ? "text-dark-secondary-text"
-                    : "text-light-secondary-text"
+                  ? "text-dark-secondary-text"
+                  : "text-light-secondary-text"
                   }`}
               >
                 At least one number
@@ -847,8 +855,8 @@ export default function SignupScreen() {
             >
               <View
                 className={`w-4 h-4 rounded-lg items-center justify-center mr-2 border border-dark-border ${passwordsMatch && [
-                    "!border-common-success bg-common-success ",
-                  ]
+                  "!border-common-success bg-common-success ",
+                ]
                   }`}
               >
                 {passwordsMatch ? (
@@ -923,8 +931,8 @@ export default function SignupScreen() {
           >
             <Text
               className={`text-base mr-1 ${isDark
-                  ? "text-dark-secondary-text"
-                  : "text-light-secondary-text"
+                ? "text-dark-secondary-text"
+                : "text-light-secondary-text"
                 }`}
             >
               Already have an account?
