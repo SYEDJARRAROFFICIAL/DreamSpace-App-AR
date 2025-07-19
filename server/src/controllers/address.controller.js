@@ -25,6 +25,19 @@ export const addAddress = tryCatch(async (req, res) => {
     });
 });
 
+export const getAddresses = tryCatch(async (req, res) => {
+    const customer = req.customer;
+
+    if (!customer.addresses || customer.addresses.length === 0) {
+        return res.status(404).json({ message: "No addresses found" });
+    }
+
+    res.status(200).json({
+        message: "Addresses retrieved successfully",
+        addresses: customer.addresses,
+    });
+});
+
 export const updateAddress = tryCatch(async (req, res) => {
     const customer = req.customer;
     const addressId = req.params.id;

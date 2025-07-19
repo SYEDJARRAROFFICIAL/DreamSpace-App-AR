@@ -34,7 +34,7 @@ const VISIBLE_OFFSET = (width - IMAGE_WIDTH) / 2;
 interface ImageCarouselProps {
   autoPlay?: boolean;
   interval?: number;
-  products?: Product[]; 
+  products?: Product[];
 }
 
 const ImageCarousel: React.FC<ImageCarouselProps> = ({
@@ -213,11 +213,17 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
                   >
                     <Animated.View
                       className={clsx(
-                        "absolute inset-0 rounded-full bg-primary shadow-lg shadow-primary/30",
+                        "absolute inset-0 rounded-full bg-primary",
                         activeIndex !== index &&
-                          (isDark ? "bg-white/30" : "bg-black/30"),
-                        activeIndex !== index && "shadow-transparent"
+                        (isDark ? "bg-white/30" : "bg-black/30")
                       )}
+                      style={{
+                        shadowColor: activeIndex === index ? Colors.primary : "transparent",
+                        shadowOffset: { width: 0, height: 2 },
+                        shadowOpacity: 0.3,
+                        shadowRadius: 4,
+                        elevation: activeIndex === index ? 4 : 0,
+                      }}
                     />
                   </View>
                 </View>

@@ -13,6 +13,7 @@ import {
   logoutApi,
   refreshTokenApi,
   updateCustomerProfileApi,
+  deleteAccountApi,
 } from "@/api/auth";
 import { Customer } from "@/types";
 
@@ -61,6 +62,7 @@ type AuthState = {
   verifyResetOTP: (email: string, otp: string) => Promise<{ success: boolean; error?: string }>;
   userProfile: () => Promise<void>;
   updateProfile: (updatedCustomer: Customer) => Promise<{ success: boolean; error?: string }>;
+  deleteAccount: () => Promise<{ success: boolean; error?: string }>;
 };
 
 export const useAuthStore = create<AuthState>()(
@@ -101,6 +103,7 @@ export const useAuthStore = create<AuthState>()(
           await SecureStore.deleteItemAsync("customer");
           await SecureStore.deleteItemAsync("token");
           await SecureStore.deleteItemAsync("refreshToken");
+          
           setTimeout(() => {
             set({
               isLoading: false,
@@ -142,6 +145,8 @@ export const useAuthStore = create<AuthState>()(
           await SecureStore.setItemAsync("customer", JSON.stringify(data.customer));
           await SecureStore.setItemAsync("token", data.accessToken);
           await SecureStore.setItemAsync("refreshToken", data.refreshToken);
+          console.log("Login successful, storing data:",  data.customer);
+          
           set({
             isAuthenticated: true,
             token: data.accessToken,
@@ -281,6 +286,38 @@ export const useAuthStore = create<AuthState>()(
           return { success: false, error: error.message };
         }
       },
+      deleteAccount: async () => {
+        set({ isLoading: true });
+        try {
+          const token = await SecureStore.getItemAsync("token");
+          if (!token) throw new Error("No authentication token found");
+          
+          // Call the API to delete the account
+          const response = await deleteAccountApi(get().customer?._id);
+          console.log("Delete account response:", response);
+          
+          if (response.status==="success") {
+            // Clear stored data
+            await SecureStore.deleteItemAsync("customer");
+            await SecureStore.deleteItemAsync("token");
+            await SecureStore.deleteItemAsync("refreshToken"); 
+            set({
+              isAuthenticated: false,
+              token: null,
+              customer: null,
+              isLoading: false,
+            });
+
+            return { success: true };
+          } else {
+            throw new Error(response.data.message || "Failed to delete account");
+          }
+        } catch (error: any) {
+          console.error("Delete account error:", error);
+          set({ isLoading: false });
+          return { success: false, error: error.message };
+        }
+      }
     }),
     {
       name: "auth-store",

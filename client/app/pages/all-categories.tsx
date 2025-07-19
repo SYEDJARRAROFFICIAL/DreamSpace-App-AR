@@ -20,36 +20,145 @@ import Animated, {
     FadeIn,
     FadeInDown,
     FadeInRight,
+    interpolate,
     Layout,
+    runOnJS,
     SlideInLeft,
     SlideInRight,
+    useAnimatedReaction,
+    useAnimatedStyle,
+    useSharedValue,
+    withTiming,
 } from "react-native-reanimated";
 
 const { width } = Dimensions.get("window");
 const CARD_WIDTH = (width - 48) / 2;
+const { width: screenWidth } = Dimensions.get("window");
+const SHIMMER_WIDTH = 100;
+
+const useShimmerAnimation = () => {
+    const shimmerValue = useSharedValue(-1);
+    const [shimmerKey, setShimmerKey] = useState(0);
+
+    useAnimatedReaction(
+        () => shimmerValue.value,
+        (current) => {
+            if (current >= 1) {
+                shimmerValue.value = -1;
+                runOnJS(setShimmerKey)((prev) => prev + 1);
+            }
+        }
+    );
+
+    useEffect(() => {
+        shimmerValue.value = withTiming(1, { duration: 1000 });
+    }, [shimmerKey]);
+
+    const shimmerStyle = useAnimatedStyle(() => ({
+        transform: [
+            {
+                translateX: interpolate(
+                    shimmerValue.value,
+                    [-1, 1],
+                    [-SHIMMER_WIDTH * 2, screenWidth + SHIMMER_WIDTH]
+                ),
+            },
+        ],
+    }));
+
+    return shimmerStyle;
+};
 
 // Skeleton component for loading state
+// const CategorySkeleton = ({ isDark, viewMode, index }: {
+//     isDark: boolean;
+//     viewMode: "grid" | "list";
+//     index: number;
+// }) => {
+//     const bgColor = isDark ? Colors.dark.skeleton : Colors.light.skeleton;
+
+//     if (viewMode === "grid") {
+//         return (
+//             <Animated.View
+//                 entering={FadeInDown.delay(index * 80).duration(400)}
+//                 className="mb-4 rounded-xl overflow-hidden"
+//                 style={{ width: CARD_WIDTH }}
+//             >
+//                 <View
+//                     className="aspect-square rounded-xl"
+//                     style={{ backgroundColor: bgColor }}
+//                 />
+//                 <View className="p-3">
+//                     <View className={`h-5 rounded-full mb-1`} style={{ backgroundColor: bgColor }} />
+//                     <View className={`h-4 rounded-full w-3/4`} style={{ backgroundColor: bgColor }} />
+//                 </View>
+//             </Animated.View>
+//         );
+//     }
+
+//     return (
+//         <Animated.View
+//             entering={FadeInRight.delay(index * 50).duration(400)}
+//             className="mb-3"
+//         >
+//             <View
+//                 className={`flex-row items-center p-4 rounded-2xl ${isDark ? "bg-dark-card/80" : "bg-light-card"}`}
+//             >
+//                 <View className="rounded-xl overflow-hidden w-16 h-16" style={{ backgroundColor: bgColor }} />
+//                 <View className="ml-4 flex-1">
+//                     <View className={`h-5 rounded-full`} style={{ backgroundColor: bgColor, width: '70%' }} />
+//                     <View className={`h-4 rounded-full mt-2`} style={{ backgroundColor: bgColor, width: '50%' }} />
+//                 </View>
+//                 <View style={{ transform: [{ rotate: "180deg" }] }}>
+//                     <ChevronLeft size={20} color={isDark ? "#888" : "#999"} />
+//                 </View>
+//             </View>
+//         </Animated.View>
+//     );
+// };
+
 const CategorySkeleton = ({ isDark, viewMode, index }: {
     isDark: boolean;
     viewMode: "grid" | "list";
     index: number;
 }) => {
-    const bgColor = isDark ? Colors.dark.skeleton : Colors.light.skeleton;
+    const shimmerStyle = useShimmerAnimation();
+    const baseColor = isDark ? Colors.dark.skeleton : Colors.light.skeleton;
+    const highlightColor = isDark ? Colors.dark.skeletonHighlight : Colors.light.skeletonHighlight;
+
+    const shimmerCommonStyle = {
+        position: "absolute" as const,
+        top: 0,
+        left: 0,
+        height: "100%" as `${number}%`,
+        width: SHIMMER_WIDTH,
+        backgroundColor: highlightColor,
+        opacity: 0.7
+    };
 
     if (viewMode === "grid") {
         return (
             <Animated.View
                 entering={FadeInDown.delay(index * 80).duration(400)}
-                className="mb-4 rounded-xl overflow-hidden"
-                style={{ width: CARD_WIDTH }}
+                className="mb-4 rounded-xl overflow-hidden relative"
+                style={{
+                    width: CARD_WIDTH,
+                    backgroundColor: baseColor
+                }}
             >
-                <View
-                    className="aspect-square rounded-xl"
-                    style={{ backgroundColor: bgColor }}
-                />
-                <View className="p-3">
-                    <View className={`h-5 rounded-full mb-1`} style={{ backgroundColor: bgColor }} />
-                    <View className={`h-4 rounded-full w-3/4`} style={{ backgroundColor: bgColor }} />
+                {/* Shimmer Effect */}
+                <Animated.View style={[shimmerStyle, shimmerCommonStyle]} />
+
+                <View className="aspect-square rounded-xl relative z-10" style={{ backgroundColor: baseColor }} />
+                <View className="p-3 relative z-10">
+                    <View
+                        className="h-5 rounded-full mb-1"
+                        style={{ backgroundColor: baseColor }}
+                    />
+                    <View
+                        className="h-4 rounded-full w-3/4"
+                        style={{ backgroundColor: baseColor }}
+                    />
                 </View>
             </Animated.View>
         );
@@ -61,15 +170,31 @@ const CategorySkeleton = ({ isDark, viewMode, index }: {
             className="mb-3"
         >
             <View
-                className={`flex-row items-center p-4 rounded-2xl ${isDark ? "bg-dark-card/80" : "bg-light-card"}`}
+                className="flex-row items-center p-4 rounded-2xl relative overflow-hidden"
+                style={{ backgroundColor: baseColor }}
             >
-                <View className="rounded-xl overflow-hidden w-16 h-16" style={{ backgroundColor: bgColor }} />
-                <View className="ml-4 flex-1">
-                    <View className={`h-5 rounded-full`} style={{ backgroundColor: bgColor, width: '70%' }} />
-                    <View className={`h-4 rounded-full mt-2`} style={{ backgroundColor: bgColor, width: '50%' }} />
+                {/* Shimmer Effect */}
+                <Animated.View style={[shimmerStyle, shimmerCommonStyle]} />
+
+                <View
+                    className="rounded-xl w-16 h-16 relative z-10"
+                    style={{ backgroundColor: baseColor }}
+                />
+                <View className="ml-4 flex-1 relative z-10">
+                    <View
+                        className="h-5 rounded-full"
+                        style={{ backgroundColor: baseColor, width: '70%' }}
+                    />
+                    <View
+                        className="h-4 rounded-full mt-2"
+                        style={{ backgroundColor: baseColor, width: '50%' }}
+                    />
                 </View>
-                <View style={{ transform: [{ rotate: "180deg" }] }}>
-                    <ChevronLeft size={20} color={isDark ? "#888" : "#999"} />
+                <View
+                    className="relative z-10"
+                    style={{ transform: [{ rotate: "180deg" }] }}
+                >
+                    <ChevronLeft size={20} color={baseColor} />
                 </View>
             </View>
         </Animated.View>

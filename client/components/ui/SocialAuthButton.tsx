@@ -34,9 +34,16 @@ export default function SocialAuthButton({
 
   return (
     <AnimatedTouchableOpacity
-      className={`flex flex-row items-center w-full h-14 mb-4 rounded-lg ${bgColor} shadow-md p-3`}
+      className={`flex flex-row items-center w-full h-14 mb-4 rounded-lg ${bgColor} p-3`}
       onPress={onPress}
       entering={FadeIn.delay(delay).duration(500)}
+      style={{
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+        elevation: 3,
+      }}
     >
       {/* Icon */}
       <View className="w-8 h-8 bg-white rounded-full flex items-center justify-center mr-3">

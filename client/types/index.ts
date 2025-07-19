@@ -7,7 +7,7 @@ export interface Customer {
   _id: string;
   username: string;
   email: string;
-  phoneNumber?: string;
+  phoneNumber: string;
   avatar: string;
   isVerified: boolean;
   otp?: OtpInfo;
@@ -40,7 +40,7 @@ export type Product = {
   brand: string;
   price: number;
   description: string;
-  category: string;
+  categories: string;
   images: Array<{url: string}>;
   image: string;
   isFeatured: boolean;

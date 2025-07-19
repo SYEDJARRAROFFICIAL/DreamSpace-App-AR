@@ -1,4 +1,4 @@
-import React, {useState} from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -11,8 +11,8 @@ import {
   ScrollView,
   Alert,
 } from "react-native";
-import {router} from "expo-router";
-import {Mail, ArrowLeft} from "lucide-react-native";
+import { router } from "expo-router";
+import { Mail, ArrowLeft } from "lucide-react-native";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -24,18 +24,18 @@ import Animated, {
   FadeInUp,
   interpolateColor,
 } from "react-native-reanimated";
-import {useTheme} from "../../context/ThemeContext";
+import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
-import {useAuthStore} from "@/store/authStore";
+import { useAuthStore } from "@/store/authStore";
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export default function ForgotPasswordScreen() {
-  const {isDark} = useTheme();
+  const { isDark } = useTheme();
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState("");
-  const {isLoading, forgotPassword} = useAuthStore();
+  const { isLoading, forgotPassword } = useAuthStore();
 
   // Animation values
   const emailFocus = useSharedValue(0);
@@ -60,11 +60,11 @@ export default function ForgotPasswordScreen() {
     const isValid = validateEmail(email);
     if (!isValid) {
       buttonScale.value = withSequence(
-        withTiming(1.05, {duration: 100}),
-        withTiming(0.95, {duration: 100}),
-        withTiming(1.05, {duration: 100}),
-        withTiming(0.95, {duration: 100}),
-        withTiming(1, {duration: 100})
+        withTiming(1.05, { duration: 100 }),
+        withTiming(0.95, { duration: 100 }),
+        withTiming(1.05, { duration: 100 }),
+        withTiming(0.95, { duration: 100 }),
+        withTiming(1, { duration: 100 })
       );
       return;
     }
@@ -73,7 +73,7 @@ export default function ForgotPasswordScreen() {
       Alert.alert("Error", result.error);
       return;
     }
-    useAuthStore.setState({resetEmail: email});
+    useAuthStore.setState({ resetEmail: email });
     Alert.alert(
       "Reset Email Sent",
       "Check your inbox for further instructions"
@@ -88,19 +88,19 @@ export default function ForgotPasswordScreen() {
     borderColor: emailError
       ? Colors.common.error
       : interpolateColor(
-          emailFocus.value,
-          [0, 1],
-          [isDark ? Colors.dark.border : Colors.light.border, Colors.primary]
-        ),
+        emailFocus.value,
+        [0, 1],
+        [isDark ? Colors.dark.border : Colors.light.border, Colors.primary]
+      ),
     borderWidth: 1,
     backgroundColor: isDark
       ? Colors.dark.inputBackground
       : Colors.light.inputBackground,
-    transform: [{scale: withTiming(emailError ? 1.02 : 1, {duration: 200})}],
+    transform: [{ scale: withTiming(emailError ? 1.02 : 1, { duration: 200 }) }],
   }));
 
   const buttonStyle = useAnimatedStyle(() => ({
-    transform: [{scale: buttonScale.value}],
+    transform: [{ scale: buttonScale.value }],
     backgroundColor: isLoading ? Colors.primaryDark : Colors.primary,
   }));
 
@@ -119,9 +119,8 @@ export default function ForgotPasswordScreen() {
           entering={FadeIn.delay(200).duration(500)}
         >
           <TouchableOpacity
-            className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-              isDark ? "bg-dark-card" : "bg-light-card"
-            }`}
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center ${isDark ? "bg-dark-card" : "bg-light-card"
+              }`}
             onPress={goBack}
           >
             <ArrowLeft
@@ -136,7 +135,15 @@ export default function ForgotPasswordScreen() {
           entering={FadeInDown.delay(200).duration(800).springify()}
         >
           <View className="w-20 h-20 rounded-3xl bg-primary/10 items-center justify-center mb-3">
-            <View className="w-16 h-16 rounded-2xl bg-primary-dark items-center justify-center shadow-lg shadow-primary">
+            <View className="w-16 h-16 rounded-2xl bg-primary-dark items-center justify-center"
+              style={{
+                shadowColor: Colors.primary,
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.15,
+                shadowRadius: 4,
+                elevation: 4,
+              }}
+            >
               <View className="w-12 h-12 rounded-xl bg-primary items-center justify-center">
                 <Text className="text-4xl font-extrabold text-white">D</Text>
               </View>
@@ -150,9 +157,8 @@ export default function ForgotPasswordScreen() {
         </Animated.View>
 
         <Animated.Text
-          className={`text-xl mt-2 text-center px-6 ${
-            isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
-          }`}
+          className={`text-xl mt-2 text-center px-6 ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
+            }`}
           entering={FadeInUp.delay(400).duration(800).springify()}
         >
           Enter your email address to reset your password
@@ -164,9 +170,8 @@ export default function ForgotPasswordScreen() {
         >
           <View className="mb-5">
             <Text
-              className={`text-lg font-semibold mb-2 ${
-                isDark ? "text-dark-text" : "text-light-text"
-              }`}
+              className={`text-lg font-semibold mb-2 ${isDark ? "text-dark-text" : "text-light-text"
+                }`}
             >
               Email
             </Text>
@@ -180,9 +185,8 @@ export default function ForgotPasswordScreen() {
                 className="mr-3"
               />
               <AnimatedTextInput
-                className={`flex-1 text-lg h-full placeholder:ml-3 placeholder:mb-1.5 ${
-                  isDark ? "text-dark-text" : "text-light-text"
-                }`}
+                className={`flex-1 text-lg h-full placeholder:ml-3 placeholder:mb-1.5 ${isDark ? "text-dark-text" : "text-light-text"
+                  }`}
                 placeholder="Enter your registered email"
                 placeholderTextColor={
                   isDark
@@ -225,9 +229,8 @@ export default function ForgotPasswordScreen() {
           </Animated.View>
 
           <Animated.Text
-            className={`text-sm text-center mt-4 px-4 ${
-              isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
-            }`}
+            className={`text-sm text-center mt-4 px-4 ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
+              }`}
             entering={FadeInUp.delay(800).duration(800).springify()}
           >
             We'll send you a link to reset your password. Please check your spam

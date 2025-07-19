@@ -71,8 +71,15 @@ export default function OrderCard({ order, handleViewDetails }: Props) {
         ? "bg-dark-card" 
         : "bg-light-card"}
       border ${isDark ? "border-dark-border" : "border-light-border"}
-      shadow-lg ${isDark ? "shadow-dark/30" : "shadow-light/20"}
-    `}>
+    `}
+    style={{
+      shadowColor: isDark ? "#000" : "#888",
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: isDark ? 0.3 : 0.2,
+      shadowRadius: 4,
+      elevation: 3,
+    }}
+  >
       {/* Header */}
       <View className="flex-row justify-between items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
         <View className="flex-row items-center">
@@ -199,12 +206,14 @@ export default function OrderCard({ order, handleViewDetails }: Props) {
         className={`
           mt-2 py-3 rounded-xl flex-row 
           items-center justify-center space-x-2
-          shadow-md
         `}
-        style={{ 
+        style={{
           backgroundColor: Colors.primary,
-          shadowColor: Colors.primary,
-          shadowOpacity: isDark ? 0.3 : 0.4
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.15,
+          shadowRadius: 4,
+          elevation: 3,
         }}
         onPress={handleViewDetails}
         activeOpacity={0.85}

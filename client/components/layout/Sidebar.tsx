@@ -8,6 +8,7 @@ import {
   Modal,
   Platform,
   StyleSheet,
+  StatusBar,
 } from "react-native";
 import Animated, {
   useSharedValue,
@@ -16,8 +17,8 @@ import Animated, {
   FadeIn,
   FadeOut,
   interpolate,
-  Extrapolate,
   Extrapolation,
+  runOnJS,
 } from "react-native-reanimated";
 import {
   HomeIcon,
@@ -37,7 +38,7 @@ import clsx from "clsx";
 import { BlurView } from "expo-blur";
 import { router } from "expo-router";
 
-const { width: screenWidth } = Dimensions.get("window");
+const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
 const SIDEBAR_WIDTH = Math.min(screenWidth * 0.8, 300);
 
 interface SidebarProps {
@@ -53,35 +54,50 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { isDark } = useTheme();
   const progress = useSharedValue(0);
+  const overlayOpacity = useSharedValue(0);
 
   useEffect(() => {
-    progress.value = withSpring(isVisible ? 1 : 0, {
-      mass: 0.7,
-      damping: 20,
-      stiffness: 120,
-    });
+    console.log('Sidebar visibility changed:', isVisible);
+    if (isVisible) {
+      progress.value = withSpring(1, {
+        mass: 0.7,
+        damping: 20,
+        stiffness: 120,
+      });
+      overlayOpacity.value = withSpring(1, {
+        mass: 0.5,
+        damping: 15,
+        stiffness: 100,
+      });
+    } else {
+      progress.value = withSpring(0, {
+        mass: 0.7,
+        damping: 20,
+        stiffness: 120,
+      });
+      overlayOpacity.value = withSpring(0, {
+        mass: 0.5,
+        damping: 15,
+        stiffness: 100,
+      });
+    }
   }, [isVisible]);
-
-  // const animatedStyle = useAnimatedStyle(() => ({
-  //   transform: [
-  //     { translateX: interpolate(progress.value, [0, 1], [-width, 0]) },
-  //   ],
-  // }));
 
   const sidebarStyle = useAnimatedStyle(() => ({
     transform: [
       {
-        translateX: interpolate(progress.value, [0, 1], [-SIDEBAR_WIDTH, 0], {
-          extrapolateLeft: Extrapolation.CLAMP, // Updated extrapolation
-          extrapolateRight: Extrapolation.CLAMP,
-        }),
+        translateX: interpolate(
+          progress.value,
+          [0, 1],
+          [-SIDEBAR_WIDTH - 50, 0], // Add extra offset for Android
+          Extrapolation.CLAMP
+        ),
       },
     ],
-    width: SIDEBAR_WIDTH,
   }));
 
-  const blurIntensity = useAnimatedStyle(() => ({
-    opacity: progress.value,
+  const overlayStyle = useAnimatedStyle(() => ({
+    opacity: overlayOpacity.value,
   }));
 
   const handleNavigate = (screen: string) => {
@@ -94,57 +110,92 @@ export const Sidebar: React.FC<SidebarProps> = ({
       settings: "/pages/setting",
       help: "/pages/sidebar/help",
     };
-    router.push((routes[screen as keyof typeof routes] || "/(tabs)") as any);
+
+    try {
+      router.push((routes[screen as keyof typeof routes] || "/(tabs)") as any);
+    } catch (error) {
+      console.warn("Navigation error:", error);
+    }
     onClose();
   };
+
+  const handleClose = () => {
+    onClose();
+  };
+
+  if (!isVisible) return null;
 
   return (
     <Modal
       visible={isVisible}
       transparent
-      animationType="none"
-      onRequestClose={onClose}
+      animationType="fade"
+      onRequestClose={handleClose}
+      statusBarTranslucent={Platform.OS === 'ios'}
+      hardwareAccelerated={Platform.OS === 'android'}
     >
-      <View className="flex-1 flex-row pt-12">
-        <Animated.View
-          style={[sidebarStyle]}
-          className={clsx(
-            "w-[75%] w-max-[320px] z-10 h-full",
-            isDark ? "bg-dark-background" : "bg-light-background",
-            "shadow-sm shadow-black/20 elevation"
+      <View style={styles.container}>
+        {/* Overlay */}
+        <Animated.View style={[StyleSheet.absoluteFillObject, overlayStyle]}>
+          {Platform.OS === "ios" ? (
+            <BlurView
+              style={StyleSheet.absoluteFillObject}
+              intensity={40}
+              tint={isDark ? "dark" : "light"}
+            />
+          ) : (
+            <View style={[StyleSheet.absoluteFillObject, styles.androidOverlay]} />
           )}
+          <TouchableOpacity
+            style={StyleSheet.absoluteFillObject}
+            onPress={handleClose}
+            activeOpacity={1}
+            accessible={false}
+          />
+        </Animated.View>
+
+        {/* Sidebar */}
+        <Animated.View
+          style={[
+            styles.sidebar,
+            {
+              width: SIDEBAR_WIDTH,
+              backgroundColor: isDark ? Colors.dark.background : Colors.light.background,
+            },
+            sidebarStyle,
+          ]}
         >
           {/* Header */}
           <Animated.View
             entering={FadeIn.delay(50)}
             exiting={FadeOut}
-            className="flex-row justify-between items-center px-6 py-6"
+            style={styles.header}
           >
-            <View className="flex-row items-center justify-center flex-wrap">
-              <View className="w-8 h-8 rounded-lg bg-primary/10 items-center justify-center mb-3">
-                <View className="w-6 h-6 rounded-md bg-primary-dark items-center justify-center shadow-sm shadow-primary">
-                  <View className="w-4 h-4 rounded-md bg-primary items-center justify-center">
-                    <Text className="text-xs font-extrabold text-white ">
-                      D
-                    </Text>
+            <View style={styles.logoContainer}>
+              <View style={styles.logoWrapper}>
+                <View style={[styles.logoOuter, { backgroundColor: isDark ? Colors.primary + '20' : Colors.primary + '10' }]}>
+                  <View style={[styles.logoMiddle, { backgroundColor: Colors.primary }]}>
+                    <View style={[styles.logoInner, { backgroundColor: Colors.primary }]}>
+                      <Text style={styles.logoText}>D</Text>
+                    </View>
                   </View>
                 </View>
               </View>
-              <View className="flex-row">
-                <Text
-                  className={`text-xl font-bold ${isDark ? "text-white" : "text-black"
-                    }`}
-                >
+              <View style={styles.brandContainer}>
+                <Text style={[styles.brandText, { color: isDark ? Colors.dark.text : Colors.light.text }]}>
                   Dream
                 </Text>
-                <Text className="text-xl font-bold text-primary">Space</Text>
+                <Text style={[styles.brandText, { color: Colors.primary }]}>
+                  Space
+                </Text>
               </View>
             </View>
             <TouchableOpacity
-              onPress={onClose}
-              className="p-2 active:opacity-70"
+              onPress={handleClose}
+              style={styles.closeButton}
+              activeOpacity={0.7}
             >
-              <Menu
+              <X
                 size={24}
                 color={isDark ? Colors.dark.text : Colors.light.text}
               />
@@ -152,24 +203,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </Animated.View>
 
           {/* Main Menu */}
-          <ScrollView className="flex-1">
+          <ScrollView style={styles.menuContainer} showsVerticalScrollIndicator={false}>
             {[
-              { icon: <HomeIcon size={22} />, label: "Home", screen: "home" },
-              {
-                icon: <LayoutGrid size={22} />,
-                label: "browse",
-                screen: "categories",
-              },
-              {
-                icon: <Heart size={22} />,
-                label: "Wishlist",
-                screen: "wishlist",
-              },
-              { icon: <User size={22} />, label: "Profile", screen: "profile" },
+              { icon: HomeIcon, label: "Home", screen: "home" },
+              { icon: LayoutGrid, label: "Browse", screen: "categories" },
+              { icon: Heart, label: "Wishlist", screen: "wishlist" },
+              { icon: User, label: "Profile", screen: "profile" },
             ].map((item, index) => (
               <MenuItem
                 key={item.label}
-                icon={item.icon}
+                IconComponent={item.icon}
                 label={item.label}
                 onPress={() => handleNavigate(item.screen)}
                 isDark={isDark}
@@ -177,19 +220,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
               />
             ))}
 
-            <View className="h-px bg-gray-200 dark:bg-gray-700 my-4 mx-6" />
+            <View style={[styles.separator, { backgroundColor: isDark ? Colors.dark.border : Colors.light.border }]} />
 
             {[
-              {
-                icon: <Settings size={22} />,
-                label: "Settings",
-                screen: "settings",
-              },
-              { icon: <HelpCircle size={22} />, label: "Help", screen: "help" },
+              { icon: Settings, label: "Settings", screen: "settings" },
+              { icon: HelpCircle, label: "Help", screen: "help" },
             ].map((item, index) => (
               <MenuItem
                 key={item.label}
-                icon={item.icon}
+                IconComponent={item.icon}
                 label={item.label}
                 onPress={() => handleNavigate(item.screen)}
                 isDark={isDark}
@@ -197,12 +236,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
               />
             ))}
 
-            <View className="h-px bg-gray-200 dark:bg-gray-700 my-4 mx-6" />
+            <View style={[styles.separator, { backgroundColor: isDark ? Colors.dark.border : Colors.light.border }]} />
 
             <MenuItem
-              icon={<LogOut size={22} />}
+              IconComponent={LogOut}
               label="Logout"
-              onPress={() => { }}
+              onPress={() => {
+                // Handle logout logic here
+                console.log("Logout pressed");
+              }}
               isDark={isDark}
               index={6}
               isDestructive
@@ -213,36 +255,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <Animated.View
             entering={FadeIn.delay(200)}
             exiting={FadeOut}
-            className="px-6 py-4"
+            style={styles.footer}
           >
             <Text
-              className={clsx(
-                "text-sm text-center",
-                isDark
-                  ? "text-dark-secondary-text"
-                  : "text-light-secondary-text"
-              )}
+              style={[
+                styles.versionText,
+                { color: isDark ? Colors.dark.secondaryText : Colors.light.secondaryText }
+              ]}
             >
               Version 1.0.0
             </Text>
           </Animated.View>
-        </Animated.View>
-
-        <Animated.View style={[StyleSheet.absoluteFill, blurIntensity]}>
-          {Platform.OS === "ios" ? (
-            <BlurView
-              style={StyleSheet.absoluteFill}
-              intensity={40}
-              tint={isDark ? "dark" : "light"}
-            />
-          ) : (
-            <View className="flex-1 bg-black/50" />
-          )}
-          <TouchableOpacity
-            style={StyleSheet.absoluteFill}
-            onPress={onClose}
-            activeOpacity={1}
-          />
         </Animated.View>
       </View>
     </Modal>
@@ -250,11 +273,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 };
 
 interface MenuItemProps {
-  icon: React.ReactElement<{
-    color?: string;
-    size?: number;
-    stroke?: string | number;
-  }>;
+  IconComponent: React.ComponentType<any>;
   label: string;
   onPress: () => void;
   isDark: boolean;
@@ -263,7 +282,7 @@ interface MenuItemProps {
 }
 
 const MenuItem: React.FC<MenuItemProps> = ({
-  icon,
+  IconComponent,
   label,
   onPress,
   isDark,
@@ -276,24 +295,36 @@ const MenuItem: React.FC<MenuItemProps> = ({
       ? Colors.dark.text
       : Colors.light.text;
 
+  const backgroundColor = isDestructive
+    ? isDark
+      ? Colors.common.error + '20'
+      : Colors.common.error + '10'
+    : 'transparent';
+
   return (
     <Animated.View entering={FadeIn.delay(100 + index * 30)} exiting={FadeOut}>
       <TouchableOpacity
         onPress={onPress}
-        className={clsx(
-          "flex-row items-center py-3 px-6 mx-4 rounded-xl active:opacity-70",
-          isDestructive && (isDark ? "bg-dark-error/10" : "bg-light-error/10")
-        )}
+        style={[
+          styles.menuItem,
+          { backgroundColor },
+        ]}
+        activeOpacity={0.7}
       >
-        <View className="w-8 h-8 items-center justify-center">
-          {React.cloneElement(icon, { color: iconColor, size: 22 })}
+        <View style={styles.menuIconContainer}>
+          <IconComponent color={iconColor} size={22} />
         </View>
         <Text
-          className={clsx(
-            "ml-4 font-semibold text-base",
-            isDark ? "text-dark-text" : "text-light-text",
-            isDestructive && "text-error"
-          )}
+          style={[
+            styles.menuLabel,
+            {
+              color: isDestructive
+                ? Colors.common.error
+                : isDark
+                  ? Colors.dark.text
+                  : Colors.light.text,
+            },
+          ]}
         >
           {label}
         </Text>
@@ -301,5 +332,121 @@ const MenuItem: React.FC<MenuItemProps> = ({
     </Animated.View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    flexDirection: 'row',
+    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight || 0 : 0,
+  },
+  sidebar: {
+    height: '100%',
+    elevation: Platform.OS === 'android' ? 16 : 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 2, height: 0 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    zIndex: Platform.OS === 'android' ? 1000 : 1000,
+    borderTopRightRadius: Platform.OS === 'android' ? 16 : 0,
+    borderBottomRightRadius: Platform.OS === 'android' ? 16 : 0,
+  },
+  androidOverlay: {
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    zIndex: 999,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    paddingVertical: 20,
+    paddingTop: Platform.OS === 'ios' ? 60 : 20,
+  },
+  logoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  logoWrapper: {
+    marginRight: 12,
+  },
+  logoOuter: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoMiddle: {
+    width: 24,
+    height: 24,
+    borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  logoInner: {
+    width: 16,
+    height: 16,
+    borderRadius: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: 'white',
+  },
+  brandContainer: {
+    flexDirection: 'row',
+  },
+  brandText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  closeButton: {
+    padding: 8,
+  },
+  menuContainer: {
+    flex: 1,
+    paddingHorizontal: 16,
+  },
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    marginVertical: 2,
+    borderRadius: 12,
+  },
+  menuIconContainer: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  menuLabel: {
+    marginLeft: 16,
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  separator: {
+    height: 1,
+    marginHorizontal: 16,
+    marginVertical: 16,
+  },
+  footer: {
+    paddingHorizontal: 24,
+    paddingVertical: 16,
+    paddingBottom: Platform.OS === 'ios' ? 34 : 16,
+  },
+  versionText: {
+    fontSize: 14,
+    textAlign: 'center',
+  },
+});
 
 export default Sidebar;

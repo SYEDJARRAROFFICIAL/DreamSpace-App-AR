@@ -36,7 +36,7 @@ const ProductCardSkeleton = () => {
     <View
       className={`
         rounded-xl overflow-hidden m-1 border
-        ${isDark ? "bg-dark-card border-dark-border" : "bg-light-card border-light-border shadow-lg"}
+        ${isDark ? "bg-dark-card border-dark-border" : "bg-light-card border-light-border"}
       `}
       style={{ width: CARD_WIDTH }}
     >
@@ -57,39 +57,34 @@ const ProductCardSkeleton = () => {
 
       {/* Image skeleton */}
       <View
-        className={`w-full aspect-square ${
-          isDark ? "bg-dark-border/50" : "bg-light-border/30"
-        }`}
+        className={`w-full aspect-square ${isDark ? "bg-dark-border/50" : "bg-light-border/30"
+          }`}
       />
 
       {/* Content skeleton */}
       <View className="p-3">
         {/* Title skeleton */}
         <View
-          className={`h-6 rounded mb-3 ${
-            isDark ? "bg-dark-border/50" : "bg-light-border/30"
-          }`}
+          className={`h-6 rounded mb-3 ${isDark ? "bg-dark-border/50" : "bg-light-border/30"
+            }`}
         />
 
         {/* Rating & price skeleton */}
         <View className="flex-row justify-between items-center mb-4">
           <View
-            className={`w-10 h-4 rounded ${
-              isDark ? "bg-dark-border/50" : "bg-light-border/30"
-            }`}
+            className={`w-10 h-4 rounded ${isDark ? "bg-dark-border/50" : "bg-light-border/30"
+              }`}
           />
           <View
-            className={`w-16 h-5 rounded ${
-              isDark ? "bg-dark-border/50" : "bg-light-border/30"
-            }`}
+            className={`w-16 h-5 rounded ${isDark ? "bg-dark-border/50" : "bg-light-border/30"
+              }`}
           />
         </View>
 
         {/* Button skeleton */}
         <View
-          className={`w-full h-10 rounded-lg ${
-            isDark ? "bg-dark-border/50" : "bg-light-border/30"
-          }`}
+          className={`w-full h-10 rounded-lg ${isDark ? "bg-dark-border/50" : "bg-light-border/30"
+            }`}
         />
       </View>
     </View>

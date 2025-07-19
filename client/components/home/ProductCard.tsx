@@ -1,13 +1,13 @@
 import React from "react";
-import {View, Text, Image, TouchableOpacity, Dimensions} from "react-native";
-import {Star, Heart, Scale} from "lucide-react-native";
-import {useTheme} from "../../context/ThemeContext";
+import { View, Text, Image, TouchableOpacity, Dimensions } from "react-native";
+import { Star, Heart, Scale } from "lucide-react-native";
+import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
-import {Product} from "../../types";
+import { Product } from "../../types";
 import Badge from "../ui/Badge";
 import clsx from "clsx";
-import {useCart} from "@/context/CartContext";
-import {useWishlist} from "@/context/WishlistContext";
+import { useCart } from "@/context/CartContext";
+import { useWishlist } from "@/context/WishlistContext";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -19,7 +19,7 @@ import Animated, {
 
 const AnimatedHeart = Animated.createAnimatedComponent(Heart);
 
-const {width} = Dimensions.get("window");
+const { width } = Dimensions.get("window");
 const CARD_WIDTH = (width - 32) / 2 - 8;
 
 interface ProductCardProps {
@@ -35,15 +35,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   className,
   loading = false, // Default to false
 }) => {
-  const {isDark} = useTheme();
-  const {addToCart} = useCart();
-  const {toggleWishlist, isInWishlist} = useWishlist();
+  const { isDark } = useTheme();
+  const { addToCart } = useCart();
+  const { toggleWishlist, isInWishlist } = useWishlist();
   const scale = useSharedValue(1);
   const heartScale = useSharedValue(1);
-  
+
   // Shimmer animation for skeleton
   const shimmer = useSharedValue(-CARD_WIDTH);
-  
+
   React.useEffect(() => {
     if (loading) {
       shimmer.value = withRepeat(
@@ -63,7 +63,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   const handleAddToCart = () => {
     if (loading || !product) return;
-    addToCart(product,1);
+    addToCart(product, 1);
     scale.value = withSpring(0.95, {}, () => (scale.value = withSpring(1)));
   };
 
@@ -78,11 +78,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   };
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{scale: scale.value}],
+    transform: [{ scale: scale.value }],
   }));
 
   const heartStyle = useAnimatedStyle(() => ({
-    transform: [{scale: heartScale.value}],
+    transform: [{ scale: heartScale.value }],
   }));
 
   // Skeleton Loading State
@@ -93,7 +93,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           "rounded-xl overflow-hidden m-1 border",
           isDark
             ? "bg-dark-card border-dark-border"
-            : "bg-light-card border-light-border shadow-lg"
+            : "bg-light-card border-light-border"
         )}
         style={{ width: CARD_WIDTH }}
       >
@@ -114,39 +114,34 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         {/* Image skeleton */}
         <View
-          className={`w-full aspect-square ${
-            isDark ? "bg-dark-border/50" : "bg-light-border/30"
-          }`}
+          className={`w-full aspect-square ${isDark ? "bg-dark-border/50" : "bg-light-border/30"
+            }`}
         />
 
         {/* Content skeleton */}
         <View className="p-3">
           {/* Title skeleton */}
           <View
-            className={`h-6 rounded mb-3 ${
-              isDark ? "bg-dark-border/50" : "bg-light-border/30"
-            }`}
+            className={`h-6 rounded mb-3 ${isDark ? "bg-dark-border/50" : "bg-light-border/30"
+              }`}
           />
 
           {/* Rating & price skeleton */}
           <View className="flex-row justify-between items-center mb-4">
             <View
-              className={`w-10 h-4 rounded ${
-                isDark ? "bg-dark-border/50" : "bg-light-border/30"
-              }`}
+              className={`w-10 h-4 rounded ${isDark ? "bg-dark-border/50" : "bg-light-border/30"
+                }`}
             />
             <View
-              className={`w-16 h-5 rounded ${
-                isDark ? "bg-dark-border/50" : "bg-light-border/30"
-              }`}
+              className={`w-16 h-5 rounded ${isDark ? "bg-dark-border/50" : "bg-light-border/30"
+                }`}
             />
           </View>
 
           {/* Button skeleton */}
           <View
-            className={`w-full h-10 rounded-lg ${
-              isDark ? "bg-dark-border/50" : "bg-light-border/30"
-            }`}
+            className={`w-full h-10 rounded-lg ${isDark ? "bg-dark-border/50" : "bg-light-border/30"
+              }`}
           />
         </View>
       </View>
@@ -162,11 +157,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           "transition-transform duration-100 active:scale-95",
           isDark
             ? "bg-dark-card border-dark-border"
-            : "bg-light-card border-light-border shadow-lg shadow-light-border/10"
+            : "bg-light-card border-light-border"
         )}
         onPress={() => onPress?.(product!)}
         activeOpacity={0.9}
-        style={{width: CARD_WIDTH}}
+        style={{ width: CARD_WIDTH }}
       >
         {/* Image Container */}
         <View className="w-full aspect-square relative bg-light-secondary/10">

@@ -17,6 +17,7 @@ import Colors from "../../constants/Colors";
 import Header from "../../components/layout/Header";
 import Sidebar from "../../components/layout/Sidebar";
 import { useAuthStore } from "@/store/authStore";
+import { useAddressStore } from "@/store/addressStore";
 
 export default function ProfileScreen() {
   const { isDark } = useTheme();
@@ -41,6 +42,7 @@ export default function ProfileScreen() {
 
   const handleLogout = async () => {
     await logout();
+    useAddressStore.getState().clearAddresses();
     router.push("/(auth)/login");
   };
 

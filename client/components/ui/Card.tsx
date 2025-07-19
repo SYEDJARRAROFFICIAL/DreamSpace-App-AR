@@ -27,18 +27,22 @@ export const Card: React.FC<CardProps> = ({
 
   const cardClasses = clsx(
     "rounded-xl p-4",
-    isDark
-      ? "bg-dark-card shadow-[0_2px_6px_rgba(0,0,0,0.3)]"
-      : "bg-light-card shadow-[0_2px_6px_rgba(0,0,0,0.1)]"
+    isDark ? "bg-dark-card" : "bg-light-card"
   );
 
-  const androidElevation = { elevation };
+  const shadowStyle = {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: isDark ? 0.3 : 0.1,
+    shadowRadius: 6,
+    elevation: elevation || 2,
+  };
 
   if (onPress) {
     return (
       <TouchableOpacity
         className={cardClasses}
-        style={[androidElevation, style]}
+        style={[shadowStyle, style]}
         onPress={onPress}
         activeOpacity={0.9}
         {...rest}
@@ -49,7 +53,7 @@ export const Card: React.FC<CardProps> = ({
   }
 
   return (
-    <View className={cardClasses} style={[androidElevation, style]}>
+    <View className={cardClasses} style={[shadowStyle, style]}>
       {children}
     </View>
   );

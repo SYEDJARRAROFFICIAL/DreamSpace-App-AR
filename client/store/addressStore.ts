@@ -32,6 +32,7 @@ type AddressState = {
   editAddress: (id: string, updatedData: Partial<Address>) => Promise<{ success: boolean; error?: string }>;
   removeAddress: (id: string) => Promise<{ success: boolean; error?: string }>;
   makeDefault: (id: string) => Promise<{ success: boolean; error?: string }>;
+  clearAddresses: () => void;
 };
 
 export const useAddressStore = create<AddressState>()(
@@ -105,6 +106,7 @@ export const useAddressStore = create<AddressState>()(
           return { success: false, error: error.message };
         }
       },
+      clearAddresses: () => set({ addresses: [], isLoading: false, error: null}),
     }),
     {
       name: "address-store",
@@ -113,3 +115,4 @@ export const useAddressStore = create<AddressState>()(
     }
   )
 );
+
