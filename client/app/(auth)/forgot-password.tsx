@@ -27,6 +27,8 @@ import Animated, {
 import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
 import { useAuthStore } from "@/store/authStore";
+import DialogBox from "../../components/ui/DialogBox";
+import type { DialogAction } from "../../components/ui/DialogBox";
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -36,6 +38,18 @@ export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState("");
   const { isLoading, forgotPassword } = useAuthStore();
+  const [showDialog, setShowDialog] = useState(false);
+  const [dialogContent, setDialogContent] = useState<{
+    title: string;
+    description: string;
+    onClose: () => void;
+    actions: DialogAction[];
+  }>({
+    title: '',
+    description: '',
+    onClose: () => setShowDialog(false),
+    actions: [{ label: 'Close', onPress: () => setShowDialog(false), variant: 'primary' }],
+  });
 
   // Animation values
   const emailFocus = useSharedValue(0);
@@ -70,15 +84,31 @@ export default function ForgotPasswordScreen() {
     }
     const result = await forgotPassword(email);
     if (result.error) {
-      Alert.alert("Error", result.error);
+      setDialogContent({
+        title: 'Error',
+        description: result.error,
+        onClose: () => setShowDialog(false),
+        actions: [{ label: 'Close', onPress: () => setShowDialog(false), variant: 'primary' }],
+      });
+      setShowDialog(true);
       return;
     }
     useAuthStore.setState({ resetEmail: email });
-    Alert.alert(
-      "Reset Email Sent",
-      "Check your inbox for further instructions"
-    );
-    router.push("/(auth)/reset-otp-verification");
+    setDialogContent({
+      title: 'Reset Email Sent',
+      description: "Check your inbox for further instructions",
+      onClose: () => {
+        setShowDialog(false);
+        router.push("/(auth)/reset-otp-verification");
+      },
+      actions: [{
+        label: 'Continue', onPress: () => {
+          setShowDialog(false);
+          router.push("/(auth)/reset-otp-verification");
+        }, variant: 'primary'
+      }],
+    });
+    setShowDialog(true);
   };
 
   const goBack = () => router.back();
@@ -238,6 +268,14 @@ export default function ForgotPasswordScreen() {
           </Animated.Text>
         </Animated.View>
       </ScrollView>
+      {/* DialogBox for success/error */}
+      <DialogBox
+        visible={showDialog}
+        title={dialogContent.title}
+        description={dialogContent.description}
+        onClose={dialogContent.onClose}
+        actions={dialogContent.actions}
+      />
     </KeyboardAvoidingView>
   );
 }

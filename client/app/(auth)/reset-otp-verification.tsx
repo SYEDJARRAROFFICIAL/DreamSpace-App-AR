@@ -26,6 +26,8 @@ import Animated, {
 import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
 import { useAuthStore } from "@/store/authStore";
+import DialogBox from "../../components/ui/DialogBox";
+import ConfirmDialog from "../../components/ui/ConfirmDialog";
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -37,11 +39,76 @@ export default function ResetOtpVerificationScreen() {
   const [error, setError] = useState("");
   const inputs = useRef<(TextInput | null)[]>([]);
   const buttonScale = useSharedValue(1);
-  const { resetEmail, verifyResetOTP } = useAuthStore();
+  const { resetEmail, verifyResetOTP, resendResetOTP } = useAuthStore();
+  const [showDialog, setShowDialog] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   // Animation values
   const otpFocus = useSharedValue(new Array(6).fill(0));
   const errorShake = useSharedValue(0);
+
+  // Declare each animated style hook at the top level (never in a loop or array initializer)
+  const inputFocusStyle0 = useAnimatedStyle(() => ({
+    borderColor: interpolateColor(
+      otpFocus.value[0],
+      [0, 1],
+      [isDark ? Colors.dark.border : Colors.light.border, Colors.primary]
+    ),
+    transform: [{ translateX: errorShake.value * 5 }],
+  }));
+  const inputFocusStyle1 = useAnimatedStyle(() => ({
+    borderColor: interpolateColor(
+      otpFocus.value[1],
+      [0, 1],
+      [isDark ? Colors.dark.border : Colors.light.border, Colors.primary]
+    ),
+    transform: [{ translateX: errorShake.value * 5 }],
+  }));
+  const inputFocusStyle2 = useAnimatedStyle(() => ({
+    borderColor: interpolateColor(
+      otpFocus.value[2],
+      [0, 1],
+      [isDark ? Colors.dark.border : Colors.light.border, Colors.primary]
+    ),
+    transform: [{ translateX: errorShake.value * 5 }],
+  }));
+  const inputFocusStyle3 = useAnimatedStyle(() => ({
+    borderColor: interpolateColor(
+      otpFocus.value[3],
+      [0, 1],
+      [isDark ? Colors.dark.border : Colors.light.border, Colors.primary]
+    ),
+    transform: [{ translateX: errorShake.value * 5 }],
+  }));
+  const inputFocusStyle4 = useAnimatedStyle(() => ({
+    borderColor: interpolateColor(
+      otpFocus.value[4],
+      [0, 1],
+      [isDark ? Colors.dark.border : Colors.light.border, Colors.primary]
+    ),
+    transform: [{ translateX: errorShake.value * 5 }],
+  }));
+  const inputFocusStyle5 = useAnimatedStyle(() => ({
+    borderColor: interpolateColor(
+      otpFocus.value[5],
+      [0, 1],
+      [isDark ? Colors.dark.border : Colors.light.border, Colors.primary]
+    ),
+    transform: [{ translateX: errorShake.value * 5 }],
+  }));
+
+  const errorShakeStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: errorShake.value * 5 }],
+  }));
+
+  const inputFocusStyles = [
+    inputFocusStyle0,
+    inputFocusStyle1,
+    inputFocusStyle2,
+    inputFocusStyle3,
+    inputFocusStyle4,
+    inputFocusStyle5,
+  ];
 
   useEffect(() => {
     if (!resetEmail) {
@@ -73,16 +140,6 @@ export default function ResetOtpVerificationScreen() {
     }
   };
 
-  const focusStyle = (index: number) =>
-    useAnimatedStyle(() => ({
-      borderColor: interpolateColor(
-        otpFocus.value[index],
-        [0, 1],
-        [isDark ? Colors.dark.border : Colors.light.border, Colors.primary]
-      ),
-      transform: [{ translateX: errorShake.value * 5 }],
-    }));
-
   const validateOTP = () => {
     if (otp.some((digit) => digit === "")) {
       setError("Please enter complete verification code");
@@ -90,6 +147,18 @@ export default function ResetOtpVerificationScreen() {
     }
     return true;
   };
+
+  const handleResendCode = async () => {
+
+    console.log("Resending OTP for email:", resetEmail);
+
+    const res = await resendResetOTP(resetEmail || "");
+    if (!res.success) {
+      setError(res.error || "Failed to resend OTP. Please try again.");
+      return;
+    }
+    setShowDialog(true);
+  }
 
   const handleSubmit = async () => {
     if (!validateOTP()) {
@@ -186,45 +255,41 @@ export default function ResetOtpVerificationScreen() {
 
           {/* OTP Inputs */}
           <View className="flex-row justify-between mb-6">
-            {otp.map((_, index) => {
-              const inputFocusStyle = focusStyle(index);
-              return (
-                <Animated.View
-                  key={index}
-                  style={inputFocusStyle}
-                  className={`w-14 h-14 rounded-xl border items-center justify-center ${isDark ? "bg-dark-background" : "bg-light-background"
+            {otp.map((_, index) => (
+              <Animated.View
+                key={index}
+                style={inputFocusStyles[index]}
+                className={`w-14 h-14 rounded-xl border items-center justify-center ${isDark ? "bg-dark-background" : "bg-light-background"
+                  }`}
+              >
+                <TextInput
+                  ref={(ref) => { inputs.current[index] = ref; }}
+                  className={`text-3xl text-center ${isDark ? "text-dark-text" : "text-light-text"
                     }`}
-                >
-                  <TextInput
-                    ref={(ref) => { inputs.current[index] = ref; }}
-                    className={`text-3xl text-center ${isDark ? "text-dark-text" : "text-light-text"
-                      }`}
-                    keyboardType="number-pad"
-                    maxLength={1}
-                    value={otp[index]}
-                    onChangeText={(text) => handleChange(text, index)}
-                    onKeyPress={(e) => handleKeyPress(e, index)}
-                    onFocus={() => {
-                      otpFocus.value = otpFocus.value.map((_, i) =>
-                        i === index ? 1 : 0
-                      );
-                    }}
-                    onBlur={() => {
-                      otpFocus.value = otpFocus.value.map(() => 0);
-                    }}
-                    selectTextOnFocus
-                  />
-                </Animated.View>
-              );
-            })}
+                  keyboardType="number-pad"
+                  maxLength={1}
+                  value={otp[index]}
+                  onChangeText={(text) => handleChange(text, index)}
+                  onKeyPress={(e) => handleKeyPress(e, index)}
+                  onFocus={() => {
+                    otpFocus.value = otpFocus.value.map((_, i) =>
+                      i === index ? 1 : 0
+                    );
+                  }}
+                  onBlur={() => {
+                    otpFocus.value = otpFocus.value.map(() => 0);
+                  }}
+                  selectTextOnFocus
+                />
+              </Animated.View>
+            ))}
           </View>
 
+          {/* Error message */}
           {error && (
             <Animated.Text
               className="text-center text-common-error text-sm mb-4"
-              style={useAnimatedStyle(() => ({
-                transform: [{ translateX: errorShake.value * 5 }],
-              }))}
+              style={errorShakeStyle}
             >
               {error}
             </Animated.Text>
@@ -247,9 +312,7 @@ export default function ResetOtpVerificationScreen() {
 
           <TouchableOpacity
             className="mt-6 items-center"
-            onPress={() => {
-              /* Add resend logic here */
-            }}
+            onPress={() => { setShowConfirm(true); }}
           >
             <Text className={`text-primary text-md font-semibold`}>
               Resend Code
@@ -257,6 +320,29 @@ export default function ResetOtpVerificationScreen() {
           </TouchableOpacity>
         </Animated.View>
       </ScrollView>
+      {/* DialogBox for OTP resent success */}
+      <DialogBox
+        visible={showDialog}
+        title="OTP Resent"
+        description="OTP resent successfully! Please check your email."
+        onClose={() => setShowDialog(false)}
+        actions={[{ label: "Close", onPress: () => setShowDialog(false), variant: "primary" }]}
+      />
+      {/* ConfirmDialog for resend confirmation */}
+      <ConfirmDialog
+        visible={showConfirm}
+        title="Resend OTP Code?"
+        description={`Are you sure you want to resend the OTP to ${resetEmail}?`}
+        iconType="default"
+        confirmLabel="Resend"
+        cancelLabel="Cancel"
+        onConfirm={async () => {
+          setShowConfirm(false);
+          await handleResendCode();
+        }}
+        onCancel={() => setShowConfirm(false)}
+        loading={false}
+      />
     </KeyboardAvoidingView>
   );
 }

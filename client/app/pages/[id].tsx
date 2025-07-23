@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   View,
   Text,
@@ -8,7 +8,10 @@ import {
   Dimensions,
   Animated,
   Easing,
-  Alert
+  Alert,
+  StatusBar,
+  Platform,
+  Modal
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import {
@@ -18,12 +21,18 @@ import {
   Minus,
   Plus,
   ShoppingCart,
-  Share,
+  Eye,
+  Shield,
+  Truck,
+  RotateCcw,
+  Box,
+  X
 } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
 import Button from "../../components/ui/Button";
 import { useCart } from "../../context/CartContext";
+import { useWishlist } from "../../context/WishlistContext";
 import { useProductStore } from "@/store/productStore";
 
 const { width } = Dimensions.get("window");
@@ -31,17 +40,38 @@ const { width } = Dimensions.get("window");
 export default function ProductScreen() {
   const { isDark } = useTheme();
   const { addToCart } = useCart();
+  const { toggleWishlist, isInWishlist } = useWishlist();
   const [quantity, setQuantity] = useState<number>(1);
-  const [isFavorite, setIsFavorite] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [isFullScreenVisible, setIsFullScreenVisible] = useState(false);
   const { products } = useProductStore();
 
-  const favoriteScale = new Animated.Value(1);
-  const addToCartOpacity = new Animated.Value(1);
+  // Enhanced animations
+  const favoriteScale = useRef(new Animated.Value(1)).current;
+  const addToCartOpacity = useRef(new Animated.Value(1)).current;
+  const arButtonScale = useRef(new Animated.Value(1)).current;
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const imageScrollViewRef = useRef<ScrollView>(null);
+  const scrollX = useRef(new Animated.Value(0)).current;
+
+  // Parallax and reveal animations
+  useEffect(() => {
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 800,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, []);
 
   const params = useLocalSearchParams();
   const productId = params.id as string;
   const product = products.find((p) => p._id === productId);
+
+  // Check if product is in wishlist
+  const isFavorite = product ? isInWishlist(product._id) : false;
 
   if (!product) {
     return (
@@ -56,8 +86,39 @@ export default function ProductScreen() {
     );
   }
 
+  const handleViewInAR = () => {
+    // Animate AR button
+    Animated.sequence([
+      Animated.timing(arButtonScale, {
+        toValue: 0.95,
+        duration: 100,
+        useNativeDriver: true
+      }),
+      Animated.timing(arButtonScale, {
+        toValue: 1,
+        duration: 150,
+        easing: Easing.bounce,
+        useNativeDriver: true
+      })
+    ]).start();
+
+    // AR functionality placeholder
+    Alert.alert(
+      "🥽 AR Experience",
+      `View ${product.name} in your space using augmented reality!`,
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Launch AR", onPress: () => console.log("Launching AR...") }
+      ]
+    );
+  };
+
   const handleFavoritePress = () => {
-    setIsFavorite(!isFavorite);
+    if (!product) return;
+
+    toggleWishlist(product);
+
+    // Animate the favorite button
     Animated.sequence([
       Animated.timing(favoriteScale, {
         toValue: 1.2,
@@ -120,24 +181,40 @@ export default function ProductScreen() {
     }
   };
 
-  const handleShare = () => {
-    // Placeholder for share functionality
-    Alert.alert("Share Product", `Share ${product.name} with friends!`);
+  const handleImagePress = () => {
+    setIsFullScreenVisible(true);
+  };
+
+  const closeFullScreen = () => {
+    setIsFullScreenVisible(false);
+  };
+
+  const handleDotPress = (index: number) => {
+    imageScrollViewRef.current?.scrollTo({ x: index * width, animated: true });
   };
 
   return (
-    <View className={`flex-1 ${isDark ? "bg-dark-background" : "bg-light-background"}`}>
-      {/* Floating Header */}
-      <View className="absolute top-12 left-4 right-4 z-10 flex-row justify-between">
+    <Animated.View
+      style={{ flex: 1, opacity: fadeAnim }}
+      className={`${isDark ? "bg-dark-background" : "bg-light-background"}`}
+    >
+      <StatusBar
+        barStyle={isDark ? "light-content" : "dark-content"}
+        backgroundColor="transparent"
+        translucent={true}
+      />
+
+      {/* Enhanced Floating Header */}
+      <View className="absolute top-12 left-6 right-6 z-20 flex-row justify-between items-center">
         <TouchableOpacity
-          className={`w-10 h-10 rounded-full items-center justify-center ${isDark ? "bg-dark-card/90" : "bg-light-card/90"
+          className={`w-12 h-12 rounded-2xl items-center justify-center ${isDark ? "bg-dark-card/95" : "bg-light-card/95"
             }`}
           style={{
             shadowColor: '#000',
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.15,
-            shadowRadius: 4,
-            elevation: 4,
+            shadowOffset: { width: 0, height: 4 },
+            shadowOpacity: 0.25,
+            shadowRadius: 8,
+            elevation: 8,
           }}
           onPress={() => router.back()}
         >
@@ -147,47 +224,46 @@ export default function ProductScreen() {
           />
         </TouchableOpacity>
 
-        <View className="flex-row">
-          <TouchableOpacity
-            className={`w-10 h-10 rounded-full items-center justify-center mx-2 ${isDark ? "bg-dark-card/90" : "bg-light-card/90"
-              }`}
-            style={{
-              shadowColor: '#000',
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.15,
-              shadowRadius: 4,
-              elevation: 4,
-            }}
-            onPress={handleShare}
-          >
-            <Share
-              size={20}
-              color={isDark ? Colors.dark.text : Colors.light.text}
-            />
-          </TouchableOpacity>
+        <View className="flex-row space-x-4">
+          {/* AR Button */}
+          {product.isAR && (
+            <Animated.View style={{ transform: [{ scale: arButtonScale }] }}>
+              <TouchableOpacity
+                className="w-12 h-12 rounded-2xl items-center mr-2 justify-center bg-purple-500"
+                style={{
+                  shadowColor: '#8b5cf6',
+                  shadowOffset: { width: 0, height: 4 },
+                  shadowOpacity: 0.4,
+                  shadowRadius: 8,
+                  elevation: 8,
+                }}
+                onPress={handleViewInAR}
+              >
+                <Box
+                  size={22}
+                  color={Colors.common.white}
+                />
+              </TouchableOpacity>
+            </Animated.View>
+          )}
 
+          {/* Favorite Button */}
           <TouchableOpacity
-            className={`w-10 h-10 rounded-full items-center justify-center ${isDark ? "bg-dark-card/90" : "bg-light-card/90"
+            className={`w-12 h-12 rounded-2xl items-center justify-center ${isDark ? "bg-dark-card/95" : "bg-light-card/95"
               }`}
             style={{
               shadowColor: '#000',
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.15,
-              shadowRadius: 4,
-              elevation: 4,
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.25,
+              shadowRadius: 8,
+              elevation: 8,
             }}
             onPress={handleFavoritePress}
           >
             <Animated.View style={{ transform: [{ scale: favoriteScale }] }}>
               <Heart
-                size={20}
-                color={
-                  isFavorite
-                    ? Colors.common.error
-                    : isDark
-                      ? Colors.dark.text
-                      : Colors.light.text
-                }
+                size={22}
+                color={isFavorite ? Colors.common.error : (isDark ? Colors.dark.text : Colors.light.text)}
                 fill={isFavorite ? Colors.common.error : "none"}
               />
             </Animated.View>
@@ -195,105 +271,268 @@ export default function ProductScreen() {
         </View>
       </View>
 
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        {/* Product Image with Parallax Effect */}
-        <View className="overflow-hidden rounded-b-3xl"
+      <Animated.ScrollView
+        className="flex-1"
+        showsVerticalScrollIndicator={false}
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+          { useNativeDriver: false }
+        )}
+        scrollEventThrottle={16}
+      >
+        {/* Enhanced Product Image with Parallax */}
+        <Animated.View
+          className="overflow-hidden"
           style={{
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.2,
-            shadowRadius: 8,
-            elevation: 8,
+            transform: [
+              {
+                translateY: scrollY.interpolate({
+                  inputRange: [0, 300],
+                  outputRange: [0, -50],
+                  extrapolate: 'clamp',
+                }),
+              },
+            ],
           }}
         >
-          <Image
-            source={{ uri: product.images[0].url }}
-            className="w-full h-96"
-            resizeMode="cover"
-          />
+          <View className="relative">
+            {/* Horizontal ScrollView for images */}
+            <ScrollView
+              ref={imageScrollViewRef}
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              onScroll={Animated.event(
+                [{ nativeEvent: { contentOffset: { x: scrollX } } }],
+                { useNativeDriver: false }
+              )}
+              onMomentumScrollEnd={(event) => {
+                const newIndex = Math.round(
+                  event.nativeEvent.contentOffset.x / width
+                );
+                setSelectedImageIndex(newIndex);
+              }}
+              scrollEventThrottle={16}
+              style={{ width }}
+            >
+              {product.images.map((img, idx) => (
+                <TouchableOpacity
+                  key={idx}
+                  onPress={handleImagePress}
+                  activeOpacity={0.9}
+                  style={{ width }}
+                >
+                  <Image
+                    source={{ uri: img.url }}
+                    className="w-full h-96"
+                    resizeMode="cover"
+                  />
+                  {/* Tap to zoom indicator */}
+                  <Animated.View
+                    className="absolute top-4 right-4 bg-black/50 px-3 py-2 rounded-full flex-row items-center"
+                    style={{
+                      opacity: fadeAnim.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [0, 0.8],
+                      }),
+                    }}
+                  >
+                    <Eye size={16} color="white" />
+                    <Text className="text-white text-xs font-medium ml-2">Tap to zoom</Text>
+                  </Animated.View>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+
+            {/* Premium Gradient Overlay */}
+            <View
+              className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/20"
+            />
+
+            {/* Image Indicators */}
+            {product.images.length > 1 && (
+              <View className="absolute bottom-6 left-0 right-0 flex-row justify-center items-center">
+                {product.images.map((_, index) => {
+                  const inputRange = [
+                    (index - 1) * width,
+                    index * width,
+                    (index + 1) * width,
+                  ];
+
+                  const dotWidth = scrollX.interpolate({
+                    inputRange,
+                    outputRange: [10, 24, 10], // active dot becomes a pill
+                    extrapolate: "clamp",
+                  });
+
+                  const opacity = scrollX.interpolate({
+                    inputRange,
+                    outputRange: [0.6, 1, 0.6],
+                    extrapolate: "clamp",
+                  });
+
+                  return (
+                    <TouchableOpacity
+                      key={index}
+                      onPress={() => handleDotPress(index)}
+                      activeOpacity={0.8}
+                      hitSlop={{ top: 10, bottom: 10, left: 5, right: 5 }}
+                    >
+                      <Animated.View
+                        style={{
+                          width: dotWidth,
+                          height: 10,
+                          borderRadius: 5,
+                          backgroundColor: Colors.common.white,
+                          opacity,
+                          marginHorizontal: 4,
+                        }}
+                      />
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            )}
+          </View>
+        </Animated.View>
+
+        {/* Premium Features Banner */}
+        <View className="px-6 py-4">
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ paddingHorizontal: 8 }}
+            className="flex-row"
+          >
+            <View className={`flex-row items-center px-4 py-3 mr-3 rounded-full ${isDark ? 'bg-dark-card' : 'bg-light-card'
+              }`}
+              style={{
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.1,
+                shadowRadius: 4,
+                elevation: 3,
+              }}>
+              <Shield size={18} color={Colors.common.success} />
+              <Text className={`text-sm font-semibold ml-2 ${isDark ? 'text-dark-text' : 'text-light-text'
+                }`}>
+                Quality Assured
+              </Text>
+            </View>
+
+            <View className={`flex-row items-center px-4 py-3 mr-3 rounded-full ${isDark ? 'bg-dark-card' : 'bg-light-card'
+              }`}
+              style={{
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.1,
+                shadowRadius: 4,
+                elevation: 3,
+              }}>
+              <Truck size={18} color={Colors.common.info} />
+              <Text className={`text-sm font-semibold ml-2 ${isDark ? 'text-dark-text' : 'text-light-text'
+                }`}>
+                Fast Delivery
+              </Text>
+            </View>
+
+            <View className={`flex-row items-center px-4 py-3 rounded-full ${isDark ? 'bg-dark-card' : 'bg-light-card'
+              }`}
+              style={{
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.1,
+                shadowRadius: 4,
+                elevation: 3,
+              }}>
+              <RotateCcw size={18} color={Colors.common.warning} />
+              <Text className={`text-sm font-semibold ml-2 ${isDark ? 'text-dark-text' : 'text-light-text'
+                }`}>
+                Easy Returns
+              </Text>
+            </View>
+          </ScrollView>
         </View>
 
-        {/* Product Info Card */}
+        {/* Enhanced Product Info Card */}
         <View
-          className={`-mt-8 p-6 rounded-t-3xl ${isDark ? "bg-dark-card" : "bg-light-card"
+          className={`mx-6 mb-4 p-6 rounded-3xl ${isDark ? "bg-dark-card" : "bg-light-card"
             }`}
           style={{
             shadowColor: '#000',
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.15,
-            shadowRadius: 4,
-            elevation: 4,
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.1,
+            shadowRadius: 24,
+            elevation: 8,
           }}
         >
-          <View className="flex-row justify-between items-start mb-4">
-            <Text
-              className={`text-3xl font-bold flex-1 mr-4 ${isDark ? "text-dark-text" : "text-light-text"
-                }`}
-            >
-              {product.name}
-            </Text>
+          {/* Product Title and Price */}
+          <View className="flex-row justify-between items-start mb-6">
+            <View className="flex-1 mr-4">
+              <Text
+                className={`text-3xl font-black leading-tight ${isDark ? "text-dark-text" : "text-light-text"
+                  }`}
+              >
+                {product.name}
+              </Text>
+            </View>
 
-            <Text
-              className={`text-2xl font-extrabold ${isDark ? "text-primary-dark" : "text-primary"
-                }`}
-            >
-              ${product.price.toFixed(2)}
-            </Text>
+            <View className="items-end">
+              <Text
+                className={`text-3xl font-black ${isDark ? Colors.primaryDark : Colors.primary
+                  }`}
+                style={{ color: isDark ? Colors.primaryDark : Colors.primary }}
+              >
+                Rs. {product.price.toFixed(2)}
+              </Text>
+            </View>
           </View>
 
-          {/* Rating and Category */}
-          <View className="flex-row justify-between items-center mb-6">
+          {/* Rating and Reviews */}
+          <View className="flex-row items-center justify-between mb-6">
             <View className="flex-row items-center">
-              <View className="flex-row bg-amber-500/10 px-2 py-1 rounded-full items-center">
+              <View className={`flex-row px-3 py-2 rounded-full items-center ${isDark ? 'bg-dark-inputBackground' : 'bg-light-inputBackground'
+                }`}>
                 {[1, 2, 3, 4, 5].map((star) => (
                   <Star
                     key={star}
-                    size={16}
+                    size={18}
                     color={Colors.common.warning}
                     fill={
                       star <= Math.floor(product.ratings.average)
                         ? Colors.common.warning
                         : "none"
                     }
-                    className="mr-0.5"
+                    style={{ marginRight: 2 }}
                   />
                 ))}
                 <Text
-                  className={`text-xs ml-1 font-semibold ${isDark ? "text-amber-300" : "text-amber-700"
+                  className={`text-sm font-bold ml-2 ${isDark ? "text-dark-text" : "text-light-text"
                     }`}
                 >
                   {product.ratings.average.toFixed(1)}
                 </Text>
               </View>
+
               <Text
-                className={`text-sm ml-2 ${isDark
-                  ? "text-dark-secondary-text"
-                  : "text-light-secondary-text"
+                className={`text-sm ml-3 ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
                   }`}
               >
                 ({product.ratings.count} reviews)
               </Text>
             </View>
-
-            {/* <View className={`px-3 py-1 rounded-full ${isDark ? "bg-dark-secondary" : "bg-light-secondary"
-              }`}>
-              <Text className={`text-xs font-medium ${isDark ? "text-dark-text" : "text-light-text"
-                }`}>
-                {product.categories}
-              </Text>
-            </View> */}
           </View>
 
           {/* Description */}
-          <View className="mb-6">
+          <View className="mb-8">
             <Text
-              className={`text-xl font-bold mb-3 ${isDark ? "text-dark-text" : "text-light-text"
+              className={`text-xl font-black mb-4 ${isDark ? "text-dark-text" : "text-light-text"
                 }`}
             >
               Description
             </Text>
             <Text
-              className={`text-base leading-6 ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
+              className={`text-base leading-7 ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
                 }`}
             >
               {product.description}
@@ -301,57 +540,105 @@ export default function ProductScreen() {
           </View>
 
           {/* Divider */}
-          <View className={`h-px my-5 ${isDark ? "bg-dark-border" : "bg-light-border"}`} />
+          <View className={`h-px my-6 ${isDark ? "bg-dark-border" : "bg-light-border"
+            }`} />
 
-          {/* Quantity Controls */}
-          <View className="mb-6">
+          {/* Enhanced Quantity Controls */}
+          <View className="mb-8">
             <Text
-              className={`text-lg font-semibold mb-3 ${isDark ? "text-dark-text" : "text-light-text"
+              className={`text-xl font-black mb-5 ${isDark ? "text-dark-text" : "text-light-text"
                 }`}
             >
               Quantity
             </Text>
-            <View className="flex-row items-center justify-between bg-transparent">
-              <View className={`flex-row items-center rounded-xl overflow-hidden ${isDark ? "bg-dark-secondary" : "bg-light-secondary"
-                }`}>
+            <View className="flex-row items-center justify-between">
+              <View className={`flex-row items-center rounded-2xl overflow-hidden ${isDark ? "bg-dark-inputBackground" : "bg-light-inputBackground"
+                }`}
+                style={{
+                  shadowColor: '#000',
+                  shadowOffset: { width: 0, height: 2 },
+                  shadowOpacity: 0.08,
+                  shadowRadius: 8,
+                  elevation: 2,
+                }}
+              >
                 <TouchableOpacity
-                  className={`w-12 h-12 items-center justify-center ${isDark ? "bg-dark-card" : "bg-light-card"
+                  className={`w-16 h-16 items-center justify-center ${quantity <= 1
+                    ? (isDark ? "bg-dark-input-bg" : "bg-light-input-bg")
+                    : (isDark ? "bg-dark-card" : "bg-light-card")
                     }`}
                   onPress={() => handleQuantityChange(quantity - 1)}
                   disabled={quantity <= 1 || isAdding}
+                  style={{
+                    shadowColor: '#000',
+                    shadowOffset: { width: 0, height: 1 },
+                    shadowOpacity: 0.1,
+                    shadowRadius: 2,
+                    elevation: 1,
+                  }}
                 >
                   <Minus
-                    size={20}
-                    color={isDark ? Colors.dark.text : Colors.light.text}
+                    size={24}
+                    color={
+                      quantity <= 1
+                        ? (isDark ? Colors.dark.secondaryText : Colors.light.secondaryText)
+                        : (isDark ? Colors.dark.text : Colors.light.text)
+                    }
                   />
                 </TouchableOpacity>
 
-                <Text
-                  className={`text-lg font-bold w-12 text-center ${isDark ? "text-dark-text" : "text-light-text"
-                    }`}
-                >
-                  {quantity}
-                </Text>
+                <View className={`w-20 h-16 items-center justify-center ${isDark ? "bg-dark-card" : "bg-light-card"
+                  }`}>
+                  <Text
+                    className={`text-2xl font-black ${isDark ? "text-dark-text" : "text-light-text"
+                      }`}
+                  >
+                    {quantity}
+                  </Text>
+                </View>
 
                 <TouchableOpacity
-                  className={`w-12 h-12 items-center justify-center ${isDark ? "bg-dark-card" : "bg-light-card"
+                  className={`w-16 h-16 items-center justify-center ${isAdding
+                    ? (isDark ? "bg-gray-700" : "bg-gray-200")
+                    : (isDark ? "bg-dark-card" : "bg-light-card")
                     }`}
                   onPress={() => handleQuantityChange(quantity + 1)}
                   disabled={isAdding}
+                  style={{
+                    shadowColor: '#000',
+                    shadowOffset: { width: 0, height: 1 },
+                    shadowOpacity: 0.1,
+                    shadowRadius: 2,
+                    elevation: 1,
+                  }}
                 >
                   <Plus
-                    size={20}
-                    color={isDark ? Colors.dark.text : Colors.light.text}
+                    size={24}
+                    color={
+                      isAdding
+                        ? (isDark ? Colors.dark.secondaryText : Colors.light.secondaryText)
+                        : (isDark ? Colors.dark.text : Colors.light.text)
+                    }
                   />
                 </TouchableOpacity>
               </View>
 
-              <Text
-                className={`text-xl font-bold ${isDark ? "text-dark-text" : "text-light-text"
-                  }`}
-              >
-                ${(product.price * quantity).toFixed(2)}
-              </Text>
+              <View className="items-end">
+                <Text
+                  className={`text-sm font-semibold ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
+                    }`}
+                >
+                  Subtotal
+                </Text>
+                <Text
+                  className={`text-3xl font-black`}
+                  style={{
+                    color: isDark ? Colors.primaryDark : Colors.primary
+                  }}
+                >
+                  Rs. {(product.price * quantity).toFixed(2)}
+                </Text>
+              </View>
             </View>
           </View>
 
@@ -397,52 +684,178 @@ export default function ProductScreen() {
             </View>
           </View>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
 
-      {/* Sticky Footer */}
+      {/* Enhanced Sticky Footer */}
       <Animated.View
         style={{
           opacity: addToCartOpacity,
           shadowColor: '#000',
-          shadowOffset: { width: 0, height: 2 },
+          shadowOffset: { width: 0, height: -4 },
           shadowOpacity: 0.15,
-          shadowRadius: 4,
-          elevation: 4,
+          shadowRadius: 16,
+          elevation: 16,
         }}
-        className={`flex-row justify-between items-center p-5 border-t ${isDark
+        className={`px-6 py-5 border-t ${isDark
           ? "bg-dark-card border-dark-border"
           : "bg-light-card border-light-border"
           }`}
       >
-        <View>
-          <Text
-            className={`text-xs ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
-              }`}
-          >
-            Total
-          </Text>
-          <Text
-            className={`text-2xl font-extrabold ${isDark ? "text-primary-dark" : "text-primary"
-              }`}
-          >
-            ${(product.price * quantity).toFixed(2)}
-          </Text>
+        {/* Price and AR Section */}
+        <View className="flex-row justify-between items-center mb-4">
+          <View>
+            <Text
+              className={`text-sm font-semibold ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
+                }`}
+            >
+              Total Price
+            </Text>
+            <Text
+              className={`text-3xl font-black`}
+              style={{
+                color: isDark ? Colors.primaryDark : Colors.primary
+              }}
+            >
+              Rs. {(product.price * quantity).toFixed(2)}
+            </Text>
+          </View>
+
+          {/* AR Preview Button */}
+          {product.isAR && (
+            <Animated.View style={{ transform: [{ scale: arButtonScale }] }}>
+              <TouchableOpacity
+                className="flex-row items-center px-5 py-4 rounded-2xl bg-purple-500"
+                style={{
+                  shadowColor: '#8b5cf6',
+                  shadowOffset: { width: 0, height: 4 },
+                  shadowOpacity: 0.3,
+                  shadowRadius: 8,
+                  elevation: 6,
+                }}
+                onPress={handleViewInAR}
+              >
+                <Box size={20} color={Colors.common.white} />
+                <Text className="text-white text-sm font-bold ml-2">View in AR</Text>
+              </TouchableOpacity>
+            </Animated.View>
+          )}
         </View>
 
-        <Button
-          title={isAdding ? "Adding..." : "Add to Cart"}
-          onPress={handleAddToCart}
-          className="flex-row items-center px-6 py-4 rounded-xl"
-          disabled={isAdding}
-          icon={
-            <ShoppingCart
-              size={20}
-              color={Colors.common.white}
-              className="mr-2"
-            />
-          }
-        />
+        {/* Action Buttons Row */}
+        <View className="flex-row space-x-4">
+          <Button
+            title={isAdding ? "Adding..." : "Add to Cart"}
+            onPress={handleAddToCart}
+            className="flex-1 flex-row items-center justify-center px-6 py-4 rounded-2xl"
+            disabled={isAdding || product.stock === 0}
+            icon={
+              <ShoppingCart
+                size={20}
+                color={Colors.common.white}
+              />
+            }
+          />
+        </View>
+
+        {product.stock === 0 && (
+          <Text className={`text-center text-sm mt-3 font-semibold ${isDark ? 'text-red-400' : 'text-red-600'
+            }`}>
+            Currently out of stock
+          </Text>
+        )}
       </Animated.View>
-    </View>
+
+      {/* Full Screen Image Modal */}
+      <Modal
+        visible={isFullScreenVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={closeFullScreen}
+        statusBarTranslucent={true}
+      >
+        <View className="flex-1 bg-black">
+          <StatusBar barStyle="light-content" backgroundColor="black" />
+
+          {/* Close Button */}
+          <TouchableOpacity
+            className="absolute top-12 right-6 z-20 w-12 h-12 rounded-full bg-black/50 items-center justify-center"
+            onPress={closeFullScreen}
+            style={{
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.25,
+              shadowRadius: 8,
+              elevation: 8,
+            }}
+          >
+            <X size={24} color="white" />
+          </TouchableOpacity>
+
+          {/* Image Container */}
+          <View className="flex-1 justify-center items-center">
+            <ScrollView
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              onMomentumScrollEnd={(event) => {
+                const newIndex = Math.round(event.nativeEvent.contentOffset.x / width);
+                setSelectedImageIndex(newIndex);
+              }}
+              contentOffset={{ x: selectedImageIndex * width, y: 0 }}
+              style={{ flex: 1 }}
+            >
+              {product.images.map((image, index) => (
+                <View key={index} style={{ width, flex: 1, justifyContent: 'center' }}>
+                  <ScrollView
+                    maximumZoomScale={3}
+                    minimumZoomScale={1}
+                    showsVerticalScrollIndicator={false}
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{
+                      flex: 1,
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Image
+                      source={{ uri: image.url }}
+                      style={{
+                        width: width * 0.95,
+                        height: width * 0.95,
+                        resizeMode: 'contain',
+                      }}
+                    />
+                  </ScrollView>
+                </View>
+              ))}
+            </ScrollView>
+          </View>
+
+          {/* Image Indicators */}
+          {product.images.length > 1 && (
+            <View className="absolute bottom-16 left-0 right-0 flex-row justify-center space-x-2">
+              {product.images.map((_, index) => (
+                <TouchableOpacity
+                  key={index}
+                  className={`w-3 h-3 rounded-full ${index === selectedImageIndex ? 'bg-white' : 'bg-white/50'
+                    }`}
+                  onPress={() => setSelectedImageIndex(index)}
+                />
+              ))}
+            </View>
+          )}
+
+          {/* Image Counter and Instructions */}
+          <View className="absolute bottom-6 left-6 right-6">
+            <Text className="text-white text-center text-sm opacity-75 mb-2">
+              Pinch to zoom • Swipe to browse
+            </Text>
+            <Text className="text-white text-center text-base font-medium">
+              {selectedImageIndex + 1} of {product.images.length}
+            </Text>
+          </View>
+        </View>
+      </Modal>
+    </Animated.View>
   );
 }

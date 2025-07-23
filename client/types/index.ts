@@ -41,6 +41,7 @@ export type Product = {
   price: number;
   description: string;
   categories: string;
+  category?: string;
   images: Array<{url: string}>;
   image: string;
   isFeatured: boolean;
@@ -48,6 +49,8 @@ export type Product = {
   createdAt: string;
   updatedAt: string;
   isCarousel: boolean;
+  isAR: boolean;
+  rating?: number;
   ratings: {
     average: number;
     count: number;

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { View, Text, TouchableOpacity, Platform } from "react-native";
 import { Menu, ShoppingCart, Sun, Moon } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeContext";
@@ -10,7 +10,11 @@ import Animated, {
   useAnimatedStyle,
   withSpring,
   withSequence,
+  withTiming,
+  Easing,
+  withRepeat,
 } from "react-native-reanimated";
+import { useState, useEffect } from "react";
 
 interface HeaderProps {
   onMenuPress: () => void;
@@ -19,6 +23,56 @@ interface HeaderProps {
 
 const AnimatedTouchableOpacity =
   Animated.createAnimatedComponent(TouchableOpacity);
+
+// Typewriter hook for animated text with phase exposure
+function useTypewriterEffectWithPhase(texts: string[], options?: { typingSpeed?: number; pauseDelay?: number; eraseSpeed?: number; eraseDelay?: number; loop?: boolean }) {
+  const {
+    typingSpeed = 50,
+    pauseDelay = 800,
+    eraseSpeed = 25,
+    eraseDelay = 400,
+    loop = true,
+  } = options || {};
+  const [displayed, setDisplayed] = useState("");
+  const [phase, setPhase] = useState<'typing' | 'pausing' | 'erasing'>('typing');
+  const [textIndex, setTextIndex] = useState(0);
+  const [charIndex, setCharIndex] = useState(0);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (phase === 'typing') {
+      if (charIndex < texts[textIndex].length) {
+        timeoutRef.current = setTimeout(() => {
+          setDisplayed((prev) => prev + texts[textIndex][charIndex]);
+          setCharIndex((i) => i + 1);
+        }, typingSpeed);
+      } else {
+        setPhase('pausing');
+      }
+    } else if (phase === 'pausing') {
+      timeoutRef.current = setTimeout(() => {
+        setPhase('erasing');
+      }, pauseDelay);
+    } else if (phase === 'erasing') {
+      if (charIndex > 0) {
+        timeoutRef.current = setTimeout(() => {
+          setDisplayed((prev) => prev.slice(0, -1));
+          setCharIndex((i) => i - 1);
+        }, eraseSpeed);
+      } else {
+        timeoutRef.current = setTimeout(() => {
+          setPhase('typing');
+          setTextIndex((i) => (i + 1) % texts.length);
+        }, eraseDelay);
+      }
+    }
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, [phase, charIndex, textIndex, texts, typingSpeed, pauseDelay, eraseSpeed, eraseDelay]);
+
+  return { displayed, phase };
+}
 
 export const Header: React.FC<HeaderProps> = ({ onMenuPress, onCartPress }) => {
   const { theme, toggleTheme, isDark } = useTheme();
@@ -35,6 +89,44 @@ export const Header: React.FC<HeaderProps> = ({ onMenuPress, onCartPress }) => {
       withSpring(1, { damping: 10 })
     );
   };
+
+  const { displayed: typewriterText, phase: typewriterPhase } = useTypewriterEffectWithPhase([
+    "DreamSpace",
+    "AR-Experience",
+  ], {
+    typingSpeed: 80,
+    pauseDelay: 1200,
+    eraseSpeed: 50,
+    eraseDelay: 600,
+    loop: true,
+  });
+
+  // Blinking and expanding cursor animation (VS Code style)
+  const cursorOpacity = useSharedValue(1);
+  const cursorScaleX = useSharedValue(1);
+  useEffect(() => {
+    cursorOpacity.value = withRepeat(
+      withTiming(0, { duration: 400, easing: Easing.linear }),
+      -1,
+      true
+    );
+    cursorScaleX.value = withRepeat(
+      withSequence(
+        withTiming(1.4, { duration: 200, easing: Easing.inOut(Easing.ease) }),
+        withTiming(1, { duration: 200, easing: Easing.inOut(Easing.ease) })
+      ),
+      -1,
+      false
+    );
+    return () => {
+      cursorOpacity.value = 1;
+      cursorScaleX.value = 1;
+    };
+  }, []);
+  const animatedCursorStyle = useAnimatedStyle(() => ({
+    opacity: cursorOpacity.value,
+    transform: [{ scaleX: cursorScaleX.value }],
+  }));
 
   return (
     <View
@@ -73,14 +165,26 @@ export const Header: React.FC<HeaderProps> = ({ onMenuPress, onCartPress }) => {
             </View>
           </View>
         </View>
-        <View className="flex-row">
+        <View className="flex-row items-center min-h-10 ml-2">
           <Text
-            className={`text-2xl font-bold ${isDark ? "text-white" : "text-black"
-              }`}
+            className={`text-2xl font-bold ${isDark ? "text-white" : "text-black"}`}
+            style={{ letterSpacing: 1 }}
+            accessibilityLabel={typewriterText}
           >
-            Dream
+            {typewriterText}
+            <Animated.Text
+              style={[
+                {
+                  color: Colors.primary,
+                  fontWeight: "bold",
+                  fontSize: 24,
+                },
+                animatedCursorStyle,
+              ]}
+            >
+              |
+            </Animated.Text>
           </Text>
-          <Text className="text-2xl font-bold text-primary">Space</Text>
         </View>
       </AnimatedTouchableOpacity>
 

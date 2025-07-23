@@ -4,6 +4,7 @@ import api from "../api/apiClient";
 import { CartItem, Product } from "../types";
 import * as SecureStore from "expo-secure-store";
 import { Alert } from "react-native";
+import { isAuthenticationError } from "../utils/authUtils";
 
 interface CartContextType {
   items: CartItem[];
@@ -70,19 +71,16 @@ export const CartProvider = ({ children }: CartProviderProps) => {
       // console.log("Fetched cart items:", validItems);
       // console.log('====================================');
     } catch (error) {
-      if (
-        typeof error === "object" &&
-        error !== null &&
-        "response" in error &&
-        typeof (error as any).response?.status === "number" &&
-        (error as any).response.status === 401
-      ) {
-        Alert.alert("Session Expired", "Please log in again.");
-        throw new Error("Unauthorized: Please log in again");
+      if (isAuthenticationError(error)) {
+        // Don't show alert for auth errors - let the API client handle redirect to login
+        console.warn("Authentication error in cart fetch - user will be redirected to login");
+        setItems([]);
+        // Don't rethrow auth errors to prevent loops
+        return;
       } else {
         console.error("Unexpected error fetching cart:", error);
+        setItems([]);
       }
-      setItems([]);
       throw error;
     } finally {
       setLoading(false);
@@ -179,16 +177,9 @@ export const CartProvider = ({ children }: CartProviderProps) => {
       });
       setItems([]); // Clear items locally after successful API call
     } catch (error) {
-
-      if (
-        typeof error === "object" &&
-        error !== null &&
-        "response" in error &&
-        typeof (error as any).response?.status === "number" &&
-        (error as any).response.status === 401
-      ) {
-        Alert.alert("Session Expired", "Please log in again.");
-        throw new Error("Unauthorized: Please log in again");
+      if (isAuthenticationError(error)) {
+        console.warn("Authentication error in cart clear - user will be redirected to login");
+        setItems([]); // Clear items locally even if API call fails due to auth
       } else {
         console.error("Unexpected error clearing cart:", error);
         throw error;

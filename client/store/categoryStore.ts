@@ -40,7 +40,7 @@ export const useCategoryStore = create<CategoryState>()(
             "http://192.168.100.7:5000/api/categories"
           );
 
-          console.log("Raw backend response:", res.data);
+          // console.log("Raw backend response:", res.data);
 
           const normalized: Category[] = res.data.categories.map((cat) => ({
             id: cat._id,

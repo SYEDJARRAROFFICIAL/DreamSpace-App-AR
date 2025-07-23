@@ -429,6 +429,7 @@ import Button from "../../components/ui/Button";
 import { useStripe } from "@stripe/stripe-react-native";
 import axios from "axios";
 import * as SecureStore from "expo-secure-store";
+import ConfirmDialog from "../../components/ui/ConfirmDialog";
 
 interface ShippingData {
   fullName: string;
@@ -465,6 +466,7 @@ export default function PaymentScreen() {
   const [paymentSheetLoaded, setPaymentSheetLoaded] = useState(false);
   const { presentPaymentSheet, initPaymentSheet } = useStripe();
   const [paymentIntentId, setPaymentIntentId] = useState<string | null>(null);
+  const [showOrderConfirm, setShowOrderConfirm] = useState(false);
 
   // Parse shipping data from route params
   const parsedShippingData: ShippingData = shippingData
@@ -532,6 +534,7 @@ export default function PaymentScreen() {
       const { error } = await initPaymentSheet({
         paymentIntentClientSecret: clientSecret,
         merchantDisplayName: "DreamSpace",
+        returnURL: "myapp://stripe-redirect",
       });
 
       if (!error) setPaymentSheetLoaded(true);
@@ -821,13 +824,27 @@ export default function PaymentScreen() {
 
           <Button
             title="Confirm Order"
-            onPress={handlePlaceOrder}
+            onPress={() => setShowOrderConfirm(true)}
             loading={loading}
             disabled={!paymentSheetLoaded}
             className="h-14 rounded-xl"
             textClassName="text-base font-bold"
           />
-
+          {/* ConfirmDialog for order confirmation */}
+          <ConfirmDialog
+            visible={showOrderConfirm}
+            title="Confirm Your Order?"
+            description="Are you sure you want to place this order and proceed to payment?"
+            iconType="default"
+            confirmLabel="Confirm"
+            cancelLabel="Cancel"
+            onConfirm={async () => {
+              setShowOrderConfirm(false);
+              await handlePlaceOrder();
+            }}
+            onCancel={() => setShowOrderConfirm(false)}
+            loading={loading}
+          />
           <Text className={`text-xs text-center mt-4 ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}>
             By confirming your order, you agree to our Terms of Service and Privacy Policy
           </Text>

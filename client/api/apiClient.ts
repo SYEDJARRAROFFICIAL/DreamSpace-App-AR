@@ -1,6 +1,7 @@
 import axios from "axios";
 import * as SecureStore from "expo-secure-store";
 import { refreshTokenApi } from "./auth";
+import { handleAuthenticationFailure } from "../utils/authUtils";
 
 // Axios instance
 const api = axios.create({
@@ -49,13 +50,9 @@ api.interceptors.response.use(
 
       // If a refresh is already in progress, queue the request
       if (isRefreshing && refreshInProgress) {
-        try {
-          const newToken = await refreshInProgress;
-          originalRequest.headers.Authorization = `Bearer ${newToken}`;
-          return api(originalRequest);
-        } catch (err) {
-          return Promise.reject(err);
-        }
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        });
       }
 
       isRefreshing = true;
@@ -64,7 +61,9 @@ api.interceptors.response.use(
       refreshInProgress = new Promise(async (resolve, reject) => {
         try {
           const refreshToken = await SecureStore.getItemAsync("refreshToken");
-          if (!refreshToken) throw new Error("No refresh token available");
+          if (!refreshToken) {
+            throw new Error("No refresh token available");
+          }
 
           const data = await refreshTokenApi(refreshToken);
           const newToken = data.accessToken;
@@ -75,11 +74,16 @@ api.interceptors.response.use(
           processQueue(null, newToken);
           resolve(newToken);
         } catch (err) {
+          console.log("Token refresh failed:", err);
+          
+          // Use the centralized auth failure handler
+          await handleAuthenticationFailure();
+          
           processQueue(err, null);
-          reject(err);
+          reject(new Error("Session expired. Please log in again."));
         } finally {
           isRefreshing = false;
-          refreshInProgress = null; // Reset the refresh state
+          refreshInProgress = null;
         }
       });
 
@@ -89,6 +93,7 @@ api.interceptors.response.use(
         originalRequest.headers.Authorization = `Bearer ${newToken}`;
         return api(originalRequest);
       } catch (err) {
+        // If refresh failed, don't retry - let the error propagate
         return Promise.reject(err);
       }
     }

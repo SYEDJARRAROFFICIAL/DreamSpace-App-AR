@@ -579,7 +579,7 @@ export default function AllCategoriesScreen() {
                                 className="px-2 py-3 flex-row justify-between items-center"
                             >
                                 <Text
-                                    className={`text-sm ${isDark ? "text-dark-secondary" : "text-light-secondary"}`}
+                                    className={`text-sm ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}
                                 >
                                     Showing {filtered.length} categories
                                 </Text>

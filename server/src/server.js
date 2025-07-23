@@ -14,6 +14,7 @@ import chalk from "chalk";
 import wishlistRoutes from "./routes/wishlist.routes.js";
 import webhookRoutes from "./routes/webhook.routes.js";
 import addressRoutes from "./routes/address.routes.js";
+import contactRoutes from "./routes/contact.routes.js";
 dotenv.config();
 connectDB();
 
@@ -38,6 +39,7 @@ app.use("/api/v1/wishlist", wishlistRoutes);
 app.use("/api/v1/payment", paymentRoutes);
 app.use("/api/v1/order", orderRoutes);
 app.use("/api/v1/addresses", addressRoutes);
+app.use("/api/v1/contact", contactRoutes);
 // Handle undefined routes
 app.all("*", (req, res, next) => {
   next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));

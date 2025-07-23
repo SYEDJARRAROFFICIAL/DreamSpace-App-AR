@@ -1,17 +1,9 @@
 import multer from "multer";
 import cloudinary from "../config/cloudinary.js"; // Import Cloudinary config
-import { CloudinaryStorage } from "multer-storage-cloudinary";
 import logger from "../utils/logger.js";
 import AppError from "../utils/appError.js";
 
-const storage = new CloudinaryStorage({
-  cloudinary,
-  params: {
-    folder: "products",
-    allowed_formats: ["jpg", "jpeg", "png", "webp"],
-    transformation: [{ width: 800, height: 800, crop: "limit" }],
-  },
-});
+const storage = multer.memoryStorage();
 
 const fileFilter = (req, file, cb) => {
   if (file.mimetype.startsWith("image/")) {

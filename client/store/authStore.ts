@@ -14,8 +14,13 @@ import {
   refreshTokenApi,
   updateCustomerProfileApi,
   deleteAccountApi,
+  getProfileApi,
+  changePasswordApi,
+  resendOTPApi,
+  resendResetOTPApi,
 } from "@/api/auth";
 import { Customer } from "@/types";
+import { handleAuthenticationFailure } from "@/utils/authUtils";
 
 // Hybrid storage: use SecureStore for sensitive keys, AsyncStorage for everything else
 const hybridStorage = {
@@ -60,8 +65,12 @@ type AuthState = {
   forgotPassword: (email: string) => Promise<{ success: boolean; error?: string }>;
   resetPassword: (email: string, password: string, confirmPassword: string) => Promise<{ success: boolean; error?: string }>;
   verifyResetOTP: (email: string, otp: string) => Promise<{ success: boolean; error?: string }>;
-  userProfile: () => Promise<void>;
+  resendOTP: (email: string) => Promise<{ success: boolean; error?: string }>;
+  resendResetOTP: (email: string) => Promise<{ success: boolean; error?: string }>;
+  userProfile: (skipLoadingState?: boolean) => Promise<void>;
   updateProfile: (updatedCustomer: Customer) => Promise<{ success: boolean; error?: string }>;
+  setOptimisticAvatar: (avatar: string | null) => void;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<{ success: boolean; error?: string }>;
   deleteAccount: () => Promise<{ success: boolean; error?: string }>;
 };
 
@@ -78,17 +87,47 @@ export const useAuthStore = create<AuthState>()(
 
       checkAuth: async () => {
         try {
-          const customerJson = await SecureStore.getItemAsync("customer");
           const token = await SecureStore.getItemAsync("token");
-          const customer = customerJson ? JSON.parse(customerJson) : null;
-
-          set({
-            isAuthenticated: !!token,
-            token,
-            customer,
-          });
+          
+          if (token) {
+            // If we have a token, try to fetch fresh profile data
+            try {
+              const data = await getProfileApi();
+              
+              // Update stored customer data
+              await SecureStore.setItemAsync("customer", JSON.stringify(data.customer));
+              
+              set({
+                isAuthenticated: true,
+                token,
+                customer: data.customer,
+              });
+            } catch (error) {
+              // If fetching profile fails, fall back to stored data
+              console.warn("Failed to fetch fresh profile, using stored data:", error);
+              const customerJson = await SecureStore.getItemAsync("customer");
+              const customer = customerJson ? JSON.parse(customerJson) : null;
+              
+              set({
+                isAuthenticated: !!token,
+                token,
+                customer,
+              });
+            }
+          } else {
+            set({
+              isAuthenticated: false,
+              token: null,
+              customer: null,
+            });
+          }
         } catch (error) {
           console.error("Error loading auth state:", error);
+          set({
+            isAuthenticated: false,
+            token: null,
+            customer: null,
+          });
         }
       },
 
@@ -164,7 +203,16 @@ export const useAuthStore = create<AuthState>()(
       refreshAccessToken: async () => {
         try {
           const refreshToken = await SecureStore.getItemAsync("refreshToken");
-          if (!refreshToken) return false;
+          if (!refreshToken) {
+            // Clear auth state if no refresh token
+            set({ 
+              isAuthenticated: false, 
+              token: null, 
+              customer: null 
+            });
+            return false;
+          }
+          
           const data = await refreshTokenApi(refreshToken);
           if (data.accessToken) {
             await SecureStore.setItemAsync("token", data.accessToken);
@@ -173,7 +221,18 @@ export const useAuthStore = create<AuthState>()(
           }
           return false;
         } catch (error: any) {
-          console.error("Refresh token error:", error);
+          console.log("Refresh token error:", error);
+          
+          // Use centralized auth failure handler
+          await handleAuthenticationFailure();
+          
+          // Clear local state as well
+          set({ 
+            isAuthenticated: false, 
+            token: null, 
+            customer: null 
+          });
+          
           return false;
         }
       },
@@ -237,13 +296,49 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      userProfile: async () => {
+      resendOTP: async (email) => {
         set({ isLoading: true });
         try {
-          const customerJson = await SecureStore.getItemAsync("customer");
+          const data = await resendOTPApi(email);
+          if (!data.success) {
+            set({ isLoading: false });
+            return { success: false, error: data.error };
+          }
+          set({ isLoading: false });
+          return { success: true };
+        } catch (error: any) {
+          console.error("Resend OTP error:", error);
+          set({ isLoading: false });
+          return { success: false, error: error.message };
+        }
+      },
+      resendResetOTP: async (email) => {
+        set({ isLoading: true });
+        console.log("Resending reset OTP for email:", email);
+        
+        try {
+          const data = await resendResetOTPApi(email);
+          console.log("Resend reset OTP response:", data);
+          if (!data.success) {
+            set({ isLoading: false });
+            return { success: false, error: data.error };
+          }
+          set({ isLoading: false });
+          return { success: true };
+        } catch (error: any) {
+          console.error("Resend reset OTP error:", error);
+          set({ isLoading: false });
+          return { success: false, error: error.message };
+        }
+      },
+
+      userProfile: async (skipLoadingState = false) => {
+        if (!skipLoadingState) {
+          set({ isLoading: true });
+        }
+        try {
           const token = await SecureStore.getItemAsync("token");
-          const customer = customerJson ? JSON.parse(customerJson) : null;
-          if (!token || !customer) {
+          if (!token) {
             set({
               isLoading: false,
               isAuthenticated: false,
@@ -252,20 +347,52 @@ export const useAuthStore = create<AuthState>()(
             });
             return;
           }
+
+          // Fetch fresh profile data from backend
+          const data = await getProfileApi();
+          
+          // Update stored customer data
+          await SecureStore.setItemAsync("customer", JSON.stringify(data.customer));
+          
           set({
             isAuthenticated: true,
             token,
-            customer,
-            isLoading: false,
+            customer: data.customer,
+            isLoading: false, // Always set loading to false regardless of skipLoadingState
           });
         } catch (error) {
           console.error("User profile error:", error);
-          set({
-            isLoading: false,
-            isAuthenticated: false,
-            token: null,
-            customer: null,
-          });
+          
+          // Try to fall back to stored data instead of clearing everything
+          try {
+            const customerJson = await SecureStore.getItemAsync("customer");
+            const customer = customerJson ? JSON.parse(customerJson) : null;
+            const token = await SecureStore.getItemAsync("token");
+            
+            if (customer && token) {
+              set({
+                isLoading: false, // Always set loading to false
+                isAuthenticated: true,
+                token,
+                customer,
+              });
+            } else {
+              set({
+                isLoading: false, // Always set loading to false
+                isAuthenticated: false,
+                token: null,
+                customer: null,
+              });
+            }
+          } catch (fallbackError) {
+            console.error("Fallback error:", fallbackError);
+            set({
+              isLoading: false, // Always set loading to false
+              isAuthenticated: false,
+              token: null,
+              customer: null,
+            });
+          }
         }
       },
 
@@ -276,9 +403,27 @@ export const useAuthStore = create<AuthState>()(
           const avatar = updatedCustomer.avatar || get().customer?.avatar || null; 
           const email = updatedCustomer.email || get().customer?.email || "";
           const phoneNumber = updatedCustomer.phoneNumber || get().customer?.phoneNumber || "";
-          const data = await updateCustomerProfileApi(username, email,avatar, phoneNumber);
-          await SecureStore.setItemAsync("customer", JSON.stringify(data.customer));
-          set({ customer: data.customer, isLoading: false });
+          
+          // Use the consolidated API function that handles both file uploads and regular updates
+          const response = await updateCustomerProfileApi(username, email, avatar, phoneNumber);
+          
+          // Update local state with the response data
+          const currentCustomer = get().customer;
+          if (currentCustomer && response.customer) {
+            const updatedCustomerData = {
+              ...currentCustomer,
+              ...response.customer,
+            };
+            
+            // Update stored customer data
+            await SecureStore.setItemAsync("customer", JSON.stringify(updatedCustomerData));
+            
+            // Update state immediately
+            set({ customer: updatedCustomerData, isLoading: false });
+          } else {
+            set({ isLoading: false });
+          }
+          
           return { success: true };
         } catch (error: any) {
           console.error("Update profile error:", error);
@@ -286,6 +431,35 @@ export const useAuthStore = create<AuthState>()(
           return { success: false, error: error.message };
         }
       },
+      
+      setOptimisticAvatar: (avatar) => {
+        const currentCustomer = get().customer;
+        if (currentCustomer) {
+          set({ 
+            customer: { 
+              ...currentCustomer, 
+              avatar: avatar || currentCustomer.avatar
+            } 
+          });
+        }
+      },
+
+      changePassword: async (currentPassword: string, newPassword: string) => {
+        set({ isLoading: true });
+        try {
+          const response = await changePasswordApi(currentPassword, newPassword);
+          // console.log("Change password response:", response);
+          console.log("Change password successful", response);
+          
+          set({ isLoading: false });
+          return { success: true };
+        } catch (error: any) {
+          console.log("Change password error:", error);
+          set({ isLoading: false });
+          return { success: false, error: error.message };
+        }
+      },
+      
       deleteAccount: async () => {
         set({ isLoading: true });
         try {

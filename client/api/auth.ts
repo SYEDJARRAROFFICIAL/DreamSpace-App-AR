@@ -1,4 +1,4 @@
-import axios from "axios";
+
 import * as SecureStore from "expo-secure-store";
 import api from "./apiClient";
 
@@ -83,6 +83,25 @@ export const verifyResetOTPApi = async (email: string, otp: string) => {
   }
 };
 
+export const resendOTPApi = async (email: string) => {
+  try {
+    const response = await api.post("/auth/resend-otp", { email });
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "Resend OTP error");
+  }
+};
+
+export const resendResetOTPApi = async (email: string) => {
+  try {
+    const response = await api.post("/auth/resend-reset-otp", { email });
+    console.log("Resend reset OTP response:", response);
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "Resend reset OTP error");
+  }
+};
+
 export const logoutApi = async () => {
   try {
     const refreshToken = await SecureStore.getItemAsync("refreshToken");
@@ -111,17 +130,87 @@ export const updateCustomerProfileApi = async (
   phoneNumber: string | null,
 ) => {
   try {
-    const response = await api.put("/auth/update-profile", {
-      username,
-      email,
-      avatar,
-      phoneNumber,
-    });
-    return response.data;
+    // Check if avatar is a file that needs to be uploaded
+    const needsFileUpload = avatar && (
+      (typeof avatar === 'string' && avatar.startsWith('file://')) ||
+      (typeof avatar === 'object')
+    );
+
+    if (needsFileUpload) {
+      // Use FormData for file uploads
+      const formData = new FormData();
+      formData.append('username', username);
+      formData.append('email', email);
+      if (phoneNumber) {
+        formData.append('phoneNumber', phoneNumber);
+      }
+      
+      // Handle file upload
+      if (avatar) {
+        if (typeof avatar === 'string' && avatar.startsWith('file://')) {
+          // It's a local file URI (from image picker)
+          const uriParts = avatar.split('.');
+          const fileType = uriParts[uriParts.length - 1];
+          
+          formData.append('avatar', {
+            uri: avatar,
+            name: `avatar.${fileType}`,
+            type: `image/${fileType}`,
+          } as any);
+        } else if (typeof avatar === 'string') {
+          // It's a base64 string or URL
+          formData.append('avatar', avatar);
+        } else {
+          // It's already a file object
+          formData.append('avatar', avatar);
+        }
+      }
+
+      const response = await api.put("/auth/update-profile", formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      return response.data;
+    } else {
+      // Use regular JSON for text updates
+      const response = await api.put("/auth/update-profile", {
+        username,
+        email,
+        avatar,
+        phoneNumber,
+      });
+      return response.data;
+    }
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Update profile error");
   }
 }
+
+export const getProfileApi = async () => {
+  try {
+    const response = await api.get("/auth/profile");
+    
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "Get profile error");
+  }
+}
+
+export const changePasswordApi = async (
+  currentPassword: string,
+  newPassword: string,
+) => {
+  try {
+    const response = await api.patch("/auth/change-password", {
+      currentPassword,
+      newPassword,
+    });
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "Change password error");
+  }
+};
 
 export const getAddressesApi = async () => {
   try {
@@ -168,11 +257,11 @@ export const setDefaultAddressApi = async (id: string) => {
   }
 };
 
-// export const googleLoginApi = async (idToken: string) => {
-//   try {
-//     const response = await api.post("/google-login", { idToken });
-//     return response.data;
-//   } catch (error: any) {
-//     throw new Error(error.response?.data?.message || "Google login error");
-//   }
-// };
+export const googleLoginApi = async (idToken: string) => {
+  try {
+    const response = await api.post("/google-login", { idToken });
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "Google login error");
+  }
+};

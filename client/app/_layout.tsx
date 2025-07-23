@@ -54,6 +54,8 @@ const AppLayout = () => {
           <Stack.Screen name="pages/settings/privacySettings" options={{ headerShown: false }} />
           <Stack.Screen name="pages/helpSupport" options={{ headerShown: false }} />
           <Stack.Screen name="pages/sidebar/help" options={{ headerShown: false }} />
+          <Stack.Screen name="pages/ar/ar-products" options={{ headerShown: false }} />
+          <Stack.Screen name="artest" options={{ headerShown: false }} />
 
           {/* <Stack.Screen name="pages/settings/legal" options={{ headerShown: false }} /> */}
         </Stack>

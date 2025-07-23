@@ -3,38 +3,69 @@ import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useAuthStore } from "@/store/authStore";
 import SplashScreen from "./splash";
-import {
-  configureReanimatedLogger,
-  ReanimatedLogLevel,
-} from "react-native-reanimated";
+// import configureReanimatedLogger from "react-native-reanimated";
 
-configureReanimatedLogger({
-  level: ReanimatedLogLevel.warn,
-  strict: false,
-});
+// configureReanimatedLogger({
+//   // Remove 'level' property since ReanimatedLogLevel does not exist
+//   strict: false,
+// });
 
 export default function Index() {
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(true);
-  const token = useAuthStore((state) => state.token);
-  const checkAuth = useAuthStore((state) => state.checkAuth);
+  const [isReady, setIsReady] = useState(false);
+  const [hasNavigated, setHasNavigated] = useState(false);
+  const { checkAuth, isAuthenticated, token, refreshAccessToken } = useAuthStore();
 
   useEffect(() => {
-    const timer = setTimeout(async () => {
-      await checkAuth();
+    if (hasNavigated) return; // Prevent multiple navigation attempts
 
-      if (token) {
-        router.replace("/(tabs)");
-      } else {
-        router.replace("/(auth)/login");
+    const initializeApp = async () => {
+      try {
+        // Check current auth state
+        await checkAuth();
+        const currentState = useAuthStore.getState();
+
+        let destination: "/(tabs)" | "/(auth)/login" = "/(auth)/login";
+
+        if (currentState.isAuthenticated && currentState.token) {
+          // Try to refresh token to ensure it's still valid
+          const refreshSuccess = await refreshAccessToken();
+          if (refreshSuccess) {
+            destination = "/(tabs)";
+          } else {
+            destination = "/(auth)/login";
+          }
+        }
+
+        // Wait for splash animation to complete
+        setTimeout(() => {
+          if (!hasNavigated) {
+            setHasNavigated(true);
+            router.replace(destination);
+            setIsReady(true);
+          }
+        }, 3000);
+
+      } catch (error) {
+        console.error("App initialization error:", error);
+        // On error, redirect to login after splash
+        setTimeout(() => {
+          if (!hasNavigated) {
+            setHasNavigated(true);
+            router.replace("/(auth)/login");
+            setIsReady(true);
+          }
+        }, 3000);
       }
+    };
 
-      setIsLoading(false);
-    }, 3000);
+    initializeApp();
+  }, [hasNavigated]);
 
-    return () => clearTimeout(timer);
-  }, []); // empty dependency to run once
+  // Only show splash screen until navigation is complete
+  if (!isReady) {
+    return <SplashScreen />;
+  }
 
-  if (isLoading) return <SplashScreen />;
   return null;
 }

@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { Product } from "@/types";
-import axios from "axios";
+import api from "@/api/apiClient";
 
 type ProductState = {
   isLoading: boolean;
@@ -31,8 +31,8 @@ export const useProductStore = create<ProductState>()(
       fetchProducts: async (queryParams = "") => {
         set({ isLoading: true, error: null });
         try {
-          const res = await axios.get(
-            `http://192.168.41.76:3001/api/v1/products${queryParams}`
+          const res = await api.get(
+            `http://192.168.100.7:3000/api/v1/products${queryParams}`
           );
           const { products, total, page, pages } = res.data;
 

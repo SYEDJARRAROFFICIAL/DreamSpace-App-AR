@@ -1,6 +1,5 @@
 import React, { useEffect } from "react";
 import { View, Text } from "react-native";
-import { useRouter } from "expo-router";
 import { useTheme } from "../context/ThemeContext";
 import Colors from "../constants/Colors";
 import Animated, {
@@ -14,7 +13,7 @@ import Animated, {
   withDelay,
   Easing,
 } from "react-native-reanimated";
-import { useAuthStore } from "@/store/authStore";
+import { set } from "lodash";
 
 export default function SplashScreen() {
   const { isDark } = useTheme();
@@ -22,11 +21,9 @@ export default function SplashScreen() {
   const logoOpacity = useSharedValue(1);
   const logoRotate = useSharedValue(0);
   const textProgress = useSharedValue(0);
-  const router = useRouter();
-  const { checkAuth, refreshAccessToken } = useAuthStore();
 
   useEffect(() => {
-    // Animations
+    // Animations only - no navigation logic
     logoScale.value = withSequence(
       withTiming(1.2, { duration: 600, easing: Easing.out(Easing.exp) }),
       withRepeat(
@@ -52,33 +49,10 @@ export default function SplashScreen() {
       400,
       withTiming(1, { duration: 1200, easing: Easing.out(Easing.exp) })
     );
-
-    const prepareAndNavigate = async () => {
-      await checkAuth();
-
-      const { isAuthenticated } = useAuthStore.getState();
-
-      let destination: "/(tabs)" | "/(auth)" = "/(auth)";
-
-      if (isAuthenticated) {
-        const wasRefreshSuccessful = await refreshAccessToken();
-        if (wasRefreshSuccessful) {
-          destination = "/(tabs)";
-        } else {
-          destination = "/(auth)";
-        }
-      } else {
-        destination = "/(auth)";
-      }
-
-      router.replace(destination);
-    };
-
-    const timer = setTimeout(() => {
-      prepareAndNavigate();
-    }, 3000);
-    return () => clearTimeout(timer);
   }, []);
+
+  setTimeout(() => {
+  }, 3000);
 
   const logoStyle = useAnimatedStyle(() => ({
     transform: [
@@ -155,10 +129,10 @@ export default function SplashScreen() {
           <Animated.View key={index} style={letterStyle(index)}>
             <Text
               className={`text-4xl font-bold ${index >= 5
-                  ? "text-primary"
-                  : isDark
-                    ? "text-white"
-                    : "text-black"
+                ? "text-primary"
+                : isDark
+                  ? "text-white"
+                  : "text-black"
                 }`}
             >
               {char}

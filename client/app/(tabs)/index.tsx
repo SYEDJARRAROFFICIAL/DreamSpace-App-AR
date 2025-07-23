@@ -1,25 +1,28 @@
 import { useFocusEffect } from '@react-navigation/native';
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import { View, Text, ScrollView, TouchableOpacity, FlatList } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, FlatList, RefreshControl } from "react-native";
 import { router } from "expo-router";
 import { useTheme } from "../../context/ThemeContext";
 import Header from "../../components/layout/Header";
 import Sidebar from "../../components/layout/Sidebar";
-import SearchBar from "../../components/ui/SearchBar";
+// import SearchBar from "../../components/ui/SearchBar";
 import ImageCarousel from "../../components/home/ImageCarousel";
 import CategoryCard from "../../components/home/CategoryCard";
 import { ProductCard } from "../../components/home/ProductCard";
-import { categories, products, carouselImages } from "../../data/mockData";
+// import { categories, products, carouselImages } from "../../data/mockData";
 import { Category, Product } from "../../types";
 import { useProductStore } from "@/store/productStore";
 import { useCart } from '@/context/CartContext';
 import { useCategoryStore } from "@/store/categoryStore";
 import CategoryCardSkeleton from '@/components/skeletons/CategoryCardSkeleton';
+import Colors from '@/constants/Colors';
+import Button from '@/components/ui/Button';
 
 export default function HomeScreen() {
   const { isDark } = useTheme();
   const [sidebarVisible, setSidebarVisible] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  // const [searchQuery, setSearchQuery] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
   const { products, fetchProducts, isLoading, error } = useProductStore();
   const [newProducts, setNewProducts] = useState<Product[]>([]);
   const { fetchCart } = useCart();
@@ -41,6 +44,21 @@ export default function HomeScreen() {
     };
     initialize();
   }, [fetchProducts]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await Promise.all([
+        fetchProducts(),
+        fetchCategories(),
+        fetchCart()
+      ]);
+    } catch (error) {
+      console.error("Error refreshing data:", error);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [fetchProducts, fetchCategories, fetchCart]);
 
   const carouselProducts = products.filter((product) => product.isCarousel);
   const handleCategoryPress = (category: Category) => {
@@ -106,14 +124,25 @@ export default function HomeScreen() {
         onNavigate={handleNavigate}
       />
 
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        <View className="px-4 py-3">
+      <ScrollView
+        className="flex-1"
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={isDark ? Colors.primary : Colors.primaryLight}
+            colors={[isDark ? Colors.primary : Colors.primaryLight]}
+          />
+        }
+      >
+        {/* <View className="px-4 py-3">
           <SearchBar
             className="w-full"
             placeholder="Search for furniture, decor, etc."
             onSearch={setSearchQuery}
           />
-        </View>
+        </View> */}
 
         <View className="px-4 mb-6">
           <ImageCarousel autoPlay={true} interval={3500} products={carouselProducts} />
@@ -150,6 +179,13 @@ export default function HomeScreen() {
             )}
           </View>
         </View>
+
+        <Button
+          title="Test AR Experience"
+          onPress={() => router.replace("/artest")}
+          className="w-full"
+          variant="primary"
+        />
 
         <View className="mb-6">
           <View className="px-4 mb-4 flex-row justify-between items-center">

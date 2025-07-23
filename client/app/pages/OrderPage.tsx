@@ -23,7 +23,7 @@ export default function OrderPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFilter, setSelectedFilter] = useState('all');
   const { isDark } = useTheme();
-  
+
   // Theme variables
   const theme = isDark ? Colors.dark : Colors.light;
   const common = Colors.common;
@@ -39,28 +39,28 @@ export default function OrderPage() {
   // Calculate counts for each status
   const filtersWithCounts = statusFilters.map(filter => ({
     ...filter,
-    count: filter.id === 'all' 
-      ? orders.length 
+    count: filter.id === 'all'
+      ? orders.length
       : orders.filter(order => order.deliveryStatus === filter.id).length
   }));
-  
+
   // Filter orders based on search and status
   const filteredOrders = orders.filter(order => {
     const searchLower = searchQuery.toLowerCase();
-    
+
     // Check if search matches order ID (last 6 characters)
     const shortId = order._id.slice(-6).toLowerCase();
     const matchesId = shortId.includes(searchLower);
-    
+
     // Check if search matches any product name
-    const matchesProduct = order.items.some(item => 
+    const matchesProduct = order.items.some(item =>
       item.name.toLowerCase().includes(searchLower)
     );
-    
+
     // Check status filter
-    const matchesStatus = selectedFilter === 'all' || 
-                          order.deliveryStatus === selectedFilter;
-    
+    const matchesStatus = selectedFilter === 'all' ||
+      order.deliveryStatus === selectedFilter;
+
     return (matchesId || matchesProduct) && matchesStatus;
   });
 
@@ -74,11 +74,11 @@ export default function OrderPage() {
         borderRadius: 20,
         marginRight: 12,
         borderWidth: 1,
-        backgroundColor: selectedFilter === item.id 
-          ? Colors.primary 
+        backgroundColor: selectedFilter === item.id
+          ? Colors.primary
           : theme.inputBackground,
-        borderColor: selectedFilter === item.id 
-          ? Colors.primary 
+        borderColor: selectedFilter === item.id
+          ? Colors.primary
           : theme.border
       }}
       onPress={() => setSelectedFilter(item.id)}
@@ -86,8 +86,8 @@ export default function OrderPage() {
       <Text style={{
         fontFamily: 'Poppins-Medium',
         fontSize: 14,
-        color: selectedFilter === item.id 
-          ? common.white 
+        color: selectedFilter === item.id
+          ? common.white
           : theme.secondaryText
       }}>
         {item.label}
@@ -100,8 +100,8 @@ export default function OrderPage() {
           borderRadius: 10,
           minWidth: 20,
           alignItems: 'center',
-          backgroundColor: selectedFilter === item.id 
-            ? 'rgba(255, 255, 255, 0.3)' 
+          backgroundColor: selectedFilter === item.id
+            ? 'rgba(255, 255, 255, 0.3)'
             : Colors.primary
         }}>
           <Text style={{
@@ -117,16 +117,16 @@ export default function OrderPage() {
   );
 
   const renderOrderCard = ({ item }: { item: Order }) => (
-    <OrderCard 
-      order={item} 
-      handleViewDetails={() => handleViewDetails(item._id)} 
+    <OrderCard
+      order={item}
+      handleViewDetails={() => handleViewDetails(item._id)}
     />
   );
 
   const renderEmptyState = () => (
-    <View style={{ 
-      alignItems: 'center', 
-      justifyContent: 'center', 
+    <View style={{
+      alignItems: 'center',
+      justifyContent: 'center',
       paddingVertical: 60,
       paddingHorizontal: 24
     }}>
@@ -139,8 +139,8 @@ export default function OrderPage() {
         textAlign: 'center',
         color: theme.text
       }}>
-        {searchQuery || selectedFilter !== 'all' 
-          ? 'No orders found' 
+        {searchQuery || selectedFilter !== 'all'
+          ? 'No orders found'
           : 'No orders yet'
         }
       </Text>
@@ -158,7 +158,7 @@ export default function OrderPage() {
         }
       </Text>
       {!searchQuery && selectedFilter === 'all' && (
-        <TouchableOpacity 
+        <TouchableOpacity
           style={{
             flexDirection: 'row',
             alignItems: 'center',
@@ -189,18 +189,18 @@ export default function OrderPage() {
   );
 
   return (
-    <View style={{ 
-      flex: 1, 
-      backgroundColor: theme.background 
+    <View style={{
+      flex: 1,
+      backgroundColor: theme.background
     }}>
       {/* Header with Back Button */}
-      <View style={{ 
-        paddingHorizontal: 24, 
-        paddingTop: 60, 
-        paddingBottom: 16 
+      <View style={{
+        paddingHorizontal: 24,
+        paddingTop: 60,
+        paddingBottom: 16
       }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
-          <TouchableOpacity 
+          <TouchableOpacity
             onPress={handleGoBack}
             style={{
               width: 40,
@@ -212,9 +212,9 @@ export default function OrderPage() {
               marginRight: 12
             }}
           >
-            <ArrowLeft 
-              size={24} 
-              color={theme.text} 
+            <ArrowLeft
+              size={24}
+              color={theme.text}
             />
           </TouchableOpacity>
           <View>
@@ -236,12 +236,12 @@ export default function OrderPage() {
           </View>
         </View>
       </View>
-      
+
       {/* Search Bar */}
-      <View style={{ 
-        flexDirection: 'row', 
-        paddingHorizontal: 24, 
-        marginBottom: 16 
+      <View style={{
+        flexDirection: 'row',
+        paddingHorizontal: 24,
+        marginBottom: 16
       }}>
         <View style={{
           flex: 1,
@@ -253,9 +253,9 @@ export default function OrderPage() {
           marginRight: 12,
           backgroundColor: theme.inputBackground
         }}>
-          <Search 
-            size={20} 
-            color={isDark ? theme.secondaryText : theme.border} 
+          <Search
+            size={20}
+            color={isDark ? theme.secondaryText : theme.border}
             style={{ marginRight: 12 }}
           />
           <TextInput
@@ -272,8 +272,8 @@ export default function OrderPage() {
             onChangeText={setSearchQuery}
           />
         </View>
-        
-        <TouchableOpacity 
+
+        <TouchableOpacity
           style={{
             width: 50,
             height: 50,
@@ -286,7 +286,7 @@ export default function OrderPage() {
           <Filter size={20} color={theme.text} />
         </TouchableOpacity>
       </View>
-      
+
       {/* Filter Chips */}
       <View style={{ marginBottom: 16 }}>
         <FlatList
@@ -298,7 +298,7 @@ export default function OrderPage() {
           contentContainerStyle={{ paddingHorizontal: 24 }}
         />
       </View>
-      
+
       {/* Results Count */}
       <View style={{ paddingHorizontal: 24, marginBottom: 16 }}>
         <Text style={{
@@ -309,7 +309,7 @@ export default function OrderPage() {
           {filteredOrders.length} {filteredOrders.length === 1 ? 'order' : 'orders'} found
         </Text>
       </View>
-      
+
       {/* Orders List */}
       <FlatList
         data={filteredOrders}
@@ -319,8 +319,8 @@ export default function OrderPage() {
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={renderEmptyState}
         refreshControl={
-          <RefreshControl 
-            refreshing={loading} 
+          <RefreshControl
+            refreshing={loading}
             onRefresh={fetchOrders}
             colors={[Colors.primary]}
             tintColor={Colors.primary}

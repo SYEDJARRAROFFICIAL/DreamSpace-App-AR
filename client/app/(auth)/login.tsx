@@ -22,12 +22,12 @@ import Animated, {
   FadeInDown,
   FadeInUp,
 } from "react-native-reanimated";
-import { useGoogleAuth } from "@/utils/GoogleAuthHelper";
-import Constants from "expo-constants";
+// import { useGoogleAuth } from "@/utils/GoogleAuthHelper";
+// import Constants from "expo-constants";
 import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
-import SocialAuthButton from "@/components/ui/SocialAuthButton";
-import OrDivider from "@/components/ui/OrDivider";
+// import SocialAuthButton from "@/components/ui/SocialAuthButton";
+// import OrDivider from "@/components/ui/OrDivider";
 import { useAuthStore } from "@/store/authStore";
 import Loader from "@/components/ui/Loader";
 import { useToast } from "@/components/ui/Toast/ToastManager";
@@ -43,8 +43,8 @@ export default function LoginScreen() {
   const toast = useToast();
 
   // Google Auth
-  const webClientId = Constants.expoConfig?.extra?.webClientId;
-  const { request, response, promptAsync } = useGoogleAuth();
+  // const webClientId = Constants.expoConfig?.extra?.webClientId;
+  // const { request, response, promptAsync } = useGoogleAuth();
   // const googleLogin = useAuthStore((state) => state.googleLogin);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

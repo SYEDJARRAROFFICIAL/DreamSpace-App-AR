@@ -17,21 +17,18 @@ import Colors from "../../constants/Colors";
 import { useAuthStore } from "@/store/authStore";
 import * as ImagePicker from "expo-image-picker";
 import { Customer } from "@/types";
+import ConfirmDialog from "../../components/ui/ConfirmDialog";
 
-// Pakistani phone number validation
 const validatePakistaniPhone = (phone: string) => {
     if (!phone) return { valid: true, provider: null };
 
-    // Remove any non-digit characters
     const cleanedPhone = phone.replace(/\D/g, '');
 
-    // Check if it's a valid Pakistani phone number
     const regex = /^(3[0-9]{9}|923[0-9]{9}|92[0-9]{10})$/;
     if (!regex.test(cleanedPhone)) {
         return { valid: false, provider: null };
     }
 
-    // Identify provider based on prefix
     const providerPrefixes = {
         jazz: ["300", "301", "302", "303", "304", "305", "306", "307", "308", "309"],
         telenor: ["340", "341", "342", "343", "344", "345", "346"],
@@ -54,11 +51,11 @@ const validatePakistaniPhone = (phone: string) => {
 
 export default function EditProfileScreen() {
     const { isDark } = useTheme();
-    const { customer, updateProfile, isLoading: isStoreLoading } = useAuthStore();
+    const { customer, updateProfile, isLoading: isStoreLoading, setOptimisticAvatar } = useAuthStore();
     const [formData, setFormData] = useState({
         username: customer?.username || "",
         email: customer?.email || "",
-        phoneNumber: customer?.phoneNumber?.toString() || "", // Convert to string
+        phoneNumber: customer?.phoneNumber?.toString() || "",
         profileImage: customer?.avatar || null,
     });
     const [isSaving, setIsSaving] = useState(false);
@@ -70,6 +67,8 @@ export default function EditProfileScreen() {
         provider: "",
         message: ""
     });
+    const [showUnsavedConfirm, setShowUnsavedConfirm] = useState(false);
+    const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
     // Theme variables
     const backgroundStyle = isDark ? "bg-dark-background" : "bg-light-background";
@@ -81,16 +80,20 @@ export default function EditProfileScreen() {
 
     useEffect(() => {
         if (customer) {
+            const displayPhoneNumber = customer.phoneNumber?.startsWith('+92')
+                ? customer.phoneNumber.slice(3)
+                : customer.phoneNumber?.toString() || "";
+
             setFormData({
                 username: customer.username,
                 email: customer.email,
-                phoneNumber: customer.phoneNumber?.toString() || "",
+                phoneNumber: displayPhoneNumber,
                 profileImage: customer.avatar,
             });
 
             // Validate initial phone number if exists
-            if (processedNumber) {
-                const validation = validatePakistaniPhone(processedNumber);
+            if (displayPhoneNumber) {
+                const validation = validatePakistaniPhone(displayPhoneNumber);
                 setPhoneValidation({
                     valid: validation.valid,
                     provider: validation.provider || "",
@@ -99,6 +102,20 @@ export default function EditProfileScreen() {
             }
         }
     }, [customer]);
+
+    // Detect unsaved changes
+    useEffect(() => {
+        if (!customer) return;
+        const displayPhoneNumber = customer.phoneNumber?.startsWith('+92')
+            ? customer.phoneNumber.slice(3)
+            : customer.phoneNumber?.toString() || "";
+        const unsaved =
+            formData.username !== customer.username ||
+            formData.email !== customer.email ||
+            formData.phoneNumber !== displayPhoneNumber ||
+            formData.profileImage !== customer.avatar;
+        setHasUnsavedChanges(unsaved);
+    }, [formData, customer]);
 
     const handleChange = (field: string, value: string) => {
         setFormData(prev => ({ ...prev, [field]: value }));
@@ -143,6 +160,9 @@ export default function EditProfileScreen() {
 
         setIsSaving(true);
 
+        // Store the previous avatar in case we need to revert
+        const previousAvatar = customer?.avatar;
+
         try {
             const updatedFields: Partial<Customer> = {};
 
@@ -164,6 +184,11 @@ export default function EditProfileScreen() {
             }
 
             if (Object.keys(updatedFields).length > 0) {
+                // If avatar is being updated, set it optimistically for instant display
+                if (updatedFields.avatar !== undefined) {
+                    setOptimisticAvatar(updatedFields.avatar);
+                }
+
                 const result = await updateProfile({
                     ...customer,
                     ...updatedFields
@@ -172,6 +197,10 @@ export default function EditProfileScreen() {
                 if (result.success) {
                     router.back();
                 } else {
+                    // Revert the avatar if save failed
+                    if (updatedFields.avatar !== undefined) {
+                        setOptimisticAvatar(previousAvatar || null);
+                    }
                     Alert.alert(
                         "Update Failed",
                         result.error || "Failed to update profile. Please try again."
@@ -181,6 +210,10 @@ export default function EditProfileScreen() {
                 router.back();
             }
         } catch (error: any) {
+            // Revert the avatar if save failed
+            if (formData.profileImage !== customer?.avatar) {
+                setOptimisticAvatar(previousAvatar || null);
+            }
             Alert.alert(
                 "Error",
                 error.message || "An unexpected error occurred"
@@ -189,10 +222,6 @@ export default function EditProfileScreen() {
             setIsSaving(false);
         }
     };
-
-    const processedNumber = formData.phoneNumber.startsWith('+92')
-        ? formData.phoneNumber.slice(3)
-        : formData.phoneNumber;
 
     const handlePickImage = async () => {
         setIsLoadingImage(true);
@@ -243,7 +272,10 @@ export default function EditProfileScreen() {
                 }}
             >
                 <TouchableOpacity
-                    onPress={() => router.back()}
+                    onPress={() => {
+                        if (hasUnsavedChanges) setShowUnsavedConfirm(true);
+                        else router.back();
+                    }}
                     className="p-2 rounded-full active:opacity-70"
                     testID="back-button"
                 >
@@ -412,7 +444,7 @@ export default function EditProfileScreen() {
                                     />
                                     <TextInput
                                         className={`flex-1 text-md font-medium ${textStyle} py-2 pl-1 ml-2`}
-                                        value={processedNumber}
+                                        value={formData.phoneNumber}
                                         onChangeText={text => handleChange("phoneNumber", text)}
                                         placeholder="3XX XXXXXXX"
                                         placeholderClassName="text-md"
@@ -543,6 +575,21 @@ export default function EditProfileScreen() {
                     </View>
                 </View>
             </ScrollView>
+            {/* ConfirmDialog for unsaved changes */}
+            <ConfirmDialog
+                visible={showUnsavedConfirm}
+                title="Discard changes?"
+                description="You have unsaved changes. Are you sure you want to leave without saving?"
+                iconType="danger"
+                confirmLabel="Discard"
+                cancelLabel="Cancel"
+                onConfirm={() => {
+                    setShowUnsavedConfirm(false);
+                    router.back();
+                }}
+                onCancel={() => setShowUnsavedConfirm(false)}
+                loading={false}
+            />
         </View>
     );
 }

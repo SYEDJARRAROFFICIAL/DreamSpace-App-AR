@@ -5,5 +5,8 @@ module.exports = function (api) {
       ["babel-preset-expo", { jsxImportSource: "nativewind" }],
       "nativewind/babel",
     ],
+    plugins: [
+      // Add any additional babel plugins here if needed for React Viro
+    ],
   };
 };

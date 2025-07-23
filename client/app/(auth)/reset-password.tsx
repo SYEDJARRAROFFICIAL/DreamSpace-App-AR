@@ -1,491 +1,690 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   View,
   Text,
   TextInput,
   TouchableOpacity,
-  Pressable,
   ScrollView,
   Alert,
   KeyboardAvoidingView,
   Platform,
+  Keyboard,
+  Dimensions,
+  Easing,
+  Animated as RNAnimated,
 } from "react-native";
 import { router } from "expo-router";
-import { Lock, Eye, EyeOff, ArrowLeft, CheckCircle } from "lucide-react-native";
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  withSequence,
-  FadeIn,
-  FadeInDown,
-  FadeInUp,
-  interpolateColor,
-} from "react-native-reanimated";
+import { Lock, Eye, EyeOff, ArrowLeft, CheckCircle, Shield, Heart } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
 import { useAuthStore } from "@/store/authStore";
-
-const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+import Button from "../../components/ui/Button";
 
 export default function ResetPasswordScreen() {
   const { isDark } = useTheme();
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [passwordError, setPasswordError] = useState("");
-  const [confirmError, setConfirmError] = useState("");
+  const { width } = Dimensions.get('window');
+
+  const [formData, setFormData] = useState({
+    newPassword: "",
+    confirmPassword: ""
+  });
+  const [passwordVisible, setPasswordVisible] = useState({
+    new: false,
+    confirm: false
+  });
   const [passwordStrength, setPasswordStrength] = useState(0);
+  const [validation, setValidation] = useState({
+    length: false,
+    uppercase: false,
+    lowercase: false,
+    number: false,
+    special: false,
+    match: false
+  });
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+  const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [errors, setErrors] = useState({
+    newPassword: false,
+    confirmPassword: false
+  });
+  const [showSuccess, setShowSuccess] = useState(false);
+
   const { resetPassword, customer, isLoading, resetEmail } = useAuthStore();
   const email = customer?.email || resetEmail;
-  // Animation values
-  const newPassFocus = useSharedValue(0);
-  const confirmPassFocus = useSharedValue(0);
-  const buttonScale = useSharedValue(1);
-  const strengthMeterWidth = useSharedValue(0);
 
-  const passwordRequirements = [
-    { regex: /.{8,}/, text: "At least 8 characters" },
-    { regex: /[A-Z]/, text: "1 uppercase letter" },
-    { regex: /[a-z]/, text: "1 lowercase letter" },
-    { regex: /[0-9]/, text: "1 number" },
-    { regex: /[^A-Za-z0-9]/, text: "1 special character" },
-  ];
+  // Animation refs using React Native Animated
+  const strengthAnim = useRef(new RNAnimated.Value(0)).current;
+  const fadeAnim = useRef(new RNAnimated.Value(1)).current;
+  const slideAnim = useRef(new RNAnimated.Value(0)).current;
+  const successCheckAnim = useRef(new RNAnimated.Value(0)).current;
+  const successHeartAnim = useRef(new RNAnimated.Value(0)).current;
+  const shieldAnim = useRef(new RNAnimated.Value(0)).current;
 
-  const calculatePasswordStrength = (password: string) => {
-    let strength = 0;
-    if (password.length >= 8) strength += 1;
-    if (/[A-Z]/.test(password)) strength += 1;
-    if (/[a-z]/.test(password)) strength += 1;
-    if (/[0-9]/.test(password)) strength += 1;
-    if (/[^A-Za-z0-9]/.test(password)) strength += 1;
-    return strength;
-  };
+  // Theme colors
+  const textColor = isDark ? Colors.dark.text : Colors.light.text;
+  const secondaryTextColor = isDark ? Colors.dark.secondaryText : Colors.light.secondaryText;
+  const cardBgColor = isDark ? Colors.dark.card : Colors.light.card;
+  const borderColor = isDark ? Colors.dark.border : Colors.light.border;
+  const inputBgColor = isDark ? Colors.dark.inputBackground : Colors.light.inputBackground;
+  const strengthMeterBg = isDark ? Colors.dark.skeleton : Colors.light.skeleton;
 
   useEffect(() => {
-    const strength = calculatePasswordStrength(newPassword);
-    setPasswordStrength(strength);
-    strengthMeterWidth.value = withTiming((strength / 5) * 100, {
-      duration: 300,
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => setKeyboardVisible(true)
+    );
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => setKeyboardVisible(false)
+    );
+
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    // Validate new password
+    const newPassword = formData.newPassword;
+    const validations = {
+      length: newPassword.length >= 8,
+      uppercase: /[A-Z]/.test(newPassword),
+      lowercase: /[a-z]/.test(newPassword),
+      number: /\d/.test(newPassword),
+      special: /[!@#$%^&*(),.?":{}|<>]/.test(newPassword),
+      match: newPassword === formData.confirmPassword && newPassword.length > 0
+    };
+
+    setValidation(validations);
+
+    // Calculate password strength (0-100)
+    let strength = 0;
+    Object.values(validations).forEach((valid, index) => {
+      if (index < 5 && valid) strength += 20;
     });
-  }, [newPassword]);
+    setPasswordStrength(strength);
 
-  const validatePassword = (password: string, isConfirmation = false) => {
-    if (isConfirmation) {
-      if (password !== newPassword) {
-        setConfirmError("Passwords do not match");
-        return false;
-      }
-      setConfirmError("");
-      return true;
+    // Animate strength meter
+    RNAnimated.timing(strengthAnim, {
+      toValue: strength,
+      duration: 300,
+      useNativeDriver: false
+    }).start();
+  }, [formData.newPassword, formData.confirmPassword]);
+
+  const togglePasswordVisibility = (field: keyof typeof passwordVisible) => {
+    setPasswordVisible({
+      ...passwordVisible,
+      [field]: !passwordVisible[field]
+    });
+  };
+
+  const handleChange = (field: keyof typeof formData, value: string) => {
+    setFormData({
+      ...formData,
+      [field]: value
+    });
+
+    // Clear error when user starts typing
+    if (errors[field as keyof typeof errors]) {
+      setErrors({
+        ...errors,
+        [field]: false
+      });
     }
+  };
 
-    let error = "";
-    if (password.length < 8) error = "Password must be at least 8 characters";
-    else if (passwordStrength < 3) error = "Password is too weak";
+  const validateForm = () => {
+    const newErrors = {
+      newPassword: !Object.values(validation).slice(0, 5).every(valid => valid),
+      confirmPassword: !validation.match
+    };
 
-    setPasswordError(error);
-    return error === "";
+    setErrors(newErrors);
+    return !Object.values(newErrors).some(error => error);
+  };
+
+  const showSuccessAnimation = () => {
+    setShowSuccess(true);
+
+    // Form slide out animation
+    RNAnimated.parallel([
+      RNAnimated.timing(fadeAnim, {
+        toValue: 0,
+        duration: 300,
+        useNativeDriver: true,
+      }),
+      RNAnimated.timing(slideAnim, {
+        toValue: -width,
+        duration: 300,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      // Success page animations
+      RNAnimated.sequence([
+        RNAnimated.timing(successCheckAnim, {
+          toValue: 1,
+          duration: 600,
+          easing: Easing.elastic(1.2),
+          useNativeDriver: true,
+        }),
+        RNAnimated.timing(shieldAnim, {
+          toValue: 1,
+          duration: 500,
+          easing: Easing.elastic(1),
+          useNativeDriver: true,
+        }),
+        RNAnimated.timing(successHeartAnim, {
+          toValue: 1,
+          duration: 800,
+          easing: Easing.elastic(1),
+          useNativeDriver: true,
+        }),
+      ]).start();
+    });
+
+    // Auto navigate back after 4 seconds
+    setTimeout(() => {
+      router.replace("/(auth)/login");
+    }, 4000);
   };
 
   const handleSubmit = async () => {
-    const isPasswordValid = validatePassword(newPassword);
-    const isConfirmValid = validatePassword(confirmPassword, true);
-
-    if (!isPasswordValid || !isConfirmValid) {
-      buttonScale.value = withSequence(
-        withTiming(1.05, { duration: 100 }),
-        withTiming(0.95, { duration: 100 }),
-        withTiming(1.05, { duration: 100 }),
-        withTiming(0.95, { duration: 100 }),
-        withTiming(1, { duration: 100 })
+    if (!validateForm()) {
+      Alert.alert(
+        "Please Fix Errors",
+        "Please fill in all fields correctly before proceeding."
       );
       return;
     }
 
-    try {
-      // console.log("Resetting password for email:", email);
+    // Additional validation to ensure we have both passwords
+    if (!formData.newPassword || !formData.confirmPassword) {
+      Alert.alert("Error", "Please fill in both password fields.");
+      return;
+    }
 
+    try {
       if (!email) {
         Alert.alert("Error", "Reset process not initialized properly");
         return;
       }
 
-      const result = await resetPassword(email, newPassword, confirmPassword);
+      const result = await resetPassword(email, formData.newPassword, formData.confirmPassword);
+
       if (result.success) {
-        Alert.alert("Success", "Password has been reset successfully!");
-        router.back();
+        setFormData({ newPassword: "", confirmPassword: "" });
+        showSuccessAnimation();
       } else {
-        Alert.alert(
-          "Error",
-          result.error || "Failed to reset password. Please try again."
-        );
+        const errorMessage = result.error || "Failed to reset password. Please try again.";
+        Alert.alert("Error", errorMessage);
       }
-    } catch (error) {
-      Alert.alert("Error", "Failed to reset password. Please try again.");
+    } catch (error: any) {
+      console.error("Password reset error:", error);
+      const errorMessage = error?.message || "Failed to reset password. Please try again.";
+      Alert.alert("Error", errorMessage);
     }
   };
 
-  // Animated styles
-  const newPassContainerStyle = useAnimatedStyle(() => ({
-    borderColor: interpolateColor(
-      newPassFocus.value,
-      [0, 1],
-      [
-        passwordError || passwordStrength < 3
-          ? Colors.common.error
-          : isDark
-            ? Colors.dark.border
-            : Colors.light.border,
-        passwordError || passwordStrength < 3
-          ? Colors.common.error
-          : Colors.primary,
-      ]
-    ),
-    borderWidth: 1.5,
-    backgroundColor: isDark
-      ? Colors.dark.inputBackground
-      : Colors.light.inputBackground,
-  }));
+  const getBorderColor = (field: keyof typeof errors) => {
+    if (errors[field]) return Colors.common.error;
+    if (focusedField === field) return Colors.primary;
+    return borderColor;
+  };
 
-  const confirmPassContainerStyle = useAnimatedStyle(() => ({
-    borderColor: interpolateColor(
-      confirmPassFocus.value,
-      [0, 1],
-      [
-        confirmError
-          ? Colors.common.error
-          : isDark
-            ? Colors.dark.border
-            : Colors.light.border,
-        confirmError ? Colors.common.error : Colors.primary,
-      ]
-    ),
-    borderWidth: 1.5,
-    backgroundColor: isDark
-      ? Colors.dark.inputBackground
-      : Colors.light.inputBackground,
-  }));
+  const strengthColor = passwordStrength < 40 ? Colors.common.error :
+    passwordStrength < 80 ? Colors.common.warning :
+      Colors.common.success;
 
-  const strengthMeterStyle = useAnimatedStyle(() => ({
-    width: `${strengthMeterWidth.value}%`,
-    backgroundColor: interpolateColor(
-      strengthMeterWidth.value,
-      [0, 33, 66, 100],
-      [
-        Colors.common.error,
-        Colors.common.warning,
-        Colors.common.success,
-        Colors.primary,
-      ]
-    ),
-  }));
+  // Password requirements array for improved UI
+  const passwordRequirements = [
+    { key: 'length', text: 'At least 8 characters', valid: validation.length },
+    { key: 'uppercase', text: 'One uppercase letter (A-Z)', valid: validation.uppercase },
+    { key: 'lowercase', text: 'One lowercase letter (a-z)', valid: validation.lowercase },
+    { key: 'number', text: 'One number (0-9)', valid: validation.number },
+    { key: 'special', text: 'One special character', valid: validation.special },
+  ];
+
+  const renderSuccessPage = () => (
+    <View style={{
+      flex: 1,
+      backgroundColor: isDark ? Colors.dark.background : Colors.light.background,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: 40,
+    }}>
+      <RNAnimated.View style={{
+        alignItems: 'center',
+        transform: [{
+          scale: successCheckAnim.interpolate({
+            inputRange: [0, 1],
+            outputRange: [0, 1],
+          }),
+        }],
+      }}>
+        <View style={{
+          width: 130,
+          height: 130,
+          borderRadius: 65,
+          backgroundColor: Colors.primary,
+          justifyContent: 'center',
+          alignItems: 'center',
+          marginBottom: 20,
+          shadowColor: Colors.primary,
+          shadowOffset: { width: 0, height: 8 },
+          shadowOpacity: 0.3,
+          shadowRadius: 15,
+          elevation: 8,
+        }}>
+          <CheckCircle size={70} color={Colors.common.white} />
+        </View>
+      </RNAnimated.View>
+
+      <RNAnimated.View style={{
+        alignItems: 'center',
+        transform: [{
+          scale: shieldAnim.interpolate({
+            inputRange: [0, 1],
+            outputRange: [0, 1],
+          }),
+        }],
+        marginBottom: 30,
+      }}>
+        <View style={{
+          width: 60,
+          height: 60,
+          borderRadius: 30,
+          backgroundColor: `${Colors.common.success}20`,
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}>
+          <Shield size={30} color={Colors.common.success} />
+        </View>
+      </RNAnimated.View>
+
+      <RNAnimated.View style={{
+        alignItems: 'center',
+        opacity: successCheckAnim,
+      }}>
+        <Text style={{
+          fontSize: 32,
+          fontWeight: 'bold',
+          color: isDark ? Colors.dark.text : Colors.light.text,
+          textAlign: 'center',
+          marginBottom: 15,
+        }}>
+          Password Reset!
+        </Text>
+        <Text style={{
+          fontSize: 18,
+          color: isDark ? Colors.dark.secondaryText : Colors.light.secondaryText,
+          textAlign: 'center',
+          lineHeight: 26,
+          marginBottom: 25,
+        }}>
+          Your password has been reset successfully.
+        </Text>
+        <Text style={{
+          fontSize: 16,
+          color: isDark ? Colors.dark.secondaryText : Colors.light.secondaryText,
+          textAlign: 'center',
+          lineHeight: 24,
+          marginBottom: 30,
+        }}>
+          You can now log in with your new password.
+        </Text>
+      </RNAnimated.View>
+
+      <RNAnimated.View style={{
+        transform: [{
+          scale: successHeartAnim.interpolate({
+            inputRange: [0, 1],
+            outputRange: [0, 1],
+          }),
+        }],
+        marginBottom: 40,
+      }}>
+        <Heart size={45} color={Colors.common.error} fill={Colors.common.error} />
+      </RNAnimated.View>
+
+      <RNAnimated.View style={{
+        opacity: successHeartAnim,
+        alignItems: 'center',
+      }}>
+        <View style={{
+          backgroundColor: isDark ? Colors.dark.card : Colors.light.card,
+          paddingHorizontal: 20,
+          paddingVertical: 12,
+          borderRadius: 25,
+          borderWidth: 1,
+          borderColor: `${Colors.primary}30`,
+        }}>
+          <Text style={{
+            fontSize: 14,
+            color: Colors.primary,
+            fontWeight: '600',
+            textAlign: 'center',
+          }}>
+            🔒 Password Reset Complete
+          </Text>
+        </View>
+
+        <Text style={{
+          fontSize: 14,
+          color: isDark ? Colors.dark.secondaryText : Colors.light.secondaryText,
+          textAlign: 'center',
+          marginTop: 20,
+        }}>
+          Redirecting to login...
+        </Text>
+      </RNAnimated.View>
+    </View>
+  );
+
+  if (showSuccess) {
+    return renderSuccessPage();
+  }
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1 w-[95%] mx-auto"
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
-    >
-      <ScrollView
-        className="flex-1 w-[95%] mx-auto py-6 pb-10"
-        showsVerticalScrollIndicator={false}
+    <RNAnimated.View style={{
+      flex: 1,
+      opacity: fadeAnim,
+      transform: [{ translateX: slideAnim }],
+    }}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        className="flex-1"
       >
-        {/* Back Button */}
-        <Animated.View entering={FadeIn.delay(200).duration(500)}>
-          <TouchableOpacity
-            className={`w-12 h-12 rounded-2xl items-center justify-center ${isDark ? "bg-dark-card" : "bg-light-card"
-              }`}
-            onPress={() => router.back()}
-          >
-            <ArrowLeft
-              size={20}
-              color={isDark ? Colors.dark.text : Colors.light.text}
-            />
-          </TouchableOpacity>
-        </Animated.View>
-
-        {/* Logo */}
-        <Animated.View
-          className="items-center my-8"
-          entering={FadeInDown.delay(200).duration(800).springify()}
-        >
-          <View className="w-20 h-20 rounded-3xl bg-primary/10 items-center justify-center mb-3">
-            <View className="w-16 h-16 rounded-2xl bg-primary-dark items-center justify-center"
+        {/* Enhanced Header */}
+        <View className="px-6 pt-12 pb-6 border-b" style={{
+          backgroundColor: cardBgColor,
+          borderBottomColor: borderColor,
+          shadowColor: isDark ? Colors.dark.text : Colors.light.text,
+          shadowOffset: { width: 0, height: 1 },
+          shadowOpacity: 0.1,
+          shadowRadius: 3,
+          elevation: 2
+        }}>
+          <View className="flex-row items-center mb-2">
+            <TouchableOpacity
+              onPress={() => router.back()}
+              className="w-12 h-12 rounded-2xl justify-center items-center mr-4"
               style={{
-                shadowColor: Colors.primary,
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.15,
-                shadowRadius: 4,
-                elevation: 4,
+                backgroundColor: inputBgColor,
+                borderWidth: 1,
+                borderColor: borderColor
               }}
+              activeOpacity={0.7}
             >
-              <Lock size={32} color="white" />
+              <ArrowLeft
+                size={24}
+                color={textColor}
+              />
+            </TouchableOpacity>
+            <View className="flex-1">
+              <Text className="text-2xl font-bold" style={{
+                color: textColor,
+                fontFamily: 'Poppins-Bold'
+              }}>
+                Reset Password
+              </Text>
+              <Text className="text-sm mt-1" style={{ color: secondaryTextColor }}>
+                Create your new secure password
+              </Text>
             </View>
           </View>
-          <Text className="text-2xl font-bold text-common-white">
-            Reset Password
-          </Text>
-        </Animated.View>
+        </View>
 
-        {/* Form */}
-        <Animated.View
-          className="px-6"
-          entering={FadeInUp.delay(400).duration(1000).springify()}
+        <ScrollView
+          className="flex-1"
+          contentContainerStyle={{ paddingBottom: 100 }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          style={{ backgroundColor: isDark ? Colors.dark.background : Colors.light.background }}
         >
-          {/* New Password Input */}
-          <View className="mb-5">
-            <Text
-              className={`text-lg font-semibold mb-2 ${isDark ? "text-dark-text" : "text-light-text"
-                }`}
-            >
-              New Password
-            </Text>
-            <Animated.View
-              className="flex-row items-center rounded-xl px-4 h-16"
-              style={newPassContainerStyle}
-            >
-              <Lock
-                size={20}
-                color={
-                  newPassFocus.value
-                    ? passwordError || passwordStrength < 3
-                      ? Colors.common.error
-                      : Colors.primary
-                    : passwordError || passwordStrength < 3
-                      ? Colors.common.error
-                      : isDark
-                        ? Colors.dark.secondaryText
-                        : Colors.light.secondaryText
-                }
-                className="mr-3"
-              />
-              <AnimatedTextInput
-                className={`flex-1 text-lg placeholder:ml-3 placeholder:mb-1.5  ${isDark ? "text-dark-text" : "text-light-text"
-                  }`}
-                placeholder="Enter new password"
-                placeholderTextColor={
-                  isDark
-                    ? Colors.dark.secondaryText
-                    : Colors.light.secondaryText
-                }
-                style={{ paddingVertical: 0, lineHeight: 24 }}
-                value={newPassword}
-                onChangeText={setNewPassword}
-                secureTextEntry={!showPassword}
-                onFocus={() => (newPassFocus.value = withTiming(1))}
-                onBlur={() => {
-                  newPassFocus.value = withTiming(0);
-                  validatePassword(newPassword);
-                }}
-              />
-              <TouchableOpacity
-                onPress={() => setShowPassword(!showPassword)}
-                className="ml-3"
-              >
-                {showPassword ? (
-                  <EyeOff
-                    size={20}
-                    color={
-                      isDark
-                        ? Colors.dark.secondaryText
-                        : Colors.light.secondaryText
-                    }
-                  />
-                ) : (
-                  <Eye
-                    size={20}
-                    color={
-                      isDark
-                        ? Colors.dark.secondaryText
-                        : Colors.light.secondaryText
-                    }
-                  />
-                )}
-              </TouchableOpacity>
-            </Animated.View>
-
-            {/* Password Requirements */}
-            <View className="mt-4">
-              <Text
-                className={`text-sm mb-2 ${isDark
-                    ? "text-dark-secondary-text"
-                    : "text-light-secondary-text"
-                  }`}
-              >
-                Password must contain:
+          <View className="px-6 py-6">
+            {/* Info Card */}
+            <View className="mb-8 p-5 rounded-2xl" style={{
+              backgroundColor: isDark ? Colors.dark.card : Colors.light.card,
+              borderWidth: 1,
+              borderColor: isDark ? Colors.dark.border : Colors.light.border
+            }}>
+              <Text className="text-sm font-medium mb-2" style={{ color: Colors.primary }}>
+                Security Notice
               </Text>
-              <View className="flex-row flex-wrap justify-between">
-                {passwordRequirements.map((req) => (
-                  <View
-                    key={req.text}
-                    className="flex-row items-center w-1/2 mb-3"
-                  >
-                    <View
-                      className={`w-5 h-5 rounded-full items-center justify-center 
-                    ${req.regex.test(newPassword) ? "bg-primary" : "bg-gray-300"
-                        }`}
-                    >
-                      {req.regex.test(newPassword) ? (
-                        <CheckCircle size={14} color="white" />
-                      ) : (
-                        <View className="w-2 h-2 rounded-full bg-gray-400" />
-                      )}
-                    </View>
+              <Text className="text-sm leading-5" style={{ color: secondaryTextColor }}>
+                Choose a strong password that you haven't used elsewhere. For your security, we'll log you out of all devices after resetting your password.
+              </Text>
+            </View>
+
+            {/* New Password */}
+            <View className="mb-6">
+              <Text className="text-base font-semibold mb-3" style={{ color: textColor }}>
+                New Password
+              </Text>
+              <View className="flex-row items-center rounded-2xl px-4 border-2 transition-all duration-200" style={{
+                backgroundColor: inputBgColor,
+                borderColor: getBorderColor('newPassword'),
+                height: 58,
+                shadowColor: focusedField === 'newPassword' ? Colors.primary : 'transparent',
+                shadowOffset: { width: 0, height: 0 },
+                shadowOpacity: 0.1,
+                shadowRadius: 8,
+                elevation: focusedField === 'newPassword' ? 3 : 0
+              }}>
+                <TextInput
+                  className="flex-1 text-base"
+                  placeholder="Create a strong new password"
+                  placeholderTextColor={secondaryTextColor}
+                  secureTextEntry={!passwordVisible.new}
+                  value={formData.newPassword}
+                  onChangeText={(text) => handleChange("newPassword", text)}
+                  onFocus={() => setFocusedField('newPassword')}
+                  onBlur={() => setFocusedField(null)}
+                  autoCapitalize="none"
+                  style={{ color: textColor, height: 58 }}
+                />
+                <TouchableOpacity
+                  onPress={() => togglePasswordVisibility("new")}
+                  className="p-3 -mr-1"
+                  activeOpacity={0.7}
+                >
+                  {passwordVisible.new ? (
+                    <EyeOff size={20} color={secondaryTextColor} />
+                  ) : (
+                    <Eye size={20} color={secondaryTextColor} />
+                  )}
+                </TouchableOpacity>
+              </View>
+              {errors.newPassword && (
+                <Text className="text-sm mt-2 ml-1" style={{ color: Colors.common.error }}>
+                  Password must meet all requirements below
+                </Text>
+              )}
+
+              {/* Password Strength Meter */}
+              {formData.newPassword.length > 0 && (
+                <View className="mt-5">
+                  <View className="flex-row justify-between items-center mb-3">
+                    <Text className="text-sm font-medium" style={{ color: textColor }}>
+                      Password Strength
+                    </Text>
                     <Text
-                      className={`text-sm ml-2 ${req.regex.test(newPassword)
-                          ? isDark
-                            ? "text-dark-text"
-                            : "text-light-text"
-                          : isDark
-                            ? "text-dark-secondary-text"
-                            : "text-light-secondary-text"
-                        }`}
+                      className="text-sm font-semibold px-3 py-1 rounded-full"
+                      style={{
+                        color: strengthColor,
+                        backgroundColor: `${strengthColor}15`,
+                      }}
                     >
-                      {req.text}
+                      {passwordStrength < 40 ? "Weak" : passwordStrength < 80 ? "Good" : "Strong"}
                     </Text>
                   </View>
-                ))}
-              </View>
+                  <View
+                    className="w-full h-2 rounded-full overflow-hidden"
+                    style={{ backgroundColor: strengthMeterBg }}
+                  >
+                    <RNAnimated.View
+                      className="h-full rounded-full"
+                      style={{
+                        width: strengthAnim.interpolate({
+                          inputRange: [0, 100],
+                          outputRange: ['0%', '100%'],
+                          extrapolate: 'clamp',
+                        }),
+                        backgroundColor: strengthColor,
+                      }}
+                    />
+                  </View>
+                </View>
+              )}
+
+              {/* Enhanced Password Requirements */}
+              {formData.newPassword.length > 0 && (
+                <View className="mt-6 p-4 rounded-2xl" style={{
+                  backgroundColor: isDark ? Colors.dark.card : Colors.light.card,
+                  borderWidth: 1,
+                  borderColor: isDark ? Colors.dark.border : Colors.light.border
+                }}>
+                  <Text className="text-sm font-semibold mb-3" style={{ color: textColor }}>
+                    Password Requirements
+                  </Text>
+                  <View className="space-y-2">
+                    {passwordRequirements.map((req) => (
+                      <View key={req.key} className="flex-row items-center py-1">
+                        <View
+                          className="w-5 h-5 rounded-full items-center justify-center mr-3"
+                          style={{
+                            backgroundColor: req.valid ? Colors.primary : strengthMeterBg,
+                          }}
+                        >
+                          {req.valid && <CheckCircle size={12} color="white" />}
+                        </View>
+                        <Text
+                          className="text-sm flex-1"
+                          style={{
+                            color: req.valid ? textColor : secondaryTextColor,
+                            fontWeight: req.valid ? '600' : '400',
+                          }}
+                        >
+                          {req.text}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+              )}
             </View>
 
-            {/* Strength Meter */}
-            <View className="mt-4">
-              <View className="flex-row justify-between mb-1">
-                <Text
-                  className={`text-sm ${isDark
-                      ? "text-dark-secondary-text"
-                      : "text-light-secondary-text"
-                    }`}
+            {/* Confirm Password */}
+            <View className="mb-8">
+              <Text className="text-base font-semibold mb-3" style={{ color: textColor }}>
+                Confirm New Password
+              </Text>
+              <View className="flex-row items-center rounded-2xl px-4 border-2 transition-all duration-200" style={{
+                backgroundColor: inputBgColor,
+                borderColor: getBorderColor('confirmPassword'),
+                height: 58,
+                shadowColor: focusedField === 'confirmPassword' ? Colors.primary : 'transparent',
+                shadowOffset: { width: 0, height: 0 },
+                shadowOpacity: 0.1,
+                shadowRadius: 8,
+                elevation: focusedField === 'confirmPassword' ? 3 : 0
+              }}>
+                <TextInput
+                  className="flex-1 text-base"
+                  placeholder="Re-enter your new password"
+                  placeholderTextColor={secondaryTextColor}
+                  secureTextEntry={!passwordVisible.confirm}
+                  value={formData.confirmPassword}
+                  onChangeText={(text) => handleChange("confirmPassword", text)}
+                  onFocus={() => setFocusedField('confirmPassword')}
+                  onBlur={() => setFocusedField(null)}
+                  autoCapitalize="none"
+                  style={{ color: textColor, height: 58 }}
+                />
+                <TouchableOpacity
+                  onPress={() => togglePasswordVisibility("confirm")}
+                  className="p-3 -mr-1"
+                  activeOpacity={0.7}
                 >
-                  Password Strength:
-                </Text>
-                <Text
-                  className={`text-sm font-medium ${passwordStrength < 2
-                      ? "text-common-error"
-                      : passwordStrength < 4
-                        ? "text-common-warning"
-                        : "text-common-success"
-                    }`}
-                >
-                  {passwordStrength < 2
-                    ? "Weak"
-                    : passwordStrength < 4
-                      ? "Good"
-                      : "Strong"}
-                </Text>
+                  {passwordVisible.confirm ? (
+                    <EyeOff size={20} color={secondaryTextColor} />
+                  ) : (
+                    <Eye size={20} color={secondaryTextColor} />
+                  )}
+                </TouchableOpacity>
               </View>
-              <View className="w-full h-2 bg-gray-300 rounded-full overflow-hidden">
-                <Animated.View
-                  className="h-full rounded-full"
-                  style={strengthMeterStyle}
+
+              {/* Enhanced Password Match Indicator */}
+              {formData.confirmPassword.length > 0 && (
+                <View className="mt-4 p-3 rounded-xl flex-row items-center" style={{
+                  backgroundColor: validation.match ? `${Colors.common.success}15` : `${Colors.common.error}15`
+                }}>
+                  <View
+                    className="w-6 h-6 rounded-full items-center justify-center mr-3"
+                    style={{
+                      backgroundColor: validation.match ? Colors.common.success : Colors.common.error,
+                    }}
+                  >
+                    {validation.match ? (
+                      <CheckCircle size={14} color="white" />
+                    ) : (
+                      <Text style={{ color: 'white', fontSize: 12, fontWeight: 'bold' }}>!</Text>
+                    )}
+                  </View>
+                  <Text
+                    className="text-sm font-medium flex-1"
+                    style={{
+                      color: validation.match ? Colors.common.success : Colors.common.error,
+                    }}
+                  >
+                    {validation.match ? "Passwords match perfectly!" : "Passwords don't match"}
+                  </Text>
+                </View>
+              )}
+
+              {errors.confirmPassword && !validation.match && (
+                <Text className="text-sm mt-2 ml-1" style={{ color: Colors.common.error }}>
+                  Please ensure passwords match
+                </Text>
+              )}
+            </View>
+
+            {/* Enhanced Submit Button */}
+            <View className="mt-4">
+              <View style={{
+                shadowColor: Colors.primary,
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: (!Object.values(validation).every(valid => valid) || isLoading) ? 0 : 0.2,
+                shadowRadius: 8,
+                elevation: (!Object.values(validation).every(valid => valid) || isLoading) ? 0 : 4,
+                borderRadius: 16
+              }}>
+                <Button
+                  title={isLoading ? "Resetting Password..." : "Reset Password"}
+                  onPress={handleSubmit}
+                  className="py-6 rounded-2xl"
+                  disabled={!Object.values(validation).every(valid => valid) || isLoading}
                 />
               </View>
+
+              {/* Enhanced Progress indicator */}
+              {isLoading && (
+                <View className="mt-4 items-center">
+                  <Text className="text-sm" style={{ color: secondaryTextColor }}>
+                    Updating your password securely...
+                  </Text>
+                </View>
+              )}
             </View>
-
-            {passwordError && (
-              <Text className="text-xs text-common-error mt-2">
-                ⚠️ {passwordError}
-              </Text>
-            )}
           </View>
 
-          {/* Confirm Password Input */}
-          <View className="mb-6">
-            <Text
-              className={`text-lg font-semibold mb-2 ${isDark ? "text-dark-text" : "text-light-text"
-                }`}
-            >
-              Confirm Password
-            </Text>
-            <Animated.View
-              className="flex-row items-center rounded-xl px-4 h-16"
-              style={confirmPassContainerStyle}
-            >
-              <Lock
-                size={20}
-                color={
-                  confirmPassFocus.value
-                    ? confirmError
-                      ? Colors.common.error
-                      : Colors.primary
-                    : confirmError
-                      ? Colors.common.error
-                      : isDark
-                        ? Colors.dark.secondaryText
-                        : Colors.light.secondaryText
-                }
-                className="mr-3"
-              />
-              <AnimatedTextInput
-                className={`flex-1 text-lg placeholder:ml-3 placeholder:mb-1.5  ${isDark ? "text-dark-text" : "text-light-text"
-                  }`}
-                placeholder="Confirm new password"
-                placeholderTextColor={
-                  isDark
-                    ? Colors.dark.secondaryText
-                    : Colors.light.secondaryText
-                }
-                style={{ paddingVertical: 0, lineHeight: 24 }}
-                value={confirmPassword}
-                onChangeText={setConfirmPassword}
-                secureTextEntry={!showConfirmPassword}
-                onFocus={() => (confirmPassFocus.value = withTiming(1))}
-                onBlur={() => {
-                  confirmPassFocus.value = withTiming(0);
-                  validatePassword(confirmPassword, true);
-                }}
-              />
-              <TouchableOpacity
-                onPress={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="ml-3"
-              >
-                {showConfirmPassword ? (
-                  <EyeOff
-                    size={20}
-                    color={
-                      isDark
-                        ? Colors.dark.secondaryText
-                        : Colors.light.secondaryText
-                    }
-                  />
-                ) : (
-                  <Eye
-                    size={20}
-                    color={
-                      isDark
-                        ? Colors.dark.secondaryText
-                        : Colors.light.secondaryText
-                    }
-                  />
-                )}
-              </TouchableOpacity>
-            </Animated.View>
-            {confirmError && (
-              <Text className="text-xs text-common-error mt-2">
-                ⚠️ {confirmError}
-              </Text>
-            )}
-          </View>
-
-          {/* Submit Button */}
-          <AnimatedPressable
-            className={`h-16 rounded-xl items-center justify-center bg-primary ${isLoading ? "opacity-80" : "opacity-100"
-              }`}
-            style={useAnimatedStyle(() => ({
-              transform: [{ scale: buttonScale.value }],
-            }))}
-            onPress={handleSubmit}
-            disabled={isLoading}
-          >
-            <Text className="text-white text-lg font-semibold">
-              {isLoading ? "Resetting..." : "Reset Password"}
-            </Text>
-          </AnimatedPressable>
-        </Animated.View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+          {/* Spacer when keyboard is visible */}
+          {isKeyboardVisible && <View className="h-40" />}
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </RNAnimated.View>
   );
 }

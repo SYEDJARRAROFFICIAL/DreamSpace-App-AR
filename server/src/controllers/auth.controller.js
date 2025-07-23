@@ -1,12 +1,16 @@
 import Customer from "../models/customer.model.js";
+import { v2 as cloudinary } from "cloudinary";
 import AppError from "../utils/appError.js";
 import generateOTP from "../utils/generateOTP.js";
 import sendEmail from "../utils/sendEmail.js";
+import { OTP_EMAIL, SUCCESS_SIGNUP_TEMPLATE } from "../mails/emailTemplates.js";
 import jwt from "jsonwebtoken";
 import logger from "../utils/logger.js";
 import RefreshToken from "../models/refreshToken.model.js";
+import { getPublicIdFromUrl } from "../utils/helper.js";
 import tryCatch from "../utils/tryCatch.js";
-import passport from "passport";
+import sharp from "sharp";
+import { deleteOldAvatar } from "../middlewares/profileUpload.middleware.js";
 
 //access token
 const generateAccessToken = (id) => {
@@ -104,8 +108,8 @@ export const login = tryCatch(async (req, res, next) => {
 export const signup = tryCatch(async (req, res, next) => {
   const { username, email, password } = req.body;
 
-  logger.info(`Signup request body: ${JSON.stringify(req.body)}`);
-  logger.info(`Signup request headers: ${JSON.stringify(req.headers)}`);
+  // logger.info(`Signup request body: ${JSON.stringify(req.body)}`);
+  // logger.info(`Signup request headers: ${JSON.stringify(req.headers)}`);
 
   if (!username || !email || !password) {
     return next(new AppError("Please provide all required fields", 400));
@@ -136,8 +140,29 @@ export const signup = tryCatch(async (req, res, next) => {
     expiresAt: deletionTime,
   });
 
-  // Send OTP via email
-  await sendEmail(email, "Your Verification Code", `Your OTP: ${otp}`);
+  // Send OTP via email with beautiful template
+  const currentTimestamp = new Date().toLocaleString('en-PK', {
+    timeZone: 'Asia/Karachi',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZoneName: 'short'
+  });
+
+  const otpEmailHTML = OTP_EMAIL
+    .replace(/{{username}}/g, username)
+    .replace(/{{otpCode}}/g, otp)
+    .replace(/{{expiryMinutes}}/g, '5')
+    .replace(/{{timestamp}}/g, currentTimestamp);
+
+  await sendEmail(
+    email,
+    "Your DreamSpace Verification Code",
+    `Hello ${username},\n\nYour DreamSpace verification code is: ${otp}\n\nThis code will expire in 5 minutes.\n\nIf you didn't request this code, please ignore this email.\n\nBest regards,\nDreamSpace Team`,
+    otpEmailHTML
+  );
 
   const token = generateAccessToken(newCustomer);
 
@@ -154,7 +179,7 @@ export const verifyOTP = tryCatch(async (req, res, next) => {
   const { email, otp } = req.body;
 
   const customer = await Customer.findOne({ email });
-  console.log(customer);
+  // console.log(customer);
 
   if (!customer) return next(new AppError("Invalid email 400", 400));
 
@@ -177,6 +202,17 @@ export const verifyOTP = tryCatch(async (req, res, next) => {
 
   // Generate JWT
   const token = generateAccessToken(customer._id);
+
+  const successSignupHTML = SUCCESS_SIGNUP_TEMPLATE
+    .replace(/{{username}}/g, customer.username)
+    .replace(/{{year}}/g, new Date().getFullYear());
+
+  await sendEmail(
+    email,
+    "Welcome to DreamSpace!",
+    "Thank you for signing up with DreamSpace. We're excited to have you on board!",
+    successSignupHTML
+  );
 
   res.status(201).json({
     status: "success",
@@ -208,10 +244,6 @@ export const resendOTP = tryCatch(async (req, res, next) => {
     logger.warn(`Resend OTP failed: User already verified`);
     return next(new AppError("User already verified", 400));
   }
-  if (customer.otp && customer.otp.expiresAt > new Date()) {
-    logger.warn(`Resend OTP failed: OTP is still valid`);
-    return next(new AppError("OTP is still valid", 400));
-  }
 
   const newOTP = generateOTP();
   logger.info(`New OTP is ${newOTP}`);
@@ -219,7 +251,29 @@ export const resendOTP = tryCatch(async (req, res, next) => {
   customer.otp = { code: newOTP, expiresAt: expiry };
   await customer.save();
 
-  await sendEmail(email, "Your Verification Code", `Your OTP: ${newOTP}`);
+  // Send OTP via email with beautiful template
+  const currentTimestamp = new Date().toLocaleString('en-PK', {
+    timeZone: 'Asia/Karachi',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZoneName: 'short'
+  });
+
+  const otpEmailHTML = OTP_EMAIL
+    .replace(/{{username}}/g, customer.username)
+    .replace(/{{otpCode}}/g, newOTP)
+    .replace(/{{expiryMinutes}}/g, '5')
+    .replace(/{{timestamp}}/g, currentTimestamp);
+
+  await sendEmail(
+    email,
+    "Your DreamSpace Verification Code",
+    `Hello ${customer.username},\n\nYour DreamSpace verification code is: ${newOTP}\n\nThis code will expire in 5 minutes.\n\nIf you didn't request this code, please ignore this email.\n\nBest regards,\nDreamSpace Team`,
+    otpEmailHTML
+  );
 
   logger.info(`Resend OTP: New OTP sent to ${email}`);
 
@@ -228,6 +282,50 @@ export const resendOTP = tryCatch(async (req, res, next) => {
     message: "New OTP sent to your email",
   });
 });
+
+export const resendResetOTP = tryCatch(async (req, res, next) => {
+  const { email } = req.body;
+  logger.info(`Resending reset OTP for ${email}`);
+  const customer = await Customer.findOne({ email });
+  if (!customer) {
+    logger.warn(`Resend reset OTP failed: No user found with email ${email}`);
+    return next(new AppError("User not found", 400));
+  }
+
+  const newOTP = generateOTP();
+  logger.info(`New reset OTP is ${newOTP}`);
+  const expiry = new Date(Date.now() + 5 * 60 * 1000);
+  customer.otp = { code: newOTP, expiresAt: expiry };
+  await customer.save();
+  // Send OTP via email with beautiful template
+  const currentTimestamp = new Date().toLocaleString('en-PK', {
+    timeZone: 'Asia/Karachi',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZoneName: 'short'
+  });
+  const otpEmailHTML = OTP_EMAIL
+
+    .replace(/{{username}}/g, customer.username)
+    .replace(/{{otpCode}}/g, newOTP)
+    .replace(/{{expiryMinutes}}/g, '5')
+    .replace(/{{timestamp}}/g, currentTimestamp);
+  await sendEmail(
+    email,
+    "Your DreamSpace Password Reset Code",
+    `Hello ${customer.username},\n\nYour DreamSpace password reset code is: ${newOTP}\n\nThis code will expire in 5 minutes.\n\nIf you didn't request this code, please ignore this email.\n\nBest regards,\nDreamSpace Team`,
+    otpEmailHTML
+  );
+  logger.info(`Resend reset OTP: New OTP sent to ${email}`);
+  res.status(200).json({
+    status: "success",
+    message: "New reset OTP sent to your email",
+  })
+});
+
 
 export const refreshToken = tryCatch(async (req, res, next) => {
   console.log("🔄 Refresh endpoint hit, body:", req.body);
@@ -301,7 +399,29 @@ export const forgotPassword = tryCatch(async (req, res, next) => {
   customer.otp = { code: otp, expiresAt: expiry };
   await customer.save();
 
-  await sendEmail(email, "Reset Password OTP", `Your OTP: ${otp}`);
+  // Send OTP via email with beautiful template
+  const currentTimestamp = new Date().toLocaleString('en-PK', {
+    timeZone: 'Asia/Karachi',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZoneName: 'short'
+  });
+
+  const otpEmailHTML = OTP_EMAIL
+    .replace(/{{username}}/g, customer.username)
+    .replace(/{{otpCode}}/g, otp)
+    .replace(/{{expiryMinutes}}/g, '5')
+    .replace(/{{timestamp}}/g, currentTimestamp);
+
+  await sendEmail(
+    email,
+    "Your DreamSpace Password Reset Code",
+    `Hello ${customer.username},\n\nYour DreamSpace password reset code is: ${otp}\n\nThis code will expire in 5 minutes.\n\nIf you didn't request this code, please ignore this email.\n\nBest regards,\nDreamSpace Team`,
+    otpEmailHTML
+  );
 
   res.status(200).json({
     status: "success",
@@ -376,25 +496,59 @@ export const resetPassword = tryCatch(async (req, res, next) => {
 
 export const updateProfile = tryCatch(async (req, res, next) => {
   const { email, username, avatar, phoneNumber } = req.body;
+
+  logger.info(`Update profile request body: ${JSON.stringify(req.body)}`);
   logger.info(`Updating profile for ${email}`);
 
-  logger.info(`Profile Number Updated: ${phoneNumber}`);
-
+  if (phoneNumber) {
+    logger.info(`Profile Number Updated: ${phoneNumber}`);
+  }
 
   const customer = await Customer.findOne({ email });
   if (!customer) {
     logger.warn(`Profile update failed: No user found with email ${email}`);
     return next(new AppError("User not found", 400));
   }
+
   if (customer.isVerified === false) {
     logger.warn(`Profile update failed: User ${email} is not verified`);
     return next(new AppError("User not verified", 403));
   }
+
+  const oldAvatarUrl = customer.avatar ? getPublicIdFromUrl(customer.avatar) : null;
   if (username) customer.username = username;
-  if (avatar) customer.avatar = avatar;
   if (phoneNumber) customer.phoneNumber = phoneNumber;
+
+  if (req.file) {
+    logger.info(`Profile picture uploaded: ${req.file.path}`);
+    const imageBuffer = await sharp(req.file.buffer)
+      .resize(500, 500)
+      .toFormat('webp')
+      .webp({ quality: 80 })
+      .toBuffer();
+
+
+    const dataURI = `data:${req.file.mimetype};base64,${imageBuffer.toString('base64')}`;
+
+    const myCLoud = await cloudinary.uploader.upload(dataURI, {
+      folder: "DreamSpace/avatars",
+      public_id: oldAvatarUrl,
+      overwrite: true,
+      invalidate: true,
+    });
+
+    customer.avatar = myCLoud.secure_url;
+    logger.info(`Profile picture updated: ${customer.avatar}`);
+  } else if (avatar && avatar !== customer.avatar) {
+    customer.avatar = avatar;
+    logger.info(`Profile picture updated: ${customer.avatar}`);
+    if (oldAvatarUrl) {
+      await deleteOldAvatar(oldAvatarUrl);
+    }
+  }
   await customer.save();
   logger.info(`Profile updated successfully for ${email}`);
+
   res.status(200).json({
     status: "success",
     message: "Profile updated successfully",
@@ -406,6 +560,80 @@ export const updateProfile = tryCatch(async (req, res, next) => {
       avatar: customer.avatar,
       isVerified: customer.isVerified,
     },
+  });
+});
+
+export const getProfile = tryCatch(async (req, res, next) => {
+  const customer = req.customer;
+
+  if (!customer) {
+    logger.warn("Get profile failed: No user found in request");
+    return next(new AppError("User not found", 404));
+  }
+
+  logger.info(`Profile fetched for ${customer.email}`);
+
+  res.status(200).json({
+    status: "success",
+    customer: {
+      id: customer._id,
+      username: customer.username,
+      email: customer.email,
+      phoneNumber: customer.phoneNumber,
+      avatar: customer.avatar,
+      isVerified: customer.isVerified,
+    },
+  });
+});
+
+export const changePassword = tryCatch(async (req, res, next) => {
+  const { currentPassword, newPassword } = req.body;
+  const customer = req.customer;
+  const user = await Customer.findOne({ email: customer.email }).select("+password");
+
+  if (!user) {
+    logger.warn(`Change password failed: User not found ${customer.email}`);
+    return next(new AppError("User not found", 404));
+  }
+
+  const oldPassword = user.password;
+  console.log(`Old Password: ${oldPassword}`);
+
+  // Validate required fields
+  if (!currentPassword || !newPassword) {
+    logger.warn(`Change password failed: Missing required fields`);
+    return next(new AppError("Please provide both current and new passwords", 400));
+  }
+
+  // Validate that customer has a password (in case of social login accounts)
+  if (!oldPassword) {
+    logger.warn(`Change password failed: User ${customer.email} has no password set`);
+    return next(new AppError("Cannot change password for social login accounts", 400));
+  }
+
+  // Use the user object that has the password field selected
+  const isOldPasswordValid = await user.comparePassword(currentPassword);
+  if (!isOldPasswordValid) {
+    logger.warn(`Change password failed: Incorrect current password for ${customer.email}`);
+    return next(new AppError("Current password is incorrect", 401));
+  }
+
+  // Check if new password is different from current password
+  const isSamePassword = await user.comparePassword(newPassword);
+  if (isSamePassword) {
+    logger.warn(`Change password failed: New password same as current for ${customer.email}`);
+    return next(new AppError("New password must be different from current password", 400));
+  }
+
+  // Update the password on the user object that has the password field
+  user.password = newPassword;
+  await user.save();
+
+  logger.info(`Password changed successfully for ${customer.email}`);
+
+  res.status(200).json({
+    status: "success",
+    message: "Password changed successfully",
   });
 });
 

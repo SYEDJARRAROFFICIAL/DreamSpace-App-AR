@@ -13,6 +13,7 @@ import Colors from "@/constants/Colors";
 import { router } from "expo-router";
 import { useAuthStore } from "@/store/authStore";
 import { useAddressStore } from "@/store/addressStore";
+import ConfirmDialog from "../../../components/ui/ConfirmDialog";
 
 export default function PrivacySettingsScreen(): React.ReactNode {
     const { isDark } = useTheme();
@@ -34,33 +35,25 @@ export default function PrivacySettingsScreen(): React.ReactNode {
     });
 
     const { deleteAccount } = useAuthStore();
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
     const handleToggle = (key: keyof typeof privacyPrefs) => {
         setPrivacyPrefs((prev) => ({ ...prev, [key]: !prev[key] }));
     };
 
     const confirmAccountDeletion = () => {
-        Alert.alert(
-            "Confirm Deletion",
-            "Are you sure you want to permanently delete your account? This action cannot be undone.",
-            [
-                { text: "Cancel", style: "cancel" },
-                {
-                    text: "Delete",
-                    style: "destructive",
-                    onPress: async () => {
-                        const res = await deleteAccount();
-                        if (!res.success) {
-                            Alert.alert("Error", res.error || "Failed to delete account.");
-                            return;
-                        }
-                        Alert.alert("Account Deleted", "Your account has been deleted.");
-                        useAddressStore.getState().clearAddresses();
-                        router.replace("/(auth)/login");
-                    },
-                },
-            ]
-        );
+        setShowDeleteConfirm(true);
+    };
+
+    const handleDeleteAccount = async () => {
+        const res = await deleteAccount();
+        if (!res.success) {
+            Alert.alert("Error", res.error || "Failed to delete account.");
+            return;
+        }
+        Alert.alert("Account Deleted", "Your account has been deleted.");
+        useAddressStore.getState().clearAddresses();
+        router.replace("/(auth)/login");
     };
 
     return (
@@ -157,12 +150,43 @@ export default function PrivacySettingsScreen(): React.ReactNode {
                         paddingHorizontal: 18,
                         backgroundColor: Colors.common.error,
                         borderRadius: 10,
+                        marginBottom: 24,
+                        shadowColor: Colors.common.error,
+                        shadowOffset: { width: 0, height: 4 },
+                        shadowOpacity: 0.25,
+                        shadowRadius: 8,
+                        elevation: 8,
+                        borderWidth: 2,
+                        borderColor: Colors.common.error,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexDirection: 'row',
                     }}
+                    activeOpacity={0.85}
                 >
-                    <Text style={{ color: "#fff", fontWeight: "bold", textAlign: "center" }}>
+                    <Text style={{ color: "#fff", fontWeight: "bold", textAlign: "center", fontSize: 16, letterSpacing: 0.5 }}>
                         Delete My Account
                     </Text>
                 </TouchableOpacity>
+                {/* ConfirmDialog for account deletion */}
+                <ConfirmDialog
+                    visible={showDeleteConfirm}
+                    title="Delete Account?"
+                    description={
+                        <Text style={{ color: Colors.common.error, fontWeight: 'bold', textAlign: 'center', fontSize: 16 }}>
+                            This action is <Text style={{ textDecorationLine: 'underline' }}>permanent</Text> and cannot be undone. All your data will be deleted. Are you sure you want to continue?
+                        </Text>
+                    }
+                    iconType="danger"
+                    confirmLabel="Delete Account"
+                    cancelLabel="Cancel"
+                    onConfirm={async () => {
+                        setShowDeleteConfirm(false);
+                        await handleDeleteAccount();
+                    }}
+                    onCancel={() => setShowDeleteConfirm(false)}
+                    loading={false}
+                />
             </ScrollView>
         </View>
     );

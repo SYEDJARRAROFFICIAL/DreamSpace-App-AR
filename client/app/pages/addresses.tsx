@@ -235,7 +235,7 @@ export default function ShippingAddressesScreen() {
                     {address.street}
                 </Text>
                 <Text className={`text-sm mb-1 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-                    {address.city}, {address.state} {address.zipCode}
+                    {address.city}<Text>, </Text>{address.state}<Text> </Text>{address.zipCode}
                 </Text>
                 <Text className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
                     {address.country}

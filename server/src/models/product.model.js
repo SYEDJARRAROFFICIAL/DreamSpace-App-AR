@@ -83,6 +83,15 @@ const productSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    model3d: {
+      url: String,
+      public_id: String,
+      filename: String
+    },
+    isAR: {
+      type: Boolean,
+      default: false
+    }
   },
   { timestamps: true }
 );

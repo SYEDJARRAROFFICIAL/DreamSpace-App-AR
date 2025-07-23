@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   ScrollView,
   ActivityIndicator,
   TextInput,
+  RefreshControl,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { ChevronLeft, X, Filter } from "lucide-react-native";
@@ -27,6 +28,7 @@ export default function CategoriesScreen(): React.ReactElement {
   const { isDark } = useTheme();
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
   const { products } = useProductStore();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>(products);
@@ -45,6 +47,20 @@ export default function CategoriesScreen(): React.ReactElement {
   // For filter panel inputs
   const [minInput, setMinInput] = useState("");
   const [maxInput, setMaxInput] = useState("");
+
+  // Refresh handler
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await Promise.all([
+        fetchCategories(),
+      ]);
+    } catch (error) {
+      console.error("Error refreshing data:", error);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [fetchCategories]);
 
   // Initialize inputs when filter panel opens
   useEffect(() => {
@@ -577,6 +593,14 @@ export default function CategoriesScreen(): React.ReactElement {
               columnWrapperStyle={{ marginHorizontal: 4 }}
               showsVerticalScrollIndicator={false}
               ListHeaderComponent={<View className="h-2" />}
+              refreshControl={
+                <RefreshControl
+                  refreshing={refreshing}
+                  onRefresh={onRefresh}
+                  tintColor={isDark ? Colors.primary : Colors.primary}
+                  colors={[isDark ? Colors.primary : Colors.primary]}
+                />
+              }
             />
           ) : (
             <View className="flex-1 justify-center items-center px-4 py-8">

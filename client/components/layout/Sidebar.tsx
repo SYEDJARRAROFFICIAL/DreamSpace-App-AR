@@ -31,12 +31,14 @@ import {
   X,
   Menu,
   LayoutGrid,
+  Box,
 } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
 import clsx from "clsx";
 import { BlurView } from "expo-blur";
 import { router } from "expo-router";
+import ConfirmDialog from "../ui/ConfirmDialog";
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
 const SIDEBAR_WIDTH = Math.min(screenWidth * 0.8, 300);
@@ -55,6 +57,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const { isDark } = useTheme();
   const progress = useSharedValue(0);
   const overlayOpacity = useSharedValue(0);
+  const [showLogoutConfirm, setShowLogoutConfirm] = React.useState(false);
 
   useEffect(() => {
     console.log('Sidebar visibility changed:', isVisible);
@@ -71,14 +74,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
       });
     } else {
       progress.value = withSpring(0, {
-        mass: 0.7,
-        damping: 20,
-        stiffness: 120,
+        mass: 0.5,
+        damping: 25,
+        stiffness: 150,
       });
       overlayOpacity.value = withSpring(0, {
-        mass: 0.5,
-        damping: 15,
-        stiffness: 100,
+        mass: 0.3,
+        damping: 20,
+        stiffness: 200,
       });
     }
   }, [isVisible]);
@@ -109,6 +112,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       wishlist: "/(tabs)/wishlist",
       settings: "/pages/setting",
       help: "/pages/sidebar/help",
+      arProducts: "/pages/ar/ar-products",
     };
 
     try {
@@ -207,6 +211,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {[
               { icon: HomeIcon, label: "Home", screen: "home" },
               { icon: LayoutGrid, label: "Browse", screen: "categories" },
+              { icon: Box, label: "AR Products", screen: "arProducts" },
               { icon: Heart, label: "Wishlist", screen: "wishlist" },
               { icon: User, label: "Profile", screen: "profile" },
             ].map((item, index) => (
@@ -232,7 +237,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 label={item.label}
                 onPress={() => handleNavigate(item.screen)}
                 isDark={isDark}
-                index={index + 4}
+                index={index + 5}
               />
             ))}
 
@@ -242,11 +247,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               IconComponent={LogOut}
               label="Logout"
               onPress={() => {
-                // Handle logout logic here
-                console.log("Logout pressed");
+                setShowLogoutConfirm(true);
               }}
               isDark={isDark}
-              index={6}
+              index={7}
               isDestructive
             />
           </ScrollView>
@@ -267,6 +271,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </Text>
           </Animated.View>
         </Animated.View>
+
+        {/* ConfirmDialog for logout confirmation */}
+        <ConfirmDialog
+          visible={showLogoutConfirm}
+          title="Logout?"
+          description="Are you sure you want to logout?"
+          iconType="danger"
+          confirmLabel="Logout"
+          cancelLabel="Cancel"
+          onConfirm={() => {
+            setShowLogoutConfirm(false);
+            // TODO: Add actual logout logic here
+            console.log("Logout confirmed");
+          }}
+          onCancel={() => setShowLogoutConfirm(false)}
+          loading={false}
+        />
       </View>
     </Modal>
   );
@@ -359,8 +380,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 24,
-    paddingVertical: 20,
-    paddingTop: Platform.OS === 'ios' ? 60 : 20,
+    paddingVertical: 16,
+    paddingTop: Platform.OS === 'ios' ? 50 : 16,
   },
   logoContainer: {
     flexDirection: 'row',

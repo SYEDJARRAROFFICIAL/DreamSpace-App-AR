@@ -5,7 +5,7 @@ import clsx from "clsx";
 interface ButtonProps {
   title: string;
   onPress: () => void;
-  variant?: "primary" | "secondary" | "outline";
+  variant?: "primary" | "secondary" | "outline" | "danger";
   size?: "small" | "medium" | "large";
   loading?: boolean;
   disabled?: boolean;
@@ -32,6 +32,7 @@ export const Button: React.FC<ButtonProps> = ({
       "bg-primary": variant === "primary",
       "bg-dark-card dark:bg-light-card": variant === "secondary",
       "border border-primary bg-transparent": variant === "outline",
+      "bg-common-error": variant === "danger",
     },
     // Size styles
     {
@@ -48,7 +49,7 @@ export const Button: React.FC<ButtonProps> = ({
     "font-semibold",
     // Variant text colors
     {
-      "text-white": variant === "primary",
+      "text-white": variant === "primary" || variant === "danger",
       "text-dark-text dark:text-light-text": variant === "secondary",
       "text-primary": variant === "outline",
     },

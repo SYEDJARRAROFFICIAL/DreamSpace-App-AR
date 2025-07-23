@@ -37,11 +37,70 @@ export default function ResetPasswordOTPScreen() {
   const [error, setError] = useState("");
   const inputs = useRef<(TextInput | null)[]>([]);
   const buttonScale = useSharedValue(1);
-  const { customer, verifyOTP } = useAuthStore();
+  const { customer, verifyOTP, resendOTP } = useAuthStore();
 
   // Animation values
   const otpFocus = useSharedValue(new Array(6).fill(0));
   const errorShake = useSharedValue(0);
+
+  // Declare each animated style hook at the top level (never in a loop or array initializer)
+  const inputFocusStyle0 = useAnimatedStyle(() => ({
+    borderColor: interpolateColor(
+      otpFocus.value[0],
+      [0, 1],
+      [isDark ? Colors.dark.border : Colors.light.border, Colors.primary]
+    ),
+    transform: [{ translateX: errorShake.value * 5 }],
+  }));
+  const inputFocusStyle1 = useAnimatedStyle(() => ({
+    borderColor: interpolateColor(
+      otpFocus.value[1],
+      [0, 1],
+      [isDark ? Colors.dark.border : Colors.light.border, Colors.primary]
+    ),
+    transform: [{ translateX: errorShake.value * 5 }],
+  }));
+  const inputFocusStyle2 = useAnimatedStyle(() => ({
+    borderColor: interpolateColor(
+      otpFocus.value[2],
+      [0, 1],
+      [isDark ? Colors.dark.border : Colors.light.border, Colors.primary]
+    ),
+    transform: [{ translateX: errorShake.value * 5 }],
+  }));
+  const inputFocusStyle3 = useAnimatedStyle(() => ({
+    borderColor: interpolateColor(
+      otpFocus.value[3],
+      [0, 1],
+      [isDark ? Colors.dark.border : Colors.light.border, Colors.primary]
+    ),
+    transform: [{ translateX: errorShake.value * 5 }],
+  }));
+  const inputFocusStyle4 = useAnimatedStyle(() => ({
+    borderColor: interpolateColor(
+      otpFocus.value[4],
+      [0, 1],
+      [isDark ? Colors.dark.border : Colors.light.border, Colors.primary]
+    ),
+    transform: [{ translateX: errorShake.value * 5 }],
+  }));
+  const inputFocusStyle5 = useAnimatedStyle(() => ({
+    borderColor: interpolateColor(
+      otpFocus.value[5],
+      [0, 1],
+      [isDark ? Colors.dark.border : Colors.light.border, Colors.primary]
+    ),
+    transform: [{ translateX: errorShake.value * 5 }],
+  }));
+
+  const inputFocusStyles = [
+    inputFocusStyle0,
+    inputFocusStyle1,
+    inputFocusStyle2,
+    inputFocusStyle3,
+    inputFocusStyle4,
+    inputFocusStyle5,
+  ];
 
   //   useEffect(() => {
   //     if (error) {
@@ -79,16 +138,6 @@ export default function ResetPasswordOTPScreen() {
     }
   };
 
-  const focusStyle = (index: number) =>
-    useAnimatedStyle(() => ({
-      borderColor: interpolateColor(
-        otpFocus.value[index],
-        [0, 1],
-        [isDark ? Colors.dark.border : Colors.light.border, Colors.primary]
-      ),
-      transform: [{ translateX: errorShake.value * 5 }],
-    }));
-
   const validateOTP = () => {
     if (otp.some((digit) => digit === "")) {
       setError("Please enter complete verification code");
@@ -96,6 +145,18 @@ export default function ResetPasswordOTPScreen() {
     }
     return true;
   };
+
+  const handleResendCode = async () => {
+
+    const res = await resendOTP(customer?.email || "");
+    if (!res.success) {
+      setError(res.error || "Failed to resend OTP. Please try again.");
+      return;
+    }
+    Alert.alert("Success", "OTP resent successfully! Please check your email.");
+  }
+
+
 
   const handleSubmit = async () => {
     if (!validateOTP()) {
@@ -114,10 +175,12 @@ export default function ResetPasswordOTPScreen() {
       return;
     }
 
+    setIsSubmitting(true);
     try {
       const result = await verifyOTP(customer.email, otp.join(""));
       if (!result.success) {
         setError("Invalid verification code. Please try again.");
+        setIsSubmitting(false);
         return;
       }
       if (result.success) {
@@ -126,8 +189,8 @@ export default function ResetPasswordOTPScreen() {
       }
     } catch (err) {
       setError("Invalid verification code. Please try again.");
-    } finally {
       setIsSubmitting(false);
+    } finally {
     }
   };
 
@@ -190,37 +253,34 @@ export default function ResetPasswordOTPScreen() {
 
           {/* OTP Inputs */}
           <View className="flex-row justify-between mb-6">
-            {otp.map((_, index) => {
-              const inputFocusStyle = focusStyle(index); // Move the hook out of the loop
-              return (
-                <Animated.View
-                  key={index}
-                  style={inputFocusStyle}
-                  className={`w-14 h-14 rounded-xl border items-center justify-center ${isDark ? "bg-dark-background" : "bg-light-background"
+            {otp.map((_, index) => (
+              <Animated.View
+                key={index}
+                style={inputFocusStyles[index]}
+                className={`w-14 h-14 rounded-xl border items-center justify-center ${isDark ? "bg-dark-background" : "bg-light-background"
+                  }`}
+              >
+                <TextInput
+                  ref={(ref) => { inputs.current[index] = ref; }}
+                  className={`text-3xl text-center ${isDark ? "text-dark-text" : "text-light-text"
                     }`}
-                >
-                  <TextInput
-                    ref={(ref) => { inputs.current[index] = ref; }}
-                    className={`text-3xl text-center ${isDark ? "text-dark-text" : "text-light-text"
-                      }`}
-                    keyboardType="number-pad"
-                    maxLength={1}
-                    value={otp[index]}
-                    onChangeText={(text) => handleChange(text, index)}
-                    onKeyPress={(e) => handleKeyPress(e, index)}
-                    onFocus={() => {
-                      otpFocus.value = otpFocus.value.map((_, i) =>
-                        i === index ? 1 : 0
-                      );
-                    }}
-                    onBlur={() => {
-                      otpFocus.value = otpFocus.value.map(() => 0);
-                    }}
-                    selectTextOnFocus
-                  />
-                </Animated.View>
-              );
-            })}
+                  keyboardType="number-pad"
+                  maxLength={1}
+                  value={otp[index]}
+                  onChangeText={(text) => handleChange(text, index)}
+                  onKeyPress={(e) => handleKeyPress(e, index)}
+                  onFocus={() => {
+                    otpFocus.value = otpFocus.value.map((_, i) =>
+                      i === index ? 1 : 0
+                    );
+                  }}
+                  onBlur={() => {
+                    otpFocus.value = otpFocus.value.map(() => 0);
+                  }}
+                  selectTextOnFocus
+                />
+              </Animated.View>
+            ))}
           </View>
 
           {error && (
@@ -244,12 +304,14 @@ export default function ResetPasswordOTPScreen() {
             onPress={handleSubmit}
             disabled={isSubmitting}
           >
-            <Text className="text-white text-lg font-semibold">
-              {isSubmitting ? "Verifying..." : "Verify Code"}
-            </Text>
+            {isSubmitting ? (
+              <Text className="text-white text-lg font-semibold">Verifying...</Text>
+            ) : (
+              <Text className="text-white text-lg font-semibold">Verify Code</Text>
+            )}
           </AnimatedPressable>
 
-          <TouchableOpacity className="mt-6 items-center">
+          <TouchableOpacity className="mt-6 items-center" onPress={handleResendCode}>
             <Text className={`text-primary text-md font-semibold`}>
               Resend Code
             </Text>
