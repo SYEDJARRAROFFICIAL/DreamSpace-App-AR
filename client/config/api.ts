@@ -1,8 +1,9 @@
 const API_CONFIG = {
 
   LIVE_BASE_URL: "https://dream-space-app-be.vercel.app/api/v1",
+  LOCAL_BASE_URL: "https://dream-space-app-be.vercel.app/api/v1",
 
-  LOCAL_BASE_URL: "http://192.168.100.7:3000/api/v1",
+  // LOCAL_BASE_URL: "http://192.168.100.7:3000/api/v1",
 
   get ENVIRONMENT(): 'live' | 'local' {
 
