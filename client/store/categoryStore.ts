@@ -37,7 +37,7 @@ export const useCategoryStore = create<CategoryState>()(
               count?: number;
             }>;
           }>(
-            "http://192.168.100.7:5000/api/categories"
+            "https://dreamspaceadminpanel-production.up.railway.app/api/categories"
           );
 
           // console.log("Raw backend response:", res.data);

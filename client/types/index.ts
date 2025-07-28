@@ -50,6 +50,11 @@ export type Product = {
   updatedAt: string;
   isCarousel: boolean;
   isAR: boolean;
+  model3d?: {
+    url: string;
+    public_id: string;
+    filename: string;
+  }; // 3D model file data for AR
   rating?: number;
   ratings: {
     average: number;

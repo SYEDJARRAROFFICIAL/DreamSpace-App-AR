@@ -90,11 +90,9 @@ export const useAuthStore = create<AuthState>()(
           const token = await SecureStore.getItemAsync("token");
           
           if (token) {
-            // If we have a token, try to fetch fresh profile data
             try {
               const data = await getProfileApi();
               
-              // Update stored customer data
               await SecureStore.setItemAsync("customer", JSON.stringify(data.customer));
               
               set({
@@ -103,8 +101,7 @@ export const useAuthStore = create<AuthState>()(
                 customer: data.customer,
               });
             } catch (error) {
-              // If fetching profile fails, fall back to stored data
-              console.warn("Failed to fetch fresh profile, using stored data:", error);
+              console.log("Failed to fetch fresh profile, using stored data:", error);
               const customerJson = await SecureStore.getItemAsync("customer");
               const customer = customerJson ? JSON.parse(customerJson) : null;
               

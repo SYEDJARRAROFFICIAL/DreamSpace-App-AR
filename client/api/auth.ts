@@ -1,10 +1,11 @@
 
 import * as SecureStore from "expo-secure-store";
 import api from "./apiClient";
+import { API_ENDPOINTS } from "../config/api";
 
 export const refreshTokenApi = async (refreshToken: string) => {
   try {
-    const response = await api.post("/auth/refresh-token", { refreshToken });
+    const response = await api.post(API_ENDPOINTS.AUTH.REFRESH_TOKEN, { refreshToken });
     console.log("Token refreshed successfully:", response.data);
     
     return response.data;
@@ -22,7 +23,7 @@ export const signupApi = async (
 ) => {
   try {
     // console.log("signupApi called with:", { username, email, password });
-    const response = await api.post("/auth/signup", { username, email, password });
+    const response = await api.post(API_ENDPOINTS.AUTH.SIGNUP, { username, email, password });
     return response.data;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Signup error");
@@ -32,7 +33,7 @@ export const signupApi = async (
 export const loginApi = async (email: string, password: string) => {
   try {
     // console.log("Login API called with:", email, password);
-    const response = await api.post("/auth/login", { email, password });
+    const response = await api.post(API_ENDPOINTS.AUTH.LOGIN, { email, password });
     return response.data;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Login error");
@@ -41,7 +42,7 @@ export const loginApi = async (email: string, password: string) => {
 
 export const verifyOTPApi = async (email: string, otp: string) => {
   try {
-    const response = await api.post("/auth/verify-otp", { email, otp });
+    const response = await api.post(API_ENDPOINTS.AUTH.VERIFY_OTP, { email, otp });
     return response.data;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Verify OTP error");
@@ -50,7 +51,7 @@ export const verifyOTPApi = async (email: string, otp: string) => {
 
 export const forgotPasswordApi = async (email: string) => {
   try {
-    const response = await api.post("/auth/forgot-password", { email });
+    const response = await api.post(API_ENDPOINTS.AUTH.FORGOT_PASSWORD, { email });
     return response.data;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Forgot password error");
@@ -63,7 +64,7 @@ export const resetPasswordApi = async (
   confirmPassword: string
 ) => {
   try {
-    const response = await api.post("/auth/reset-password", {
+    const response = await api.post(API_ENDPOINTS.AUTH.RESET_PASSWORD, {
       email,
       password,
       confirmPassword,
@@ -85,7 +86,7 @@ export const verifyResetOTPApi = async (email: string, otp: string) => {
 
 export const resendOTPApi = async (email: string) => {
   try {
-    const response = await api.post("/auth/resend-otp", { email });
+    const response = await api.post(API_ENDPOINTS.AUTH.RESEND_OTP, { email });
     return response.data;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Resend OTP error");
@@ -94,7 +95,7 @@ export const resendOTPApi = async (email: string) => {
 
 export const resendResetOTPApi = async (email: string) => {
   try {
-    const response = await api.post("/auth/resend-reset-otp", { email });
+    const response = await api.post(API_ENDPOINTS.AUTH.RESEND_RESET_OTP, { email });
     console.log("Resend reset OTP response:", response);
     return response.data;
   } catch (error: any) {
@@ -105,7 +106,7 @@ export const resendResetOTPApi = async (email: string) => {
 export const logoutApi = async () => {
   try {
     const refreshToken = await SecureStore.getItemAsync("refreshToken");
-    const response = await api.post("/auth/logout", { refreshToken });
+    const response = await api.post(API_ENDPOINTS.AUTH.LOGOUT, { refreshToken });
     return response.data;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Logout error");
@@ -114,7 +115,7 @@ export const logoutApi = async () => {
 
 export const deleteAccountApi = async (id:any) => {
   try {
-    const response = await api.delete(`/auth/${id}`);
+    const response = await api.delete(`${API_ENDPOINTS.AUTH.DELETE_ACCOUNT}/${id}`);
     console.log("Account deleted successfully:", response.data);
     
     return response.data;
@@ -166,7 +167,7 @@ export const updateCustomerProfileApi = async (
         }
       }
 
-      const response = await api.put("/auth/update-profile", formData, {
+      const response = await api.put(API_ENDPOINTS.AUTH.UPDATE_PROFILE, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
@@ -174,7 +175,7 @@ export const updateCustomerProfileApi = async (
       return response.data;
     } else {
       // Use regular JSON for text updates
-      const response = await api.put("/auth/update-profile", {
+      const response = await api.put(API_ENDPOINTS.AUTH.UPDATE_PROFILE, {
         username,
         email,
         avatar,
@@ -202,7 +203,7 @@ export const changePasswordApi = async (
   newPassword: string,
 ) => {
   try {
-    const response = await api.patch("/auth/change-password", {
+    const response = await api.patch(API_ENDPOINTS.AUTH.CHANGE_PASSWORD, {
       currentPassword,
       newPassword,
     });
@@ -214,7 +215,7 @@ export const changePasswordApi = async (
 
 export const getAddressesApi = async () => {
   try {
-    const response = await api.get("/addresses");
+    const response = await api.get(API_ENDPOINTS.ADDRESSES.BASE);
     return response.data.addresses;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Failed to fetch addresses");
@@ -223,7 +224,7 @@ export const getAddressesApi = async () => {
 
 export const addAddressApi = async (address: any) => {
   try {
-    const response = await api.post("/addresses", address);
+    const response = await api.post(API_ENDPOINTS.ADDRESSES.BASE, address);
     return response.data.addresses;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Failed to add address");
@@ -232,7 +233,7 @@ export const addAddressApi = async (address: any) => {
 
 export const updateAddressApi = async (id: string, updatedData: any) => {
   try {
-    const response = await api.put(`/addresses/${id}`, updatedData);
+    const response = await api.put(API_ENDPOINTS.ADDRESSES.BY_ID(id), updatedData);
     return response.data.addresses;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Failed to update address");
@@ -241,7 +242,7 @@ export const updateAddressApi = async (id: string, updatedData: any) => {
 
 export const deleteAddressApi = async (id: string) => {
   try {
-    const response = await api.delete(`/addresses/${id}`);
+    const response = await api.delete(API_ENDPOINTS.ADDRESSES.BY_ID(id));
     return response.data.addresses;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Failed to delete address");
@@ -250,7 +251,7 @@ export const deleteAddressApi = async (id: string) => {
 
 export const setDefaultAddressApi = async (id: string) => {
   try {
-    const response = await api.patch(`/addresses/${id}/default`);
+    const response = await api.patch(API_ENDPOINTS.ADDRESSES.SET_DEFAULT(id));
     return response.data.addresses;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Failed to set default address");
@@ -259,7 +260,7 @@ export const setDefaultAddressApi = async (id: string) => {
 
 export const googleLoginApi = async (idToken: string) => {
   try {
-    const response = await api.post("/google-login", { idToken });
+    const response = await api.post(API_ENDPOINTS.AUTH.GOOGLE_LOGIN, { idToken });
     return response.data;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Google login error");

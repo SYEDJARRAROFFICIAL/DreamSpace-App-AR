@@ -1,5 +1,5 @@
 // // import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
-// // import axios from "axios";
+// // import api from "api";
 // // import * as SecureStore from "expo-secure-store";
 
 // // // --- Types ---
@@ -49,7 +49,7 @@
 // //         return;
 // //       }
 // //       console.log('token', token);
-// //         const res = await axios.get(
+// //         const res = await api.get(
 // //           "http://192.168.100.7:3000/api/v1/order/my",
 // //           {
 // //             headers: {
@@ -76,7 +76,7 @@
 // //         return;
 // //       }
 // //       console.log('token at cancelling order', token);
-// //       await axios.patch(
+// //       await api.patch(
 // //         `http://192.168.100.7:3000/api/v1/order/${orderId}/cancel`,{},{
 // //           headers: {
 // //             Authorization: `Bearer ${token}`,
@@ -112,7 +112,7 @@
 
 
 // import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
-// import axios from "axios";
+// import api from "api";
 // import * as SecureStore from "expo-secure-store";
 // import type { Order } from "../types/Order"; // <-- Use shared type
 
@@ -144,7 +144,7 @@
 //         setLoading(false);
 //         return;
 //       }
-//       const res = await axios.get(
+//       const res = await api.get(
 //         "http://192.168.100.7:3000/api/v1/order/my",
 //         {
 //           headers: {
@@ -167,7 +167,7 @@
 //         setLoading(false);
 //         return;
 //       }
-//       await axios.patch(
+//       await api.patch(
 //         `http://192.168.100.7:3000/api/v1/order/${orderId}/cancel`, {}, {
 //           headers: {
 //             Authorization: `Bearer ${token}`,
@@ -200,9 +200,10 @@
 
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import axios from "axios";
+import api from "../api/apiClient";
 import * as SecureStore from "expo-secure-store";
 import type { Order } from "../types/Order";
+import { API_ENDPOINTS } from "../config/api";
 
 type OrderContextType = {
   orders: Order[];
@@ -233,8 +234,8 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
         setLoading(false);
         return;
       }
-      const res = await axios.get(
-        "http://192.168.100.7:3000/api/v1/order/my",
+      const res = await api.get(
+        API_ENDPOINTS.ORDERS.MY_ORDERS,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -252,7 +253,7 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
   //   try {
   //     const token = await SecureStore.getItemAsync("token");
   //     if (!token) return;
-  //     await axios.patch(
+  //     await api.patch(
   //       `http://192.168.43.237:3000/api/v1/order/${orderId}/cancel`, {}, {
   //         headers: {
   //           Authorization: `Bearer ${token}`,
@@ -273,8 +274,8 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
     try {
       const token = await SecureStore.getItemAsync("token");
       if (!token) return;
-      const response = await axios.patch(
-        `http://192.168.100.7:3000/api/v1/order/${orderId}/cancel`,
+      const response = await api.patch(
+        API_ENDPOINTS.ORDERS.CANCEL(orderId),
         {},
         {
           headers: {
@@ -306,8 +307,8 @@ export const OrderProvider = ({ children }: { children: ReactNode }) => {
     try {
       const token = await SecureStore.getItemAsync("token");
       if (!token) return null;
-      const res = await axios.get(
-        `http://192.168.100.7:3000/api/v1/order/${orderId}`,
+      const res = await api.get(
+        API_ENDPOINTS.ORDERS.BY_ID(orderId),
         {
           headers: {
             Authorization: `Bearer ${token}`,

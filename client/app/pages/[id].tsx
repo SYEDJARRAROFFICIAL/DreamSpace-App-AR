@@ -102,15 +102,11 @@ export default function ProductScreen() {
       })
     ]).start();
 
-    // AR functionality placeholder
-    Alert.alert(
-      "🥽 AR Experience",
-      `View ${product.name} in your space using augmented reality!`,
-      [
-        { text: "Cancel", style: "cancel" },
-        { text: "Launch AR", onPress: () => console.log("Launching AR...") }
-      ]
-    );
+    // Navigate to AR page with product ID
+    router.push({
+      pathname: "/pages/ar/ar",
+      params: { productId: product._id }
+    });
   };
 
   const handleFavoritePress = () => {

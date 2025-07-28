@@ -5,6 +5,7 @@ import { CartItem, Product } from "../types";
 import * as SecureStore from "expo-secure-store";
 import { Alert } from "react-native";
 import { isAuthenticationError } from "../utils/authUtils";
+import { API_ENDPOINTS } from "../config/api";
 
 interface CartContextType {
   items: CartItem[];
@@ -53,7 +54,8 @@ export const CartProvider = ({ children }: CartProviderProps) => {
         return;
       }
 
-      const res = await api.get("http://192.168.100.7:3000/api/v1/cart", {
+      // Live production URL
+      const res = await api.get(API_ENDPOINTS.CART.BASE, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -92,7 +94,7 @@ export const CartProvider = ({ children }: CartProviderProps) => {
     if (!token) throw new Error("No authentication token found");
 
     const res = await api.post(
-      "http://192.168.100.7:3000/api/v1/cart/add",
+      API_ENDPOINTS.CART.ADD,
       { productId: product._id, quantity, variant: null },
       {
         headers: { Authorization: `Bearer ${token}` },
@@ -123,7 +125,7 @@ export const CartProvider = ({ children }: CartProviderProps) => {
     if (!token) throw new Error("No authentication token found");
 
     const res = await api.put(
-      "http://192.168.100.7:3000/api/v1/cart/update",
+      API_ENDPOINTS.CART.UPDATE,
       { productId, quantity },
       {
         headers: {
@@ -153,7 +155,7 @@ export const CartProvider = ({ children }: CartProviderProps) => {
     const token = await SecureStore.getItemAsync("token");
     if (!token) throw new Error("No authentication token found");
 
-    await api.delete(`http://192.168.100.7:3000/api/v1/cart/remove/${productId}`, {
+    await api.delete(API_ENDPOINTS.CART.REMOVE(productId), {
       headers: { Authorization: `Bearer ${token}` },
     });
 
@@ -170,7 +172,7 @@ export const CartProvider = ({ children }: CartProviderProps) => {
       if (!token) {
         throw new Error("No authentication token found");
       }
-      await api.delete("http://192.168.100.7:3000/api/v1/cart/clear", {
+      await api.delete(API_ENDPOINTS.CART.CLEAR, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

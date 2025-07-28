@@ -1,11 +1,12 @@
 import axios from "axios";
 import * as SecureStore from "expo-secure-store";
-import { refreshTokenApi } from "./auth";
 import { handleAuthenticationFailure } from "../utils/authUtils";
+import { getBaseURL, API_ENDPOINTS } from "../config/api";
 
 // Axios instance
 const api = axios.create({
-  baseURL: "http://192.168.100.7:3000/api/v1",
+  baseURL: getBaseURL(),
+  timeout: 30000, // 30 seconds timeout
   headers: {
     "Content-Type": "application/json",
   },
@@ -28,6 +29,27 @@ const processQueue = (error: any, token: string | null = null) => {
     }
   });
   failedQueue = [];
+};
+
+// Internal refresh token function (moved here to avoid circular dependency)
+const refreshTokenInternal = async (refreshToken: string) => {
+  try {
+    // Create a separate axios instance to avoid interceptor loops
+    const refreshApi = axios.create({
+      baseURL: getBaseURL(),
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    
+    const response = await refreshApi.post(API_ENDPOINTS.AUTH.REFRESH_TOKEN, { 
+      refreshToken 
+    });
+    console.log("Token refreshed successfully:", response.data);
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "Token refresh failed");
+  }
 };
 
 // Request Interceptor: Attach token to headers
@@ -65,36 +87,47 @@ api.interceptors.response.use(
             throw new Error("No refresh token available");
           }
 
-          const data = await refreshTokenApi(refreshToken);
-          const newToken = data.accessToken;
+          // Use internal refresh function to avoid circular dependency
+          const data = await refreshTokenInternal(refreshToken);
 
-          await SecureStore.setItemAsync("token", newToken);
-          api.defaults.headers.common["Authorization"] = `Bearer ${newToken}`;
+          // Update stored tokens
+          await SecureStore.setItemAsync("token", data.accessToken);
+          if (data.refreshToken) {
+            await SecureStore.setItemAsync("refreshToken", data.refreshToken);
+          }
 
-          processQueue(null, newToken);
-          resolve(newToken);
-        } catch (err) {
-          console.log("Token refresh failed:", err);
+          // Update the failed request with new token
+          originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
+
+          // Process the queue with the new token
+          processQueue(null, data.accessToken);
+
+          resolve(data.accessToken);
+        } catch (refreshError) {
+          console.log("Token refresh failed:", refreshError);
           
-          // Use the centralized auth failure handler
+          // Clear tokens and redirect to login
+          await SecureStore.deleteItemAsync("token");
+          await SecureStore.deleteItemAsync("refreshToken");
+
+          // Process the queue with error
+          processQueue(refreshError, null);
+
+          // Handle authentication failure
           await handleAuthenticationFailure();
-          
-          processQueue(err, null);
-          reject(new Error("Session expired. Please log in again."));
+
+          reject(refreshError);
         } finally {
           isRefreshing = false;
           refreshInProgress = null;
         }
       });
 
-      // Wait for token refresh to complete, then retry original request
       try {
-        const newToken = await refreshInProgress;
-        originalRequest.headers.Authorization = `Bearer ${newToken}`;
+        await refreshInProgress;
         return api(originalRequest);
-      } catch (err) {
-        // If refresh failed, don't retry - let the error propagate
-        return Promise.reject(err);
+      } catch (refreshError) {
+        return Promise.reject(refreshError);
       }
     }
 

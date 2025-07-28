@@ -49,7 +49,27 @@ app.all("*", (req, res, next) => {
 app.use(globalErrorHandler);
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(chalk.green.bold(`Server running on port ${PORT}`));
-  logger.info(`Server running on port ${PORT}`);
-});
+
+// For Vercel deployment
+if (process.env.NODE_ENV === 'production') {
+  console.log('Running in production mode on Vercel');
+} else {
+  app.listen(PORT, () => {
+    console.log(chalk.green.bold(`Server running on port ${PORT}`));
+    logger.info(`Server running on port ${PORT}`);
+  }).on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(chalk.red.bold(`Port ${PORT} is already in use`));
+      app.listen(PORT + 1, () => {
+        console.log(chalk.green.bold(`Server running on port ${PORT + 1}`));
+        logger.info(`Server running on port ${PORT + 1}`);
+      });
+      logger.error(`Port ${PORT} is already in use`);
+    }
+    console.error(chalk.red.bold(`Error starting server: ${err.message}`));
+    logger.error(`Error starting server: ${err.message}`);
+  })
+}
+
+
+export default app;

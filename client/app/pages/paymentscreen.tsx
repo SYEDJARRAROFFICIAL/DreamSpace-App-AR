@@ -430,6 +430,7 @@ import { useStripe } from "@stripe/stripe-react-native";
 import axios from "axios";
 import * as SecureStore from "expo-secure-store";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
+import { API_ENDPOINTS, buildURL } from "../../config/api";
 
 interface ShippingData {
   fullName: string;
@@ -517,7 +518,7 @@ export default function PaymentScreen() {
   const preparePaymentSheet = async (userId: string) => {
     try {
       setPaymentSheetLoaded(false);
-      const res = await axios.post("http://192.168.100.7:3000/api/v1/payment/create-intent", {
+      const res = await axios.post(buildURL(API_ENDPOINTS.PAYMENT.CREATE_INTENT), {
         userId,
         shippingData: parsedShippingData,
         totalAmount: totalPrice, // Send the calculated total including tax and shipping

@@ -1,12 +1,15 @@
 import express from "express";
 import {
+  changePassword,
   deleteAccount,
   forgotPassword,
+  getProfile,
   googleLogin,
   login,
   logout,
   refreshToken,
   resendOTP,
+  resendResetOTP,
   resetPassword,
   signup,
   updateProfile,
@@ -23,6 +26,7 @@ import {
   validateForgotPassword,
 } from "../middlewares/validator.js";
 import { apiLimiter, authLimiter } from "../middlewares/rateLimiter.js";
+import { profileUploadMiddleware } from "../middlewares/profileUpload.middleware.js";
 import passport from "passport";
 
 const router = express.Router();
@@ -52,12 +56,31 @@ router.post(
   validateVerifyOTP,
   verifyResetOTP
 );
+router.post(
+  "/resend-reset-otp",
+  authLimiter,
+  validateForgotPassword,
+  resendResetOTP
+);
 router.post("/reset-password", authLimiter, resetPassword);
 
 router.put(
   "/update-profile",
   protect,
+  profileUploadMiddleware,
   updateProfile
+);
+
+router.get(
+  "/profile",
+  protect,
+  getProfile
+);
+
+router.patch(
+  "/change-password",
+  protect,
+  changePassword
 );
 
 router.post(

@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { Product } from "@/types";
 import api from "@/api/apiClient";
+import { API_ENDPOINTS, buildURL } from "@/config/api";
 
 type ProductState = {
   isLoading: boolean;
@@ -32,7 +33,7 @@ export const useProductStore = create<ProductState>()(
         set({ isLoading: true, error: null });
         try {
           const res = await api.get(
-            `http://192.168.100.7:3000/api/v1/products${queryParams}`
+            `${API_ENDPOINTS.PRODUCTS.BASE}${queryParams}`
           );
           const { products, total, page, pages } = res.data;
 

@@ -11,4 +11,14 @@
 -keep class com.swmansion.reanimated.** { *; }
 -keep class com.facebook.react.turbomodule.** { *; }
 
+# ViroAR specific rules
+-keep class com.viromedia.bridge.** { *; }
+-keep class com.viro.core.** { *; }
+-dontwarn com.viromedia.**
+-dontwarn com.viro.**
+
+# Google AR Core
+-keep class com.google.ar.core.** { *; }
+-dontwarn com.google.ar.core.**
+
 # Add any project specific keep options here:

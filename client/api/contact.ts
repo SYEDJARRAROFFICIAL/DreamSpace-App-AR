@@ -1,4 +1,5 @@
 import api from "./apiClient";
+import { API_ENDPOINTS } from "../config/api";
 
 export const contactUSApi = async (
   name: string,
@@ -7,7 +8,7 @@ export const contactUSApi = async (
     message: string
 ) => {
     try {
-        const response = await api.post("/contact", {
+        const response = await api.post(API_ENDPOINTS.CONTACT, {
         name,
         email,
         subject,
