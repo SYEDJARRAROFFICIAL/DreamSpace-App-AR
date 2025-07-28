@@ -626,8 +626,8 @@ export default function AllCategoriesScreen() {
                             size="large"
                             color={Colors.primary}
                         />
-                        <Text 
-                            style={{ 
+                        <Text
+                            style={{
                                 color: isDark ? Colors.dark.text : Colors.light.text,
                                 marginTop: 8,
                                 fontSize: 14,
