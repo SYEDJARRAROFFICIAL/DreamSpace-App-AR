@@ -586,14 +586,14 @@ export default function ARViewer() {
                 )}
 
                 {/* Scale indicator */}
-                <View style={styles.scaleIndicator}>
+                <View style={styles.scaleIndicator} className={`${isDark ? 'bg-dark-background' : 'bg-light-background'}`}>
                     <Text style={[styles.scaleText, { color: isDark ? Colors.dark.text : Colors.light.text }]}>
                         Size: {Math.round(scale[0] * 100)}%
                     </Text>
                 </View>
 
                 {/* Tracking status indicator */}
-                <View style={styles.trackingIndicator}>
+                <View style={styles.trackingIndicator} className={`${isDark ? 'bg-dark-background' : 'bg-light-background'}`}>
                     <View style={[
                         styles.trackingDot,
                         {
@@ -897,7 +897,6 @@ const styles = StyleSheet.create({
         right: 20,
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'rgba(0,0,0,0.7)',
         paddingHorizontal: 10,
         paddingVertical: 4,
         borderRadius: 15,
@@ -923,7 +922,6 @@ const styles = StyleSheet.create({
         position: 'absolute',
         top: 80,
         left: 20,
-        backgroundColor: 'rgba(0,0,0,0.7)',
         paddingHorizontal: 10,
         paddingVertical: 4,
         borderRadius: 15,
