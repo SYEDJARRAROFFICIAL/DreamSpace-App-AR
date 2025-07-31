@@ -47,7 +47,7 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
   const [activeIndex, setActiveIndex] = useState(0);
   const scrollX = useSharedValue(0);
   const flatListRef = useRef<FlatList>(null);
-  const autoPlayRef = useRef<number | null>(null);
+  const autoPlayRef = useRef<NodeJS.Timeout | null>(null);
   const activeIndexRef = useRef(activeIndex);
   const [carouselImages, setCarouselImages] = useState<string[]>([]);
 

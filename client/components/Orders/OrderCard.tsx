@@ -156,7 +156,7 @@ export default function OrderCard({ order, handleViewDetails }: Props) {
             className="ml-2 font-bold"
             style={{ color: theme.text }}
           >
-            ${order.total.toFixed(2)}
+            Rs {order.total.toFixed(2)}
           </Text>
         </View>
       </View>
@@ -253,7 +253,7 @@ export default function OrderCard({ order, handleViewDetails }: Props) {
 //     }}>
 //       <Text style={{ fontWeight: "bold" }}>Order #{order._id.slice(-6)}</Text>
 //       <Text>Status: {order.deliveryStatus}</Text>
-//       <Text>Total: ${order.total.toFixed(2)}</Text>
+//       <Text>Total: Rs {order.total.toFixed(2)}</Text>
 //       <TouchableOpacity
 //         style={{ marginTop: 10,  backgroundColor: Colors.primary,padding: 10, borderRadius: 8 }}
 //         onPress={handleViewDetails}
@@ -391,7 +391,7 @@ export default function OrderCard({ order, handleViewDetails }: Props) {
 // // //         paddingTop: 12
 // // //       }}>
 // // //         <Text style={{ fontSize: 16, fontWeight: "600", color: "#1f2937" }}>
-// // //           ${order.total.toFixed(2)}
+// // //           Rs {order.total.toFixed(2)}
 // // //         </Text>
 // // //         <TouchableOpacity
 // // //           style={{ flexDirection: "row", alignItems: "center" }}
@@ -470,7 +470,7 @@ export default function OrderCard({ order, handleViewDetails }: Props) {
 // //         paddingTop: 12
 // //       }}>
 // //         <Text style={{ fontSize: 16, fontWeight: "600", color: "#1f2937" }}>
-// //           ${order.total.toFixed(2)}
+// //           Rs {order.total.toFixed(2)}
 // //         </Text>
 // //         <TouchableOpacity
 // //           style={{ flexDirection: "row", alignItems: "center" }}
@@ -602,7 +602,7 @@ export default function OrderCard({ order, handleViewDetails }: Props) {
 //         paddingTop: 12
 //       }}>
 //         <Text style={{ fontSize: 16, fontWeight: "600", color: "#1f2937" }}>
-//           ${order.total.toFixed(2)}
+//           Rs {order.total.toFixed(2)}
 //         </Text>
 //         <TouchableOpacity
 //           style={{ flexDirection: "row", alignItems: "center" }}

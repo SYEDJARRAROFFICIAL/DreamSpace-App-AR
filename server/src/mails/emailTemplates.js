@@ -1383,3 +1383,335 @@ export const SUCCESS_SIGNUP_TEMPLATE = `
 </body>
 </html>
 `;
+
+export const PAYMENT_SUCCESS_TEMPLATE = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Payment Successful - DreamSpace</title>
+    <meta name="color-scheme" content="light only">
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #1A1A1A;
+            background-color: #F5F7FA;
+            padding: 20px;
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+        
+        table {
+            border-collapse: collapse;
+            mso-table-lspace: 0pt;
+            mso-table-rspace: 0pt;
+        }
+        
+        img {
+            border: 0;
+            height: auto;
+            line-height: 100%;
+            outline: none;
+            text-decoration: none;
+            -ms-interpolation-mode: bicubic;
+        }
+        
+        /* Main Container */
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #FFFFFF;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(80, 200, 120, 0.1);
+            overflow: hidden;
+            border: 1px solid #E5E7EB;
+        }
+        
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, #50C878 0%, #45B369 25%, #3DA261 75%, #359558 100%);
+            color: #FFFFFF;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .logo {
+            display: inline-block;
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            margin-bottom: 16px;
+            line-height: 48px;
+            font-size: 24px;
+            text-align: center;
+        }
+        
+        /* Content Styles */
+        .content {
+            padding: 40px 30px;
+            background-color: #FFFFFF;
+            color: #1A1A1A;
+        }
+        
+        .success-badge {
+            display: inline-flex;
+            align-items: center;
+            background: #DCFCE7;
+            color: #166534;
+            padding: 12px 24px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 28px;
+            border: 1px solid #86EFAC;
+        }
+        
+        .order-summary {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 24px 0;
+        }
+        
+        .order-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #E2E8F0;
+        }
+        
+        .order-row:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            margin-top: 8px;
+            padding-top: 16px;
+            border-top: 2px solid #E2E8F0;
+        }
+        
+        .item-list {
+            margin: 20px 0;
+        }
+        
+        .item {
+            display: flex;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #E2E8F0;
+        }
+        
+        .item:last-child {
+            border-bottom: none;
+        }
+        
+        .item-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            margin-right: 16px;
+            background: #F3F4F6;
+        }
+        
+        .item-details {
+            flex: 1;
+        }
+        
+        .item-name {
+            font-weight: 600;
+            color: #1A1A1A;
+            margin-bottom: 4px;
+        }
+        
+        .item-qty-price {
+            color: #6B7280;
+            font-size: 14px;
+        }
+        
+        .shipping-info {
+            background: #F0FDF4;
+            border: 1px solid #86EFAC;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 24px 0;
+        }
+        
+        .track-button {
+            display: inline-block;
+            background: #50C878;
+            color: #FFFFFF;
+            padding: 16px 36px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 16px;
+            margin: 20px 0;
+            box-shadow: 0 4px 12px rgba(80,200,120,0.3);
+        }
+        
+        /* Footer Styles */
+        .footer {
+            background: #F8FAFC;
+            padding: 32px 30px;
+            text-align: center;
+            border-top: 1px solid #E5E7EB;
+            color: #6B7280;
+        }
+        
+        .footer-logo {
+            margin: 16px 0;
+            color: #50C878;
+            font-size: 24px;
+        }
+        
+        .brand {
+            color: #50C878;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        
+        /* Responsive */
+        @media only screen and (max-width: 600px) {
+            .email-container {
+                margin: 0 10px;
+                border-radius: 12px;
+            }
+            
+            .header, .content, .footer {
+                padding: 30px 20px;
+            }
+            
+            .order-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+            
+            .item {
+                flex-direction: column;
+                align-items: flex-start;
+                text-align: left;
+            }
+            
+            .item-image {
+                margin-right: 0;
+                margin-bottom: 12px;
+            }
+        }
+    </style>
+</head>
+<body bgcolor="#F5F7FA" style="background-color: #F5F7FA; color: #1A1A1A;">
+    <div class="email-container">
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">🏠</div>
+                <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 8px;">Payment Successful!</h1>
+                <p style="font-size: 16px; opacity: 0.95;">Thank you for your order</p>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div style="text-align: center; margin-bottom: 32px;">
+                <div class="success-badge">
+                    <span style="font-size: 20px; margin-right: 10px;">✅</span>Payment Confirmed
+                </div>
+                <h2 style="font-size: 24px; font-weight: 700; color: #1A1A1A; margin-bottom: 12px;">Hi {{customerName}},</h2>
+                <p style="font-size: 16px; color: #374151; line-height: 1.6;">We've received your payment and your order is being processed. You'll receive another email when your items are on their way!</p>
+            </div>
+            
+            <div class="order-summary">
+                <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 16px; color: #1A1A1A;">Order Summary</h3>
+                <div class="order-row">
+                    <span>Order Number:</span>
+                    <span style="font-weight: 600;">#{{orderNumber}}</span>
+                </div>
+                <div class="order-row">
+                    <span>Payment Method:</span>
+                    <span>{{paymentMethod}}</span>
+                </div>
+                <div class="order-row">
+                    <span>Order Date:</span>
+                    <span>{{orderDate}}</span>
+                </div>
+                <div class="order-row">
+                    <span>Subtotal:</span>
+                    <span>Rs. {{subtotal}}</span>
+                </div>
+                <div class="order-row">
+                    <span>Tax:</span>
+                    <span>Rs. {{tax}}</span>
+                </div>
+                <div class="order-row">
+                    <span>Shipping:</span>
+                    <span>Rs. {{shipping}}</span>
+                </div>
+                <div class="order-row">
+                    <span>Total Paid:</span>
+                    <span style="color: #50C878;">Rs. {{total}}</span>
+                </div>
+            </div>
+            
+            <div class="item-list">
+                <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 16px; color: #1A1A1A;">Items Ordered</h3>
+                {{orderItems}}
+            </div>
+            
+            <div class="shipping-info">
+                <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 12px; color: #166534;">Shipping Information</h3>
+                <p style="color: #374151; margin-bottom: 8px;"><strong>{{customerName}}</strong></p>
+                <p style="color: #374151; margin-bottom: 4px;">{{shippingAddress}}</p>
+                <p style="color: #374151; margin-bottom: 4px;">{{shippingCity}}, {{shippingZip}}</p>
+                <p style="color: #374151;">Phone: {{customerPhone}}</p>
+            </div>
+            
+            <div style="text-align: center; margin: 32px 0;">
+                <a href="{{trackingUrl}}" class="track-button">Track Your Order</a>
+                <p style="color: #6B7280; font-size: 14px; margin-top: 16px;">
+                    Expected delivery: {{expectedDelivery}}
+                </p>
+            </div>
+            
+            <div style="background: #FEF3C7; border: 1px solid #F59E0B; border-radius: 12px; padding: 20px; margin: 24px 0;">
+                <h4 style="color: #92400E; font-weight: 700; margin-bottom: 8px;">What's Next?</h4>
+                <p style="color: #92400E; font-size: 14px; line-height: 1.5;">
+                    • We'll process your order within 1-2 business days<br>
+                    • You'll receive a shipping confirmation with tracking details<br>
+                    • Your items will arrive within 3-7 business days
+                </p>
+            </div>
+            
+            <div style="text-align: center; margin-top: 32px;">
+                <p style="color: #6B7280; font-size: 15px;">Need help with your order?</p>
+                <a href="mailto:support@dreamspace.com" style="display: inline-block; background: #6B7280; color: #FFFFFF; padding: 10px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px; margin: 12px 0;">Contact Support</a>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <div class="footer-logo">🏠</div>
+            <p style="font-size: 14px; margin-bottom: 12px;">Thank you for choosing <a href="https://dreamspace.com" class="brand">DreamSpace</a></p>
+            <p style="font-size: 14px; margin-bottom: 12px;">Making dream homes a reality, one piece at a time.</p>
+            <div style="margin-top: 20px; font-size: 12px; color: #9CA3AF; border-top: 1px solid #E5E7EB; padding-top: 16px;">
+                © {{year}} DreamSpace - Furniture & Home Decor. All rights reserved.<br>
+                If you have any questions, reply to this email or contact our support team.
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+`;

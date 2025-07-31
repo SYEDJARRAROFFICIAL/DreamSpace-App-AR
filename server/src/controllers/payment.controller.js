@@ -1,14 +1,15 @@
 import Stripe from "stripe";
 import Order from "../models/order.model.js";
 import Product from "../models/product.model.js";
+import { sendPaymentSuccessEmail } from "../services/emailService.js";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export const createPaymentIntent = async (req, res) => {
   let order = null; // Track order for cleanup on failure
-  
+
   try {
-    const { userId, shippingData, items, currency = "usd" } = req.body;
+    const { userId, shippingData, items, currency = "pkr" } = req.body;
 
     // 1. Validate and fetch products from DB
     const productIds = items.map(item => item.productId);
@@ -48,7 +49,7 @@ export const createPaymentIntent = async (req, res) => {
         address: shippingData.address,
         city: shippingData.city,
         postalCode: shippingData.zipCode,
-        country: "US",
+        country: "PK",
       },
       paymentMethod: "Card",
       subtotal,
@@ -76,7 +77,7 @@ export const createPaymentIntent = async (req, res) => {
           line1: shippingData.address,
           city: shippingData.city,
           postal_code: shippingData.zipCode,
-          country: "US",
+          country: "PK",
         },
         metadata: {
           ...shippingData,
@@ -91,14 +92,14 @@ export const createPaymentIntent = async (req, res) => {
           line1: shippingData.address,
           city: shippingData.city,
           postal_code: shippingData.zipCode,
-          country: "US",
+          country: "PK",
         },
         metadata: {
           ...shippingData,
         },
       });
     }
-    
+
     // 5. Create PaymentIntent
     const paymentIntent = await stripe.paymentIntents.create({
       amount: total * 100,
@@ -111,7 +112,7 @@ export const createPaymentIntent = async (req, res) => {
           line1: shippingData.address,
           city: shippingData.city,
           postal_code: shippingData.zipCode,
-          country: "US",
+          country: "PK",
         },
         phone: shippingData.phone,
       },
@@ -137,7 +138,7 @@ export const createPaymentIntent = async (req, res) => {
     });
   } catch (error) {
     console.error("PaymentIntent error:", error);
-    
+
     // If order was created but payment intent failed, mark order as Failed
     if (order && order._id) {
       try {
@@ -152,7 +153,52 @@ export const createPaymentIntent = async (req, res) => {
         console.error("Failed to update order status:", updateError);
       }
     }
-    
+
+    res.status(500).json({ error: error.message });
+  }
+};
+
+// Test endpoint to send payment success email
+export const sendSuccessEmailTest = async (req, res) => {
+  try {
+    const { orderId } = req.body;
+
+    if (!orderId) {
+      return res.status(400).json({ error: "Order ID is required" });
+    }
+
+    // Find the order
+    const order = await Order.findById(orderId);
+    if (!order) {
+      return res.status(404).json({ error: "Order not found" });
+    }
+
+    // Send the email
+    const emailSent = await sendPaymentSuccessEmail({
+      userEmail: order.userEmail,
+      customerName: order.userEmail?.split('@')[0] || 'Valued Customer',
+      orderId: order._id,
+      items: order.items,
+      subtotal: order.subtotal,
+      tax: order.tax,
+      shippingPrice: order.shippingPrice,
+      total: order.total,
+      shippingAddress: order.shippingAddress,
+      paymentMethod: order.paymentMethod,
+      phone: order.phone
+    });
+
+    if (emailSent) {
+      res.json({
+        success: true,
+        message: `Payment success email sent to ${order.userEmail}`,
+        orderId: order._id
+      });
+    } else {
+      res.status(500).json({ error: "Failed to send email" });
+    }
+  } catch (error) {
+    console.error("Test email error:", error);
     res.status(500).json({ error: error.message });
   }
 };

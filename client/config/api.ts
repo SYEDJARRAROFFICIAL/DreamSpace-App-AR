@@ -3,7 +3,9 @@ const API_CONFIG = {
   LIVE_BASE_URL: "https://dream-space-app-be.vercel.app/api/v1",
   LOCAL_BASE_URL: "https://dream-space-app-be.vercel.app/api/v1",
 
-  // LOCAL_BASE_URL: "http://192.168.100.7:3000/api/v1",
+  // LOCAL_BASE_URL: "http://192.168.60.76:3000/api/v1",
+  // LOCAL_BASE_URL: "https://192.168.60.76:3000/api/v1",
+
 
   get ENVIRONMENT(): 'live' | 'local' {
 
@@ -25,7 +27,6 @@ export const getBaseURL = (): string => {
     
   console.log(`🌐 API Environment: ${environment}`);
   console.log(`🔗 Base URL: ${baseUrl}`);
-  console.log(`🛠️ __DEV__: ${typeof __DEV__ !== 'undefined' ? __DEV__ : 'undefined'}`);
   
   return baseUrl;
 };
@@ -52,6 +53,8 @@ export const API_ENDPOINTS = {
   PRODUCTS: {
     BASE: '/products',
     BY_ID: (id: string) => `/products/${id}`,
+    FAVOURITES: '/products/favourites',
+    TOGGLE_FAVOURITE: (id: string) => `/products/${id}/favourite`,
   },
   
   CART: {
@@ -83,6 +86,24 @@ export const API_ENDPOINTS = {
 
   PAYMENT: {
     CREATE_INTENT: '/payment/create-intent',
+    SEND_SUCCESS_EMAIL: '/payment/send-success-email',
+  },
+
+  REVIEWS: {
+    PRODUCT_REVIEWS: (productId: string) => `/reviews/product/${productId}`,
+    CAN_REVIEW: (productId: string) => `/reviews/product/${productId}/can-review`,
+    CREATE_REVIEW: (productId: string) => `/reviews/product/${productId}`,
+    UPDATE_REVIEW: (reviewId: string) => `/reviews/${reviewId}`,
+    DELETE_REVIEW: (reviewId: string) => `/reviews/${reviewId}`,
+    VOTE_HELPFUL: (reviewId: string) => `/reviews/${reviewId}/vote`,
+    MY_REVIEWS: '/reviews/my-reviews',
+  },
+
+  ANALYTICS: {
+    WISHLIST: '/analytics/wishlist',
+    CART: '/analytics/cart',
+    ORDERS: '/analytics/orders',
+    POPULARITY: '/analytics/popularity',
   },
   
 

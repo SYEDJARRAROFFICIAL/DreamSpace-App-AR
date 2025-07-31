@@ -72,7 +72,7 @@ export default function WishlistScreen() {
               isDark ? "text-dark-text" : "text-light-text"
             )}
           >
-            ${item.price.toFixed(2)}
+            Rs {item.price.toFixed(2)}
           </Text>
 
           <View className="flex-row items-center">

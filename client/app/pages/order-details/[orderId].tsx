@@ -428,7 +428,7 @@ export default function OrderDetailsPage() {
                 className="font-medium"
                 style={{ color: theme.text }}
               >
-                ${(item.price * item.quantity).toFixed(2)}
+                Rs {(item.price * item.quantity).toFixed(2)}
               </Text>
             </View>
           ))}
@@ -458,7 +458,7 @@ export default function OrderDetailsPage() {
                 className="text-base"
                 style={{ color: theme.text }}
               >
-                ${order.subtotal.toFixed(2)}
+                Rs {order.subtotal.toFixed(2)}
               </Text>
             </View>
 
@@ -473,7 +473,7 @@ export default function OrderDetailsPage() {
                 className="text-base"
                 style={{ color: theme.text }}
               >
-                ${order.shippingPrice.toFixed(2)}
+                Rs {order.shippingPrice.toFixed(2)}
               </Text>
             </View>
 
@@ -488,7 +488,7 @@ export default function OrderDetailsPage() {
                 className="text-base"
                 style={{ color: theme.text }}
               >
-                ${order.tax.toFixed(2)}
+                Rs {order.tax.toFixed(2)}
               </Text>
             </View>
 
@@ -507,7 +507,7 @@ export default function OrderDetailsPage() {
                   className="text-base font-bold"
                   style={{ color: theme.text }}
                 >
-                  ${order.total.toFixed(2)}
+                  Rs {order.total.toFixed(2)}
                 </Text>
               </View>
             </View>

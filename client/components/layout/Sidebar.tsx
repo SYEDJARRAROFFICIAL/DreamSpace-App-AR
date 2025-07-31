@@ -32,6 +32,7 @@ import {
   Menu,
   LayoutGrid,
   Box,
+  Brain,
 } from "lucide-react-native";
 import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
@@ -113,6 +114,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       settings: "/pages/setting",
       help: "/pages/sidebar/help",
       arProducts: "/pages/ar/ar-products",
+      aiRecommendations: "/pages/ai-recommendations",
     };
 
     try {
@@ -211,6 +213,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {[
               { icon: HomeIcon, label: "Home", screen: "home" },
               { icon: LayoutGrid, label: "Browse", screen: "categories" },
+              { icon: Brain, label: "AI Recommendations", screen: "aiRecommendations" },
               { icon: Box, label: "AR Products", screen: "arProducts" },
               { icon: Heart, label: "Wishlist", screen: "wishlist" },
               { icon: User, label: "Profile", screen: "profile" },

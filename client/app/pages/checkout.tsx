@@ -423,7 +423,7 @@ export default function CheckoutScreen() {
               className={`text-2xl font-bold ${isDark ? "text-dark-text" : "text-light-text"
                 }`}
             >
-              ${totalPrice.toFixed(2)}
+              Rs {totalPrice.toFixed(2)}
             </Text>
           </View>
           <Button

@@ -40,6 +40,7 @@ app.use("/api/v1/payment", paymentRoutes);
 app.use("/api/v1/order", orderRoutes);
 app.use("/api/v1/addresses", addressRoutes);
 app.use("/api/v1/contact", contactRoutes);
+app.use("/api/v1/webhook", webhookRoutes)
 // Handle undefined routes
 app.all("*", (req, res, next) => {
   next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));

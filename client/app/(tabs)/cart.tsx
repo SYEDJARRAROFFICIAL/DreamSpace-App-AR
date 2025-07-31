@@ -127,7 +127,7 @@ export default function CartScreen(): React.ReactNode {
               isDark ? "text-dark-text" : "text-light-text"
             )}
           >
-            Rs. {price}
+            Rs {price}
           </Text>
 
           <View className="flex-row items-center">
@@ -306,7 +306,7 @@ export default function CartScreen(): React.ReactNode {
                       isDark ? "text-dark-text" : "text-light-text"
                     )}
                   >
-                    Rs. {subtotal.toFixed(2)}
+                    Rs {subtotal.toFixed(2)}
                   </Text>
                 </View>
 
@@ -327,7 +327,7 @@ export default function CartScreen(): React.ReactNode {
                       isDark ? "text-dark-text" : "text-light-text"
                     )}
                   >
-                    Rs. {taxAmount.toFixed(2)}
+                    Rs {taxAmount.toFixed(2)}
                   </Text>
                 </View>
 
@@ -348,7 +348,7 @@ export default function CartScreen(): React.ReactNode {
                       isDark ? "text-dark-text" : "text-light-text"
                     )}
                   >
-                    Rs. {shippingCost.toFixed(2)}
+                    Rs {shippingCost.toFixed(2)}
                   </Text>
                 </View>
 
@@ -374,7 +374,7 @@ export default function CartScreen(): React.ReactNode {
                       isDark ? "text-dark-text" : "text-light-text"
                     )}
                   >
-                    Rs. {totalPrice.toFixed(2)}
+                    Rs {totalPrice.toFixed(2)}
                   </Text>
                 </View>
 

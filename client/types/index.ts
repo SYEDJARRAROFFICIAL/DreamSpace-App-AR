@@ -29,6 +29,47 @@ export interface CartItem {
   _id?: string; 
 }
 
+export interface Review {
+  _id: string;
+  userId: {
+    _id: string;
+    username: string;
+    avatar?: string;
+    email: string;
+  };
+  productId: string;
+  orderId: string;
+  rating: number;
+  title: string;
+  comment: string;
+  images: Array<{
+    public_id: string;
+    url: string;
+  }>;
+  isVerified: boolean;
+  helpfulVotes: number;
+  totalVotes: number;
+  helpfulBy: string[];
+  response?: {
+    message: string;
+    respondedBy: string;
+    respondedAt: string;
+  };
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReviewStats {
+  averageRating: number;
+  totalReviews: number;
+  totalHelpfulVotes: number;
+}
+
+export interface RatingDistribution {
+  _id: number;
+  count: number;
+}
+
 export type ThemeType = "light" | "dark";
 
 export type Product = {
@@ -50,11 +91,6 @@ export type Product = {
   updatedAt: string;
   isCarousel: boolean;
   isAR: boolean;
-  model3d?: {
-    url: string;
-    public_id: string;
-    filename: string;
-  }; // 3D model file data for AR
   rating?: number;
   ratings: {
     average: number;

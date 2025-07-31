@@ -53,6 +53,7 @@
 
 import Stripe from "stripe";
 import Order from "../models/order.model.js";
+import { sendPaymentSuccessEmail } from "../services/emailService.js";
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export const stripeWebhook = async (req, res) => {
@@ -90,6 +91,27 @@ export const stripeWebhook = async (req, res) => {
         };
         await order.save();
         console.log(`Order ${order._id} marked as Paid`);
+
+        // Send payment success email
+        try {
+          await sendPaymentSuccessEmail({
+            userEmail: order.userEmail,
+            customerName: paymentIntent.shipping?.name || order.userEmail?.split('@')[0] || 'Valued Customer',
+            orderId: order._id,
+            items: order.items,
+            subtotal: order.subtotal,
+            tax: order.tax,
+            shippingPrice: order.shippingPrice,
+            total: order.total,
+            shippingAddress: order.shippingAddress,
+            paymentMethod: order.paymentMethod,
+            phone: order.phone
+          });
+        } catch (emailError) {
+          console.error('Failed to send payment success email:', emailError);
+          // Don't fail the webhook if email fails
+        }
+
         return res.json({ received: true });
       } else {
         // Order not found yet, let Stripe retry the webhook

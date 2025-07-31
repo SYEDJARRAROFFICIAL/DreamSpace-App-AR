@@ -225,24 +225,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               </Text>
             </View>
 
-            <View className="flex-row items-baseline">
-              <Text
-                className={clsx(
-                  "text-base mr-1",
-                  isDark ? "text-dark-text/80" : "text-light-text/80"
-                )}
-              >
-                Rs.
-              </Text>
-              <Text
-                className={clsx(
-                  "text-lg font-black",
-                  isDark ? "text-dark-text" : "text-light-text"
-                )}
-              >
-                {(product?.price || 0).toLocaleString()}
-              </Text>
-            </View>
+            <Text
+              className={clsx(
+                "text-lg font-black",
+                isDark ? "text-dark-text" : "text-light-text"
+              )}
+            >
+              Rs {(product?.price || 0).toLocaleString()}
+            </Text>
           </View>
 
           {/* Action Buttons */}
