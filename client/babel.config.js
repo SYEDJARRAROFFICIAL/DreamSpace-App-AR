@@ -6,7 +6,7 @@ module.exports = function (api) {
       "nativewind/babel",
     ],
     plugins: [
-      // Add any additional babel plugins here if needed for React Viro
+      "react-native-reanimated/plugin", // Must be last
     ],
   };
 };

@@ -46,7 +46,7 @@ export const createPlatformShadow = (options: {
  * Gets Android-safe status bar height
  */
 export const getStatusBarHeight = () => {
-  return Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0;
+  return Platform.OS === 'android' ? 1 : 0;
 };
 
 /**
@@ -82,9 +82,10 @@ export const getStatusBarConfig = (isDark: boolean) => ({
 
 /**
  * Android-specific toast positioning
+ * Note: When using SafeAreaView, we don't need additional status bar height
  */
 export const getToastPosition = () => ({
-  top: Platform.OS === 'android' ? getStatusBarHeight() + 40 : 40,
+  top: Platform.OS === 'android' ? 40 : 40,
 });
 
 /**
@@ -101,9 +102,10 @@ export const createBackdropOverlay = (isDark: boolean) => {
 
 /**
  * Android-specific header padding with status bar consideration
+ * Note: When using SafeAreaView, we don't need additional status bar height
  */
 export const getHeaderPadding = () => ({
-  paddingTop: Platform.OS === 'android' ? getStatusBarHeight() + 16 : 16,
+  paddingTop: Platform.OS === 'android' ? 8 : 16,
 });
 
 /**

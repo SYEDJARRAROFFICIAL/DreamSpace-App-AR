@@ -47,9 +47,10 @@ const AnimatedToast: React.FC<ToastProps> = ({
   onHide,
 }) => {
   // Animation values
-  const translateY = useSharedValue(-100);
+  const translateY = useSharedValue(-300); // Start much further up
   const progress = useSharedValue(0);
   const scale = useSharedValue(0.9);
+  const opacity = useSharedValue(0); // Add opacity animation
 
   // Timer reference for auto-hide
   // const hideTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -60,6 +61,7 @@ const AnimatedToast: React.FC<ToastProps> = ({
 
   // Track if the component is mounted
   const [isMounted, setIsMounted] = useState(true);
+  const [isAnimatingOut, setIsAnimatingOut] = useState(false);
   const [progressInterval, setProgressInterval] = useState(50); // Update every 50ms
 
   // Handle showing and hiding the toast
@@ -141,16 +143,19 @@ const AnimatedToast: React.FC<ToastProps> = ({
       clearTimeout(progressTimerRef.current);
     }
 
+    setIsAnimatingOut(false);
+
     // Reset progress
     progress.value = 0;
 
     // Start animations
+    opacity.value = withTiming(1, { duration: 300 });
     scale.value = withSequence(
       withTiming(0.95, { duration: 100 }),
       withTiming(1, { duration: 200, easing: Easing.bounce })
     );
 
-    translateY.value = withSpring(20, {
+    translateY.value = withSpring(0, {
       damping: 15,
       stiffness: 120,
     });
@@ -184,7 +189,9 @@ const AnimatedToast: React.FC<ToastProps> = ({
   // Hide toast with animation
   const hideToast = () => {
     // Only proceed if component is mounted
-    if (!isMounted) return;
+    if (!isMounted || isAnimatingOut) return;
+
+    setIsAnimatingOut(true);
 
     // Clear any existing timers
     if (hideTimerRef.current) {
@@ -194,17 +201,21 @@ const AnimatedToast: React.FC<ToastProps> = ({
       clearTimeout(progressTimerRef.current);
     }
 
-    scale.value = withTiming(0.95, { duration: 150 });
+    // Animate out with both opacity and transform
+    opacity.value = withTiming(0, { duration: 200 });
+    scale.value = withTiming(0.8, { duration: 150 });
     translateY.value = withTiming(
-      -100,
+      -300, // Move completely off screen
       {
         duration: 300,
         easing: Easing.out(Easing.cubic),
-        // Callback after animation completes
       },
-      () => {
-        if (onHide) {
-          runOnJS(onHide)();
+      (finished) => {
+        if (finished && onHide) {
+          runOnJS(() => {
+            setIsAnimatingOut(false);
+            onHide();
+          })();
         }
       }
     );
@@ -227,6 +238,8 @@ const AnimatedToast: React.FC<ToastProps> = ({
   const animatedContainerStyle = useAnimatedStyle(() => {
     return {
       transform: [{ translateY: translateY.value }, { scale: scale.value }],
+      opacity: opacity.value,
+      zIndex: opacity.value > 0 ? 9999 : -1, // Hide completely when opacity is 0
     };
   });
 
@@ -244,7 +257,13 @@ const AnimatedToast: React.FC<ToastProps> = ({
   };
 
   return (
-    <Animated.View style={[styles.container, animatedContainerStyle]}>
+    <Animated.View
+      style={[
+        styles.container,
+        animatedContainerStyle,
+        !visible && { pointerEvents: 'none' } // Disable touch when not visible
+      ]}
+    >
       <View style={[styles.toastContainer, getToastColorStyle()]}>
         <View style={styles.iconContainer}>{getToastIcon()}</View>
         <View style={styles.messageContainer}>

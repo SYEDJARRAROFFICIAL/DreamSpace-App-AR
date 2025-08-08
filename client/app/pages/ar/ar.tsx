@@ -2,9 +2,8 @@ import React, { useState, useRef, useEffect } from "react";
 import { StyleSheet, Text, TouchableOpacity, View, ActivityIndicator, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "../../../context/ThemeContext";
-import { useToast } from "../../../components/ui/Toast/ToastManager";
 import Colors from "../../../constants/Colors";
-import { ArrowLeft, RotateCcw, RotateCw, Armchair, AlertCircle, Move3D, RotateCw as Rotate3D, Sun, Lightbulb, ZoomIn, ZoomOut, RotateCcw as Reset } from "lucide-react-native";
+import { ArrowLeft, RotateCcw, RotateCw, AlertCircle, ZoomIn, ZoomOut, RotateCcw as Reset, Sun, Lightbulb } from "lucide-react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useProductStore } from "../../../store/productStore";
 import { Product } from "../../../types/index";
@@ -298,14 +297,14 @@ export default function ARViewer() {
     const productId = params.productId as string;
     const { products } = useProductStore();
     const { isDark } = useTheme();
-    const toast = useToast();
 
     // Find the product based on the passed ID
     const product = products.find((p: Product) => p._id === productId);
 
+    // State management
     const [object, setObject] = useState(product?.name || "furniture");
     const [rotation, setRotation] = useState([0, 0, 0]);
-    const [scale, setScale] = useState([1, 1, 1]); // Start with original size
+    const [scale, setScale] = useState([1, 1, 1]);
     const [trackingState, setTrackingState] = useState(ViroTrackingStateConstants.TRACKING_UNAVAILABLE);
     const [trackingReason, setTrackingReason] = useState<any>(null);
     const [isObjectPlaced, setIsObjectPlaced] = useState(false);
@@ -313,13 +312,12 @@ export default function ARViewer() {
     const [modelError, setModelError] = useState<string | null>(null);
     const [showPlacementHint, setShowPlacementHint] = useState(false);
 
-    // --- Enhanced Lighting & Shadow Controls ---
+    // Lighting & Shadow Controls
     const [ambientIntensity, setAmbientIntensity] = useState(300);
-    const [directionalIntensity, setDirectionalIntensity] = useState(1500); // Increased for better shadows
-    const [shadowOpacity, setShadowOpacity] = useState(0.8); // Increased for visible shadows
+    const [directionalIntensity, setDirectionalIntensity] = useState(1500);
+    const [shadowOpacity, setShadowOpacity] = useState(0.8);
     const [shadowMapSize, setShadowMapSize] = useState(2048);
-    const [showShadowQuad, setShowShadowQuad] = useState(false); // Debug toggle
-    // Directional light angle: [x, y, z] (adjusted for better shadow casting)
+    const [showShadowQuad, setShowShadowQuad] = useState(false);
     const [lightDirection, setLightDirection] = useState([0, -1, -0.5]);
 
     // If product not found, show error
@@ -342,9 +340,8 @@ export default function ARViewer() {
         );
     }
 
-    // If product doesn't have AR model, show error with toast
+    // If product doesn't have AR model, show error
     if (!product.model3d?.url) {
-        toast.show(`${product.name} doesn't have a 3D model available`, "error", 4000);
         return (
             <SafeAreaView style={{ flex: 1, backgroundColor: isDark ? Colors.dark.background : Colors.light.background }}>
                 <View style={styles.errorContainer}>
@@ -366,12 +363,11 @@ export default function ARViewer() {
         );
     }
 
-    // Handle model loading errors with toast
+    // Handle model loading errors
     const handleModelError = (event: any) => {
         setModelLoading(false);
         const errorMessage = `Failed to load ${product.name} model. Please check your connection.`;
         setModelError(errorMessage);
-        toast.show(errorMessage, "error", 5000);
         console.error("Model loading error:", event);
     };
 
@@ -466,12 +462,12 @@ export default function ARViewer() {
             const autoPlaceTimer = setTimeout(() => {
                 if (!isObjectPlaced && trackingState === ViroTrackingStateConstants.TRACKING_NORMAL) {
                     setIsObjectPlaced(true);
-                    toast.show(`${product.name} placed automatically!`, "success", 2000);
+                    console.log(`${product.name} placed automatically!`);
                 }
             }, 2000);
             return () => clearTimeout(autoPlaceTimer);
         }
-    }, [trackingState, isObjectPlaced, modelLoading, modelError, product.model3d?.url, product.name, toast]);
+    }, [trackingState, isObjectPlaced, modelLoading, modelError, product.model3d?.url, product.name]);
 
     return (
         <SafeAreaView style={{ flex: 1, backgroundColor: isDark ? Colors.dark.background : Colors.light.background }}>
@@ -570,7 +566,7 @@ export default function ARViewer() {
                                     setIsObjectPlaced(false);
                                     // Force re-render by resetting rotation
                                     setRotation([0, 0, 0]);
-                                    toast.show(`Retrying to load ${product.name} model...`, "info", 3000);
+                                    console.log(`Retrying to load ${product.name} model...`);
                                 }}
                             >
                                 <Text style={styles.retryButtonText}>Retry</Text>

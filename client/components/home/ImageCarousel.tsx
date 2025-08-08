@@ -21,7 +21,6 @@ import Animated, {
   Easing,
 } from "react-native-reanimated";
 import { BlurView } from "expo-blur";
-import clsx from "clsx";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTheme } from "@/context/ThemeContext";
 import Colors from "@/constants/Colors";
@@ -131,30 +130,52 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
   if (error) {
     return (
       <View
-        className={`w-full my-6 justify-center items-center px-6 py-8 mx-4 rounded-2xl border ${isDark
-          ? "bg-red-500/10 border-red-500/20"
-          : "bg-red-50 border-red-200/50"
-          }`}
-        style={{ height: IMAGE_HEIGHT + 60 }}
+        style={{
+          width: '100%',
+          marginVertical: 24,
+          justifyContent: 'center',
+          alignItems: 'center',
+          paddingHorizontal: 24,
+          paddingVertical: 32,
+          marginHorizontal: 16,
+          borderRadius: 16,
+          borderWidth: 1,
+          backgroundColor: isDark ? 'rgba(239, 68, 68, 0.1)' : '#fef2f2',
+          borderColor: isDark ? 'rgba(239, 68, 68, 0.2)' : 'rgba(239, 68, 68, 0.3)',
+          height: IMAGE_HEIGHT + 60,
+        }}
       >
-        <View className="items-center">
-          <Text className={`text-lg font-semibold mb-2 ${isDark ? "text-red-400" : "text-red-600"
-            }`}>
+        <View style={{ alignItems: 'center' }}>
+          <Text style={{
+            fontSize: 18,
+            fontWeight: '600',
+            marginBottom: 8,
+            color: isDark ? '#fca5a5' : '#dc2626',
+          }}>
             Failed to load carousel
           </Text>
-          <Text className={`text-center mb-4 ${isDark ? "text-red-300/80" : "text-red-500/80"
-            }`}>
+          <Text style={{
+            textAlign: 'center',
+            marginBottom: 16,
+            color: isDark ? 'rgba(252, 165, 165, 0.8)' : 'rgba(239, 68, 68, 0.8)',
+          }}>
             {error}
           </Text>
           <Pressable
             onPress={() => fetchProducts("?limit=50")}
-            className={`px-6 py-3 rounded-xl ${isDark
-              ? "bg-red-500/20 border border-red-500/30"
-              : "bg-red-500/10 border border-red-500/20"
-              }`}
+            style={{
+              paddingHorizontal: 24,
+              paddingVertical: 12,
+              borderRadius: 12,
+              backgroundColor: isDark ? 'rgba(239, 68, 68, 0.2)' : 'rgba(239, 68, 68, 0.1)',
+              borderWidth: 1,
+              borderColor: isDark ? 'rgba(239, 68, 68, 0.3)' : 'rgba(239, 68, 68, 0.2)',
+            }}
           >
-            <Text className={`font-semibold ${isDark ? "text-red-400" : "text-red-600"
-              }`}>
+            <Text style={{
+              fontWeight: '600',
+              color: isDark ? '#fca5a5' : '#dc2626',
+            }}>
               Retry
             </Text>
           </Pressable>
@@ -166,24 +187,50 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
   if (!carouselImages.length) {
     return (
       <View
-        className={`w-full my-6 justify-center items-center px-6 py-8 mx-4 rounded-2xl border ${isDark
-          ? "bg-dark-card/30 border-dark-border/40"
-          : "bg-light-card/60 border-light-border/60"
-          }`}
-        style={{ height: IMAGE_HEIGHT + 60 }}
+        style={{
+          width: '100%',
+          marginVertical: 24,
+          justifyContent: 'center',
+          alignItems: 'center',
+          paddingHorizontal: 24,
+          paddingVertical: 32,
+          marginHorizontal: 16,
+          borderRadius: 16,
+          borderWidth: 1,
+          backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(255, 255, 255, 0.8)',
+          borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+          height: IMAGE_HEIGHT + 60,
+        }}
       >
-        <View className="items-center">
-          <View className={`w-16 h-16 rounded-full mb-4 items-center justify-center ${isDark ? "bg-dark-border/30" : "bg-light-border/30"
-            }`}>
-            <View className={`w-8 h-8 rounded-lg ${isDark ? "bg-dark-border/50" : "bg-light-border/50"
-              }`} />
+        <View style={{ alignItems: 'center' }}>
+          <View style={{
+            width: 64,
+            height: 64,
+            borderRadius: 32,
+            marginBottom: 16,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+          }}>
+            <View style={{
+              width: 32,
+              height: 32,
+              borderRadius: 8,
+              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)',
+            }} />
           </View>
-          <Text className={`text-lg font-semibold mb-2 ${isDark ? "text-dark-textSecondary" : "text-light-secondaryText"
-            }`}>
+          <Text style={{
+            fontSize: 18,
+            fontWeight: '600',
+            marginBottom: 8,
+            color: isDark ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.7)',
+          }}>
             No carousel content
           </Text>
-          <Text className={`text-center ${isDark ? "text-dark-textSecondary/70" : "text-light-secondaryText/70"
-            }`}>
+          <Text style={{
+            textAlign: 'center',
+            color: isDark ? 'rgba(255, 255, 255, 0.5)' : 'rgba(0, 0, 0, 0.5)',
+          }}>
             No featured products available for display
           </Text>
         </View>
@@ -193,8 +240,14 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
 
   return (
     <Animated.View
-      className="w-full my-6"
-      style={[{ height: IMAGE_HEIGHT + 50 }, carouselAnimatedStyle]}
+      style={[
+        {
+          width: '100%',
+          marginVertical: 24,
+          height: IMAGE_HEIGHT + 50,
+        },
+        carouselAnimatedStyle
+      ]}
     >
       <Animated.FlatList
         ref={flatListRef}
@@ -232,28 +285,32 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
 
       {/* Enhanced Pagination Dots */}
       <BlurView
-        className={clsx(
-          "absolute bottom-4 self-center px-4 py-3 rounded-2xl overflow-hidden",
-          isDark ? "bg-dark-card/50" : "bg-white/95"
-        )}
-        intensity={isDark ? 50 : 95}
-        tint={isDark ? "dark" : "light"}
         style={{
+          position: 'absolute',
+          bottom: 16,
+          alignSelf: 'center',
+          paddingHorizontal: 12,
+          paddingVertical: 8,
+          borderRadius: 12,
+          overflow: 'hidden',
+          backgroundColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(255, 255, 255, 0.95)',
           shadowColor: isDark ? 'rgba(0, 0, 0, 0.5)' : 'rgba(0, 0, 0, 0.12)',
-          shadowOffset: { width: 0, height: 3 },
+          shadowOffset: { width: 0, height: 2 },
           shadowOpacity: 1,
-          shadowRadius: 10,
-          elevation: 10,
+          shadowRadius: 6,
+          elevation: 6,
           borderWidth: isDark ? 1 : 0.5,
           borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)',
         }}
+        intensity={isDark ? 50 : 95}
+        tint={isDark ? "dark" : "light"}
       >
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ paddingHorizontal: 4 }}
         >
-          <View className="flex-row items-center">
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             {carouselImages.map((_, index) => (
               <PaginationDot
                 key={index}
@@ -298,24 +355,28 @@ const PaginationDot: React.FC<{
         onPress={onPress}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
-        className="mx-1.5 p-2"
-        style={{ opacity: 1 }}
+        style={{
+          marginHorizontal: 3,
+          padding: 6,
+          opacity: 1,
+        }}
       >
         <Animated.View
-          className={`rounded-full transition-all duration-300 ${isActive ? "w-8 h-2.5" : "w-2.5 h-2.5"
-            }`}
           style={[
             {
+              borderRadius: 6,
+              width: isActive ? 20 : 6,
+              height: 6,
               backgroundColor: isActive
                 ? Colors.primary
                 : isDark
-                  ? 'rgba(148, 163, 184, 0.5)' // Better visibility in dark mode
-                  : 'rgba(107, 114, 128, 0.4)', // Better visibility in light mode
+                  ? 'rgba(148, 163, 184, 0.5)'
+                  : 'rgba(107, 114, 128, 0.4)',
               shadowColor: isActive ? Colors.primary : 'transparent',
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: isActive ? 0.4 : 0,
-              shadowRadius: 4,
-              elevation: isActive ? 3 : 0,
+              shadowOffset: { width: 0, height: 1 },
+              shadowOpacity: isActive ? 0.3 : 0,
+              shadowRadius: 2,
+              elevation: isActive ? 2 : 0,
             },
           ]}
         />
@@ -379,25 +440,30 @@ const CarouselItem = ({
 
   return (
     <Animated.View
-      className={clsx(
-        "w-[300px] h-[180px] rounded-3xl overflow-hidden justify-center items-center",
-        isDark
-          ? "bg-dark-card/30 border border-dark-border/50"
-          : "bg-white/40 border border-light-border/30"
-      )}
       style={[
-        { width: IMAGE_WIDTH, height: IMAGE_HEIGHT },
+        {
+          width: IMAGE_WIDTH,
+          height: IMAGE_HEIGHT,
+          borderRadius: 24,
+          overflow: 'hidden',
+          justifyContent: 'center',
+          alignItems: 'center',
+          backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(255, 255, 255, 0.4)',
+          borderWidth: 1,
+          borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+        },
         animatedStyle,
         getCarouselStyles(),
       ]}
     >
       <Image
         source={{ uri: item }}
-        className="w-full h-full"
-        resizeMode="cover"
         style={{
+          width: '100%',
+          height: '100%',
           borderRadius: 24,
         }}
+        resizeMode="cover"
       />
 
       {/* Enhanced gradient overlays */}
@@ -408,8 +474,14 @@ const CarouselItem = ({
           "rgba(0,0,0,0.4)",
           "rgba(0,0,0,0.8)"
         ]}
-        className="absolute bottom-0 w-full h-3/5"
-        style={{ borderBottomLeftRadius: 24, borderBottomRightRadius: 24 }}
+        style={{
+          position: 'absolute',
+          bottom: 0,
+          width: '100%',
+          height: '60%',
+          borderBottomLeftRadius: 24,
+          borderBottomRightRadius: 24,
+        }}
       />
 
       {/* Top highlight gradient */}
@@ -418,15 +490,27 @@ const CarouselItem = ({
           isDark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.15)",
           "transparent"
         ]}
-        className="absolute top-0 w-full h-1/4"
-        style={{ borderTopLeftRadius: 24, borderTopRightRadius: 24 }}
+        style={{
+          position: 'absolute',
+          top: 0,
+          width: '100%',
+          height: '25%',
+          borderTopLeftRadius: 24,
+          borderTopRightRadius: 24,
+        }}
       />
 
       {/* Subtle inner border */}
       <View
-        className="absolute inset-0 rounded-3xl border border-white/10"
         style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
           borderRadius: 24,
+          borderWidth: 1,
+          borderColor: 'rgba(255, 255, 255, 0.1)',
           pointerEvents: 'none',
         }}
       />
