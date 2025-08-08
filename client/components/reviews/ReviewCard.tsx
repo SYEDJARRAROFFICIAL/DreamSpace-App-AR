@@ -1,403 +1,629 @@
-import React, { useState } from 'react';
-import {
-    View,
-    Text,
-    TouchableOpacity,
-    Image,
-    Modal,
-    TextInput,
-    Alert,
-    ScrollView,
-    Dimensions,
-} from 'react-native';
-import { Star, ThumbsUp, ThumbsDown, Edit, Trash2, Camera, X } from 'lucide-react-native';
-import { useTheme } from '../../context/ThemeContext';
-import Colors from '../../constants/Colors';
-import { Review } from '../../types';
-import ReviewService from '../../api/reviews';
-import Button from '../ui/Button';
+import React from "react";
+import { View, Text, TouchableOpacity, Platform } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import type { Order } from "../../types/Order";
+import { useTheme } from "@/context/ThemeContext";
+import Colors from "@/constants/Colors";
+import { createPlatformShadow } from "@/utils/platformStyles";
 
-const { width } = Dimensions.get('window');
-
-interface ReviewCardProps {
-    review: Review;
-    onReviewUpdate?: () => void;
-    canEdit?: boolean;
-    showProduct?: boolean;
-}
-
-const ReviewCard: React.FC<ReviewCardProps> = ({
-    review,
-    onReviewUpdate,
-    canEdit = false,
-    showProduct = false,
-}) => {
-    const { isDark } = useTheme();
-    const [isEditModalVisible, setIsEditModalVisible] = useState(false);
-    const [editForm, setEditForm] = useState({
-        rating: review.rating,
-        title: review.title,
-        comment: review.comment,
-    });
-    const [isSubmitting, setIsSubmitting] = useState(false);
-
-    const formatDate = (dateString: string) => {
-        return new Date(dateString).toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-        });
-    };
-
-    const handleVoteHelpful = async (helpful: boolean) => {
-        try {
-            await ReviewService.voteReviewHelpful(review._id, helpful);
-            onReviewUpdate?.();
-        } catch (error) {
-            Alert.alert('Error', 'Failed to vote on review');
-        }
-    };
-
-    const handleEdit = async () => {
-        if (!editForm.title.trim() || !editForm.comment.trim()) {
-            Alert.alert('Error', 'Please fill in all fields');
-            return;
-        }
-
-        setIsSubmitting(true);
-        try {
-            await ReviewService.updateReview(review._id, editForm);
-            setIsEditModalVisible(false);
-            onReviewUpdate?.();
-            Alert.alert('Success', 'Review updated successfully');
-        } catch (error) {
-            Alert.alert('Error', 'Failed to update review');
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
-
-    const handleDelete = () => {
-        Alert.alert(
-            'Delete Review',
-            'Are you sure you want to delete this review?',
-            [
-                { text: 'Cancel', style: 'cancel' },
-                {
-                    text: 'Delete',
-                    style: 'destructive',
-                    onPress: async () => {
-                        try {
-                            await ReviewService.deleteReview(review._id);
-                            onReviewUpdate?.();
-                            Alert.alert('Success', 'Review deleted successfully');
-                        } catch (error) {
-                            Alert.alert('Error', 'Failed to delete review');
-                        }
-                    },
-                },
-            ]
-        );
-    };
-
-    const renderStars = (rating: number, size: number = 16) => {
-        return (
-            <View className="flex-row">
-                {[1, 2, 3, 4, 5].map((star) => (
-                    <Star
-                        key={star}
-                        size={size}
-                        color={Colors.common.warning}
-                        fill={star <= rating ? Colors.common.warning : 'none'}
-                        style={{ marginRight: 2 }}
-                    />
-                ))}
-            </View>
-        );
-    };
-
-    return (
-        <>
-            <View
-                className={`p-4 mb-4 rounded-xl border ${isDark
-                    ? 'bg-dark-card border-dark-border'
-                    : 'bg-light-card border-light-border'
-                    }`}
-            >
-                {/* Header */}
-                <View className="flex-row justify-between items-start mb-3">
-                    <View className="flex-1">
-                        <View className="flex-row items-center mb-2">
-                            {review.userId.avatar ? (
-                                <Image
-                                    source={{ uri: review.userId.avatar }}
-                                    className="w-8 h-8 rounded-full mr-3"
-                                />
-                            ) : (
-                                <View
-                                    className={`w-8 h-8 rounded-full mr-3 items-center justify-center ${isDark ? 'bg-dark-border' : 'bg-light-border'
-                                        }`}
-                                >
-                                    <Text
-                                        className={`font-bold ${isDark ? 'text-dark-text' : 'text-light-text'
-                                            }`}
-                                    >
-                                        {review.userId.username.charAt(0).toUpperCase()}
-                                    </Text>
-                                </View>
-                            )}
-                            <View className="flex-1">
-                                <Text
-                                    className={`font-semibold ${isDark ? 'text-dark-text' : 'text-light-text'
-                                        }`}
-                                >
-                                    {review.userId.username}
-                                    {review.isVerified && (
-                                        <Text className="text-green-500 text-xs"> ✓ Verified Purchase</Text>
-                                    )}
-                                </Text>
-                                <Text
-                                    className={`text-xs ${isDark ? 'text-dark-secondary-text' : 'text-light-secondary-text'
-                                        }`}
-                                >
-                                    {formatDate(review.createdAt)}
-                                </Text>
-                            </View>
-                        </View>
-                        {renderStars(review.rating, 18)}
-                    </View>
-
-                    {canEdit && (
-                        <View className="flex-row">
-                            <TouchableOpacity
-                                onPress={() => setIsEditModalVisible(true)}
-                                className="p-2 mr-2"
-                            >
-                                <Edit
-                                    size={16}
-                                    color={isDark ? Colors.dark.secondaryText : Colors.light.secondaryText}
-                                />
-                            </TouchableOpacity>
-                            <TouchableOpacity onPress={handleDelete} className="p-2">
-                                <Trash2
-                                    size={16}
-                                    color={Colors.common.error}
-                                />
-                            </TouchableOpacity>
-                        </View>
-                    )}
-                </View>
-
-                {/* Review Content */}
-                <Text
-                    className={`font-bold text-lg mb-2 ${isDark ? 'text-dark-text' : 'text-light-text'
-                        }`}
-                >
-                    {review.title}
-                </Text>
-                <Text
-                    className={`mb-3 leading-5 ${isDark ? 'text-dark-secondary-text' : 'text-light-secondary-text'
-                        }`}
-                >
-                    {review.comment}
-                </Text>
-
-                {/* Review Images */}
-                {review.images && review.images.length > 0 && (
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-3">
-                        {review.images.map((image, index) => (
-                            <Image
-                                key={index}
-                                source={{ uri: image.url }}
-                                className="w-20 h-20 rounded-lg mr-2"
-                                resizeMode="cover"
-                            />
-                        ))}
-                    </ScrollView>
-                )}
-
-                {/* Helpful Votes */}
-                <View className="flex-row items-center justify-between">
-                    <View className="flex-row items-center">
-                        <TouchableOpacity
-                            onPress={() => handleVoteHelpful(true)}
-                            className="flex-row items-center mr-4 p-2 rounded-lg"
-                            style={{
-                                backgroundColor: isDark
-                                    ? 'rgba(255,255,255,0.1)'
-                                    : 'rgba(0,0,0,0.05)',
-                            }}
-                        >
-                            <ThumbsUp
-                                size={14}
-                                color={isDark ? Colors.dark.text : Colors.light.text}
-                            />
-                            <Text
-                                className={`ml-1 text-xs ${isDark ? 'text-dark-text' : 'text-light-text'
-                                    }`}
-                            >
-                                {review.helpfulVotes}
-                            </Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            onPress={() => handleVoteHelpful(false)}
-                            className="flex-row items-center p-2 rounded-lg"
-                            style={{
-                                backgroundColor: isDark
-                                    ? 'rgba(255,255,255,0.1)'
-                                    : 'rgba(0,0,0,0.05)',
-                            }}
-                        >
-                            <ThumbsDown
-                                size={14}
-                                color={isDark ? Colors.dark.text : Colors.light.text}
-                            />
-                        </TouchableOpacity>
-                    </View>
-
-                    {review.totalVotes > 0 && (
-                        <Text
-                            className={`text-xs ${isDark ? 'text-dark-secondary-text' : 'text-light-secondary-text'
-                                }`}
-                        >
-                            {Math.round((review.helpfulVotes / review.totalVotes) * 100)}% found helpful
-                        </Text>
-                    )}
-                </View>
-
-                {/* Admin Response */}
-                {review.response && (
-                    <View
-                        className={`mt-3 p-3 rounded-lg border-l-4 ${isDark
-                            ? 'bg-dark-inputBackground border-blue-500'
-                            : 'bg-blue-50 border-blue-500'
-                            }`}
-                    >
-                        <Text
-                            className={`font-semibold mb-1 ${isDark ? 'text-dark-text' : 'text-light-text'
-                                }`}
-                        >
-                            Response from Seller
-                        </Text>
-                        <Text
-                            className={`${isDark ? 'text-dark-secondary-text' : 'text-light-secondary-text'
-                                }`}
-                        >
-                            {review.response.message}
-                        </Text>
-                    </View>
-                )}
-            </View>
-
-            {/* Edit Modal */}
-            <Modal
-                visible={isEditModalVisible}
-                animationType="slide"
-                transparent={true}
-                onRequestClose={() => setIsEditModalVisible(false)}
-            >
-                <View className="flex-1 justify-end">
-                    <View
-                        className={`p-6 rounded-t-3xl ${isDark ? 'bg-dark-background' : 'bg-light-background'
-                            }`}
-                        style={{ maxHeight: '80%' }}
-                    >
-                        <View className="flex-row justify-between items-center mb-6">
-                            <Text
-                                className={`text-xl font-bold ${isDark ? 'text-dark-text' : 'text-light-text'
-                                    }`}
-                            >
-                                Edit Review
-                            </Text>
-                            <TouchableOpacity onPress={() => setIsEditModalVisible(false)}>
-                                <X
-                                    size={24}
-                                    color={isDark ? Colors.dark.text : Colors.light.text}
-                                />
-                            </TouchableOpacity>
-                        </View>
-
-                        <ScrollView showsVerticalScrollIndicator={false}>
-                            {/* Rating */}
-                            <Text
-                                className={`font-semibold mb-3 ${isDark ? 'text-dark-text' : 'text-light-text'
-                                    }`}
-                            >
-                                Rating
-                            </Text>
-                            <View className="flex-row mb-6">
-                                {[1, 2, 3, 4, 5].map((star) => (
-                                    <TouchableOpacity
-                                        key={star}
-                                        onPress={() => setEditForm({ ...editForm, rating: star })}
-                                        className="mr-2"
-                                    >
-                                        <Star
-                                            size={32}
-                                            color={Colors.common.warning}
-                                            fill={star <= editForm.rating ? Colors.common.warning : 'none'}
-                                        />
-                                    </TouchableOpacity>
-                                ))}
-                            </View>
-
-                            {/* Title */}
-                            <Text
-                                className={`font-semibold mb-3 ${isDark ? 'text-dark-text' : 'text-light-text'
-                                    }`}
-                            >
-                                Title
-                            </Text>
-                            <TextInput
-                                value={editForm.title}
-                                onChangeText={(text) => setEditForm({ ...editForm, title: text })}
-                                placeholder="Review title"
-                                placeholderTextColor={
-                                    isDark ? Colors.dark.secondaryText : Colors.light.secondaryText
-                                }
-                                className={`p-4 rounded-xl mb-4 border ${isDark
-                                    ? 'bg-dark-inputBackground border-dark-border text-dark-text'
-                                    : 'bg-light-inputBackground border-light-border text-light-text'
-                                    }`}
-                                maxLength={100}
-                            />
-
-                            {/* Comment */}
-                            <Text
-                                className={`font-semibold mb-3 ${isDark ? 'text-dark-text' : 'text-light-text'
-                                    }`}
-                            >
-                                Comment
-                            </Text>
-                            <TextInput
-                                value={editForm.comment}
-                                onChangeText={(text) => setEditForm({ ...editForm, comment: text })}
-                                placeholder="Write your review"
-                                placeholderTextColor={
-                                    isDark ? Colors.dark.secondaryText : Colors.light.secondaryText
-                                }
-                                className={`p-4 rounded-xl mb-6 border ${isDark
-                                    ? 'bg-dark-inputBackground border-dark-border text-dark-text'
-                                    : 'bg-light-inputBackground border-light-border text-light-text'
-                                    }`}
-                                multiline
-                                numberOfLines={4}
-                                textAlignVertical="top"
-                                maxLength={1000}
-                            />
-
-                            <Button
-                                title="Update Review"
-                                onPress={handleEdit}
-                                disabled={isSubmitting}
-                                className="mb-4"
-                            />
-                        </ScrollView>
-                    </View>
-                </View>
-            </Modal>
-        </>
-    );
+type Props = {
+  order: Order;
+  handleViewDetails: () => void;
 };
 
-export default ReviewCard;
+export default function OrderCard({ order, handleViewDetails }: Props) {
+  const { isDark } = useTheme();
+  const theme = isDark ? Colors.dark : Colors.light;
+  const status = order.deliveryStatus.toLowerCase();
+  
+  // Enhanced status configuration with theme-specific colors
+  type StatusType = 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'default';
+  
+  const statusConfig = {
+    pending: {
+      icon: "time-outline" as const,
+      color: Colors.common.warning,
+      bg: isDark ? Colors.dark.card : Colors.light.card,
+      border: Colors.common.warning
+    },
+    processing: {
+      icon: "sync-outline" as const,
+      color: Colors.common.info,
+      bg: isDark ? Colors.dark.card : Colors.light.card,
+      border: Colors.common.info
+    },
+    shipped: {
+      icon: "boat-outline" as const,
+      color: Colors.common.info,
+      bg: isDark ? Colors.dark.card : Colors.light.card,
+      border: Colors.common.info
+    },
+    delivered: {
+      icon: "checkmark-done" as const,
+      color: Colors.common.success,
+      bg: isDark ? Colors.dark.card : Colors.light.card,
+      border: Colors.common.success
+    },
+    cancelled: {
+      icon: "close-circle" as const,
+      color: Colors.common.error,
+      bg: isDark ? Colors.dark.card : Colors.light.card,
+      border: Colors.common.error
+    },
+    default: {
+      icon: "help-circle" as const,
+      color: theme.secondaryText,
+      bg: isDark ? Colors.dark.card : Colors.light.card,
+      border: theme.border
+    }
+  };
+
+  const statusData = statusConfig[status as StatusType] || statusConfig.default;
+  const formattedDate = new Date(order.createdAt).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric"
+  });
+
+  return (
+    <View className={`
+      rounded-2xl mb-5 p-5 
+      ${isDark 
+        ? "bg-dark-card" 
+        : "bg-light-card"}
+      border ${isDark ? "border-dark-border" : "border-light-border"}
+    `}
+    style={{
+      ...createPlatformShadow({
+        shadowColor: isDark ? "#000" : "#888",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: isDark ? 0.3 : 0.2,
+        shadowRadius: 4,
+        elevation: 3,
+      }),
+    }}
+  >
+      {/* Header */}
+      <View className="flex-row justify-between items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
+        <View className="flex-row items-center">
+          <Ionicons 
+            name="receipt-outline" 
+            size={18} 
+            color={theme.secondaryText} 
+          />
+          <Text 
+            className="font-bold text-base ml-2"
+            style={{ color: theme.text }}
+          >
+            Order #{order._id.slice(-6).toUpperCase()}
+          </Text>
+        </View>
+        <Text 
+          className="text-sm"
+          style={{ color: theme.secondaryText }}
+        >
+          {formattedDate}
+        </Text>
+      </View>
+
+      {/* Status Badge with improved styling */}
+      <View 
+        className="flex-row items-center self-start px-3 py-1.5 rounded-full mb-5"
+        style={{ 
+          backgroundColor: statusData.bg,
+          borderWidth: 1,
+          borderColor: statusData.border
+        }}
+      >
+        <Ionicons 
+          name={statusData.icon} 
+          size={16} 
+          color={statusData.color} 
+        />
+        <Text 
+          className="font-semibold text-sm ml-2 capitalize"
+          style={{ color: statusData.color }}
+        >
+          {order.deliveryStatus}
+        </Text>
+      </View>
+
+      {/* Enhanced Order Summary */}
+      <View 
+        className="flex-row justify-between items-center rounded-xl p-3 mb-5"
+        style={{ backgroundColor: isDark ? Colors.dark.inputBackground : Colors.light.inputBackground }}
+      >
+        <View className="flex-row items-center">
+          <Ionicons 
+            name="cart-outline" 
+            size={16} 
+            color={theme.secondaryText} 
+          />
+          <Text 
+            className="ml-2"
+            style={{ color: theme.text }}
+          >
+            {order.items.length} {order.items.length === 1 ? "item" : "items"}
+          </Text>
+        </View>
+        
+        <View className="h-4 w-px bg-gray-300 dark:bg-gray-600 mx-3" />
+        
+        <View className="flex-row items-center">
+          <Ionicons 
+            name="cash-outline" 
+            size={16} 
+            color={theme.secondaryText} 
+          />
+          <Text 
+            className="ml-2 font-bold"
+            style={{ color: theme.text }}
+          >
+            Rs {order.total.toFixed(2)}
+          </Text>
+        </View>
+      </View>
+
+      {/* Items Preview with improved visual hierarchy */}
+      <View className="mb-4">
+        <Text 
+          className="font-medium mb-2"
+          style={{ color: theme.secondaryText }}
+        >
+          Items:
+        </Text>
+        {order.items.slice(0, 3).map((item, index) => (
+          <View key={index} className="flex-row items-center mb-2">
+            <View 
+              className="w-2 h-2 rounded-full mr-2" 
+              style={{ backgroundColor: Colors.primaryLight }}
+            />
+            <Text 
+              className="flex-1"
+              style={{ color: theme.text }}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
+              {item.name}
+            </Text>
+            <Text 
+              className="ml-2"
+              style={{ color: theme.secondaryText }}
+            >
+              ×{item.quantity}
+            </Text>
+          </View>
+        ))}
+        {order.items.length > 3 && (
+          <Text 
+            className="text-sm mt-1"
+            style={{ color: theme.secondaryText }}
+          >
+            +{order.items.length - 3} more items
+          </Text>
+        )}
+      </View>
+
+      {/* Enhanced Action Button */}
+      <TouchableOpacity
+        className={`
+          mt-2 py-3 rounded-xl flex-row 
+          items-center justify-center space-x-2
+        `}
+        style={{
+          backgroundColor: Colors.primary,
+          ...createPlatformShadow({
+            shadowColor: "#000",
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.15,
+            shadowRadius: 4,
+            elevation: 3,
+          }),
+        }}
+        onPress={handleViewDetails}
+        activeOpacity={0.85}
+      >
+        <Text className="text-common-white font-semibold text-base">
+          View Details
+        </Text>
+        <Ionicons 
+          name="arrow-forward" 
+          size={18} 
+          color={Colors.common.white} 
+        />
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+// import React from "react";
+// import { View, Text, TouchableOpacity } from "react-native";
+// import { Ionicons } from "@expo/vector-icons";
+// import type { Order } from "../../types/Order";
+// import Colors from "@/constants/Colors";
+
+// type Props = {
+//   order: Order;
+//   handleViewDetails: () => void;
+// };
+
+// export default function OrderCard({ order, handleViewDetails }: Props) {
+//   return (
+//     <View style={{
+//       backgroundColor: "#fff",
+//       borderRadius: 12,
+//       marginBottom: 16,
+//       padding: 16,
+//       elevation: 2,
+//     }}>
+//       <Text style={{ fontWeight: "bold" }}>Order #{order._id.slice(-6)}</Text>
+//       <Text>Status: {order.deliveryStatus}</Text>
+//       <Text>Total: Rs {order.total.toFixed(2)}</Text>
+//       <TouchableOpacity
+//         style={{ marginTop: 10,  backgroundColor: Colors.primary,padding: 10, borderRadius: 8 }}
+//         onPress={handleViewDetails}
+//       >
+//         <Text style={{ textAlign: "center" }}>View Details</Text>
+//       </TouchableOpacity>
+//     </View>
+//   );
+// }
+// // // import React from "react";
+// // // import { View, Text, TouchableOpacity } from "react-native";
+// // // import { Ionicons } from "@expo/vector-icons";
+
+// // // type OrderItem = {
+// // //   productId: string;
+// // //   name: string;
+// // //   quantity: number;
+// // // };
+
+// // // type Order = {
+// // //   _id: string;
+// // //   deliveryStatus: "Pending" | "Processing" | "Shipped" | "Delivered" | "Cancelled";
+// // //   paymentStatus: "Pending" | "Paid" | "Failed";
+// // //   total: number;
+// // //   createdAt: string;
+// // //   items: OrderItem[];
+// // // };
+
+// // // type Props = {
+// // //   order: Order;
+// // //   onViewDetails: () => void;
+// // // };
+
+// // // const statusConfig = {
+// // //   Pending: { color: "#8b5cf6", bg: "#f3e8ff" }, // purple
+// // //   Processing: { color: "#3b82f6", bg: "#dbeafe" }, // blue
+// // //   Shipped: { color: "#f59e0b", bg: "#fef3c7" }, // amber
+// // //   Delivered: { color: "#10b981", bg: "#d1fae5" }, // emerald
+// // //   Cancelled: { color: "#ef4444", bg: "#fee2e2" }, // red
+// // //   Paid: { color: "#10b981", bg: "#d1fae5" }, // emerald
+// // //   Failed: { color: "#ef4444", bg: "#fee2e2" }, // red
+// // // };
+
+// // // export default function OrderCard({ order, onViewDetails }: Props) {
+// // //   return (
+// // //     <View style={{
+// // //       backgroundColor: "#ffffff",
+// // //       borderRadius: 12,
+// // //       marginBottom: 16,
+// // //       padding: 16,
+// // //       shadowColor: "#000",
+// // //       shadowOpacity: 0.05,
+// // //       shadowRadius: 8,
+// // //       elevation: 2,
+// // //     }}>
+// // //       {/* Header with order number and status */}
+// // //       <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 12 }}>
+// // //         <Text style={{ fontSize: 16, fontWeight: "600", color: "#1f2937" }}>
+// // //           Order #{order._id.slice(-6)}
+// // //         </Text>
+        
+// // //         <View style={{ flexDirection: "row", gap: 8 }}>
+// // //           <View style={{
+// // //             backgroundColor: statusConfig[order.paymentStatus].bg,
+// // //             paddingHorizontal: 8,
+// // //             paddingVertical: 4,
+// // //             borderRadius: 12,
+// // //           }}>
+// // //             <Text style={{
+// // //               fontSize: 12,
+// // //               fontWeight: "500",
+// // //               color: statusConfig[order.paymentStatus].color
+// // //             }}>
+// // //               {order.paymentStatus}
+// // //             </Text>
+// // //           </View>
+// // //           <View style={{
+// // //             backgroundColor: statusConfig[order.deliveryStatus].bg,
+// // //             paddingHorizontal: 8,
+// // //             paddingVertical: 4,
+// // //             borderRadius: 12,
+// // //           }}>
+// // //             <Text style={{
+// // //               fontSize: 12,
+// // //               fontWeight: "500",
+// // //               color: statusConfig[order.deliveryStatus].color
+// // //             }}>
+// // //               {order.deliveryStatus}
+// // //             </Text>
+// // //           </View>
+// // //         </View>
+// // //       </View>
+
+// // //       {/* Order date */}
+// // //       <Text style={{
+// // //         fontSize: 13,
+// // //         color: "#6b7280",
+// // //         marginBottom: 12
+// // //       }}>
+// // //         {new Date(order.createdAt).toLocaleDateString("en-US", {
+// // //           month: "short",
+// // //           day: "numeric",
+// // //           year: "numeric",
+// // //         })}
+// // //       </Text>
+
+// // //       {/* Order items preview */}
+// // //       <View style={{ marginBottom: 12 }}>
+// // //         {order.items.slice(0, 2).map((item) => (
+// // //           <Text
+// // //             key={item.productId}
+// // //             style={{
+// // //               fontSize: 14,
+// // //               color: "#374151",
+// // //               marginBottom: 4
+// // //             }}
+// // //           >
+// // //             {item.name} × {item.quantity}
+// // //           </Text>
+// // //         ))}
+// // //         {order.items.length > 2 && (
+// // //           <Text style={{ fontSize: 13, color: "#9ca3af" }}>
+// // //             +{order.items.length - 2} more items
+// // //           </Text>
+// // //         )}
+// // //       </View>
+
+// // //       {/* Footer with total and details */}
+// // //       <View style={{
+// // //         flexDirection: "row",
+// // //         justifyContent: "space-between",
+// // //         alignItems: "center",
+// // //         borderTopWidth: 1,
+// // //         borderTopColor: "#f3f4f6",
+// // //         paddingTop: 12
+// // //       }}>
+// // //         <Text style={{ fontSize: 16, fontWeight: "600", color: "#1f2937" }}>
+// // //           Rs {order.total.toFixed(2)}
+// // //         </Text>
+// // //         <TouchableOpacity
+// // //           style={{ flexDirection: "row", alignItems: "center" }}
+// // //           onPress={onViewDetails}
+// // //         >
+// // //           <Text style={{
+// // //             fontSize: 14,
+// // //             color: "#4f46e5",
+// // //             marginRight: 4,
+// // //             fontWeight: "500"
+// // //           }}>
+// // //             Details
+// // //           </Text>
+// // //           <Ionicons name="chevron-forward" size={16} color="#4f46e5" />
+// // //         </TouchableOpacity>
+// // //       </View>
+// // //     </View>
+// // //   );
+// // // }
+
+
+
+// // import React from "react";
+// // import { View, Text, TouchableOpacity } from "react-native";
+// // import { Ionicons } from "@expo/vector-icons";
+
+// // type OrderItem = {
+// //   productId: string;
+// //   name: string;
+// //   quantity: number;
+// // };
+
+// // type Order = {
+// //   _id: string;
+// //   deliveryStatus: "Pending" | "Processing" | "Shipped" | "Delivered" | "Cancelled";
+// //   paymentStatus: "Pending" | "Paid" | "Failed";
+// //   total: number;
+// //   createdAt: string;
+// //   items: OrderItem[];
+// // };
+
+// // type Props = {
+// //   order: Order;
+// //   onViewDetails: () => void;
+// // };
+
+// // const statusConfig = {
+// //   Pending: { color: "#8b5cf6", bg: "#f3e8ff" },
+// //   Processing: { color: "#3b82f6", bg: "#dbeafe" },
+// //   Shipped: { color: "#f59e0b", bg: "#fef3c7" },
+// //   Delivered: { color: "#10b981", bg: "#d1fae5" },
+// //   Cancelled: { color: "#ef4444", bg: "#fee2e2" },
+// //   Paid: { color: "#10b981", bg: "#d1fae5" },
+// //   Failed: { color: "#ef4444", bg: "#fee2e2" },
+// // };
+
+// // export default function OrderCard({ order, onViewDetails }: Props) {
+// //   return (
+// //     <View style={{
+// //       backgroundColor: "#ffffff",
+// //       borderRadius: 12,
+// //       marginBottom: 16,
+// //       padding: 16,
+// //       shadowColor: "#000",
+// //       shadowOpacity: 0.05,
+// //       shadowRadius: 8,
+// //       elevation: 2,
+// //     }}>
+// //       {/* ...existing code... */}
+// //       <View style={{
+// //         flexDirection: "row",
+// //         justifyContent: "space-between",
+// //         alignItems: "center",
+// //         borderTopWidth: 1,
+// //         borderTopColor: "#f3f4f6",
+// //         paddingTop: 12
+// //       }}>
+// //         <Text style={{ fontSize: 16, fontWeight: "600", color: "#1f2937" }}>
+// //           Rs {order.total.toFixed(2)}
+// //         </Text>
+// //         <TouchableOpacity
+// //           style={{ flexDirection: "row", alignItems: "center" }}
+// //           onPress={onViewDetails}
+// //         >
+// //           <Text style={{
+// //             fontSize: 14,
+// //             color: "#4f46e5",
+// //             marginRight: 4,
+// //             fontWeight: "500"
+// //           }}>
+// //             Details
+// //           </Text>
+// //           <Ionicons name="chevron-forward" size={16} color="#4f46e5" />
+// //         </TouchableOpacity>
+// //       </View>
+// //     </View>
+// //   );
+// // }
+
+
+// import React from "react";
+// import { View, Text, TouchableOpacity } from "react-native";
+// import { Ionicons } from "@expo/vector-icons";
+// import type { Order } from "../../types/Order"; // <-- Use shared type
+
+// type Props = {
+//   order: Order;
+//   onViewDetails: () => void;
+// };
+
+// const statusConfig = {
+//   Pending: { color: "#8b5cf6", bg: "#f3e8ff" },
+//   Processing: { color: "#3b82f6", bg: "#dbeafe" },
+//   Shipped: { color: "#f59e0b", bg: "#fef3c7" },
+//   Delivered: { color: "#10b981", bg: "#d1fae5" },
+//   Cancelled: { color: "#ef4444", bg: "#fee2e2" },
+//   Paid: { color: "#10b981", bg: "#d1fae5" },
+//   Failed: { color: "#ef4444", bg: "#fee2e2" },
+// };
+
+// export default function OrderCard({ order, onViewDetails }: Props) {
+//   return (
+//     <View style={{
+//       backgroundColor: "#ffffff",
+//       borderRadius: 12,
+//       marginBottom: 16,
+//       padding: 16,
+//       shadowColor: "#000",
+//       shadowOpacity: 0.05,
+//       shadowRadius: 8,
+//       elevation: 2,
+//     }}>
+//       {/* Header with order number and status */}
+//       <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 12 }}>
+//         <Text style={{ fontSize: 16, fontWeight: "600", color: "#1f2937" }}>
+//           Order #{order._id.slice(-6)}
+//         </Text>
+//         <View style={{ flexDirection: "row", gap: 8 }}>
+//           <View style={{
+//             backgroundColor: statusConfig[order.paymentStatus].bg,
+//             paddingHorizontal: 8,
+//             paddingVertical: 4,
+//             borderRadius: 12,
+//           }}>
+//             <Text style={{
+//               fontSize: 12,
+//               fontWeight: "500",
+//               color: statusConfig[order.paymentStatus].color
+//             }}>
+//               {order.paymentStatus}
+//             </Text>
+//           </View>
+//           <View style={{
+//             backgroundColor: statusConfig[order.deliveryStatus].bg,
+//             paddingHorizontal: 8,
+//             paddingVertical: 4,
+//             borderRadius: 12,
+//           }}>
+//             <Text style={{
+//               fontSize: 12,
+//               fontWeight: "500",
+//               color: statusConfig[order.deliveryStatus].color
+//             }}>
+//               {order.deliveryStatus}
+//             </Text>
+//           </View>
+//         </View>
+//       </View>
+//       {/* Order date */}
+//       <Text style={{
+//         fontSize: 13,
+//         color: "#6b7280",
+//         marginBottom: 12
+//       }}>
+//         {new Date(order.createdAt).toLocaleDateString("en-US", {
+//           month: "short",
+//           day: "numeric",
+//           year: "numeric",
+//         })}
+//       </Text>
+//       {/* Order items preview */}
+//       <View style={{ marginBottom: 12 }}>
+//         {order.items.slice(0, 2).map((item) => (
+//           <Text
+//             key={item.productId}
+//             style={{
+//               fontSize: 14,
+//               color: "#374151",
+//               marginBottom: 4
+//             }}
+//           >
+//             {item.name} × {item.quantity}
+//           </Text>
+//         ))}
+//         {order.items.length > 2 && (
+//           <Text style={{ fontSize: 13, color: "#9ca3af" }}>
+//             +{order.items.length - 2} more items
+//           </Text>
+//         )}
+//       </View>
+//       {/* Footer with total and details */}
+//       <View style={{
+//         flexDirection: "row",
+//         justifyContent: "space-between",
+//         alignItems: "center",
+//         borderTopWidth: 1,
+//         borderTopColor: "#f3f4f6",
+//         paddingTop: 12
+//       }}>
+//         <Text style={{ fontSize: 16, fontWeight: "600", color: "#1f2937" }}>
+//           Rs {order.total.toFixed(2)}
+//         </Text>
+//         <TouchableOpacity
+//           style={{ flexDirection: "row", alignItems: "center" }}
+//           onPress={onViewDetails}
+//         >
+//           <Text style={{
+//             fontSize: 14,
+//             color: "#4f46e5",
+//             marginRight: 4,
+//             fontWeight: "500"
+//           }}>
+//             Details
+//           </Text>
+//           <Ionicons name="chevron-forward" size={16} color="#4f46e5" />
+//         </TouchableOpacity>
+//       </View>
+//     </View>
+//   );
+// }

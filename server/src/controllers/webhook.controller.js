@@ -72,6 +72,8 @@ export const stripeWebhook = async (req, res) => {
   }
 
   // Handle payment_intent.succeeded
+  console.log("Handling payment_intent.succeeded event", event);
+
   if (event.type === "payment_intent.succeeded") {
     const paymentIntent = event.data.object;
     try {

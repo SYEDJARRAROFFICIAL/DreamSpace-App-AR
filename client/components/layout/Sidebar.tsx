@@ -9,6 +9,7 @@ import {
   Platform,
   StyleSheet,
   StatusBar,
+  BackHandler,
 } from "react-native";
 import Animated, {
   useSharedValue,
@@ -40,6 +41,12 @@ import clsx from "clsx";
 import { BlurView } from "expo-blur";
 import { router } from "expo-router";
 import ConfirmDialog from "../ui/ConfirmDialog";
+import {
+  createPlatformShadow,
+  getStatusBarHeight,
+  createAndroidBackHandler,
+  getSidebarStyles
+} from "@/utils/platformStyles";
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
 const SIDEBAR_WIDTH = Math.min(screenWidth * 0.8, 300);
@@ -64,28 +71,36 @@ export const Sidebar: React.FC<SidebarProps> = ({
     console.log('Sidebar visibility changed:', isVisible);
     if (isVisible) {
       progress.value = withSpring(1, {
-        mass: 0.7,
-        damping: 20,
-        stiffness: 120,
+        mass: 0.8,
+        damping: 25,
+        stiffness: 180,
       });
       overlayOpacity.value = withSpring(1, {
-        mass: 0.5,
-        damping: 15,
-        stiffness: 100,
+        mass: 0.6,
+        damping: 20,
+        stiffness: 150,
       });
     } else {
       progress.value = withSpring(0, {
-        mass: 0.5,
-        damping: 25,
-        stiffness: 150,
+        mass: 0.6,
+        damping: 30,
+        stiffness: 200,
       });
       overlayOpacity.value = withSpring(0, {
-        mass: 0.3,
-        damping: 20,
-        stiffness: 200,
+        mass: 0.4,
+        damping: 25,
+        stiffness: 250,
       });
     }
   }, [isVisible]);
+
+  // Android back button handler
+  useEffect(() => {
+    if (Platform.OS === 'android' && isVisible) {
+      const backHandler = createAndroidBackHandler(onClose);
+      return () => backHandler?.remove();
+    }
+  }, [isVisible, onClose]);
 
   const sidebarStyle = useAnimatedStyle(() => ({
     transform: [
@@ -166,44 +181,104 @@ export const Sidebar: React.FC<SidebarProps> = ({
             styles.sidebar,
             {
               width: SIDEBAR_WIDTH,
-              backgroundColor: isDark ? Colors.dark.background : Colors.light.background,
+              backgroundColor: isDark ? Colors.admin.sidebar : Colors.light.background,
+              borderRightWidth: isDark ? 0 : 1,
+              borderRightColor: isDark ? 'transparent' : Colors.light.border,
             },
+            getSidebarStyles(isDark),
             sidebarStyle,
           ]}
         >
           {/* Header */}
           <Animated.View
-            entering={FadeIn.delay(50)}
+            entering={FadeIn.delay(100)}
             exiting={FadeOut}
-            style={styles.header}
+            style={[
+              styles.header,
+              {
+                backgroundColor: isDark ? Colors.dark.card + '40' : Colors.light.card + '80',
+                borderBottomWidth: 1,
+                borderBottomColor: isDark ? Colors.dark.border + '30' : Colors.light.border + '40',
+              }
+            ]}
           >
             <View style={styles.logoContainer}>
               <View style={styles.logoWrapper}>
-                <View style={[styles.logoOuter, { backgroundColor: isDark ? Colors.primary + '20' : Colors.primary + '10' }]}>
-                  <View style={[styles.logoMiddle, { backgroundColor: Colors.primary }]}>
-                    <View style={[styles.logoInner, { backgroundColor: Colors.primary }]}>
-                      <Text style={styles.logoText}>D</Text>
+                <View style={[
+                  styles.logoOuter,
+                  {
+                    backgroundColor: isDark ? Colors.primary + '25' : Colors.primary + '15',
+                    shadowColor: Colors.primary,
+                    shadowOffset: { width: 0, height: 2 },
+                    shadowOpacity: 0.2,
+                    shadowRadius: 4,
+                    elevation: 3,
+                  }
+                ]}>
+                  <View style={[
+                    styles.logoMiddle,
+                    {
+                      backgroundColor: Colors.primary,
+                      shadowColor: Colors.primary,
+                      shadowOffset: { width: 0, height: 1 },
+                      shadowOpacity: 0.3,
+                      shadowRadius: 3,
+                      elevation: 2,
+                    }
+                  ]}>
+                    <View style={[styles.logoInner, { backgroundColor: 'rgba(255,255,255,0.2)' }]}>
+                      <Text style={[
+                        styles.logoText,
+                        {
+                          textShadowColor: 'rgba(0, 0, 0, 0.3)',
+                          textShadowOffset: { width: 0, height: 1 },
+                          textShadowRadius: 2,
+                        }
+                      ]}>D</Text>
                     </View>
                   </View>
                 </View>
               </View>
               <View style={styles.brandContainer}>
-                <Text style={[styles.brandText, { color: isDark ? Colors.dark.text : Colors.light.text }]}>
+                <Text style={[
+                  styles.brandText,
+                  {
+                    color: isDark ? Colors.dark.text : Colors.light.text,
+                    textShadowColor: isDark ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.8)',
+                    textShadowOffset: { width: 0, height: 1 },
+                    textShadowRadius: 1,
+                  }
+                ]}>
                   Dream
                 </Text>
-                <Text style={[styles.brandText, { color: Colors.primary }]}>
+                <Text style={[
+                  styles.brandText,
+                  {
+                    color: Colors.primary,
+                    textShadowColor: Colors.primary,
+                    textShadowOffset: { width: 0, height: 0 },
+                    textShadowRadius: 4,
+                  }
+                ]}>
                   Space
                 </Text>
               </View>
             </View>
             <TouchableOpacity
               onPress={handleClose}
-              style={styles.closeButton}
+              style={[
+                styles.closeButton,
+                {
+                  backgroundColor: isDark ? Colors.dark.card + '50' : Colors.light.card + '60',
+                  borderRadius: 8,
+                }
+              ]}
               activeOpacity={0.7}
             >
               <X
-                size={24}
+                size={20}
                 color={isDark ? Colors.dark.text : Colors.light.text}
+                strokeWidth={2.5}
               />
             </TouchableOpacity>
           </Animated.View>
@@ -228,7 +303,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
               />
             ))}
 
-            <View style={[styles.separator, { backgroundColor: isDark ? Colors.dark.border : Colors.light.border }]} />
+            <View style={[
+              styles.separator,
+              {
+                backgroundColor: isDark ? Colors.dark.border + '40' : Colors.light.border + '50',
+                marginVertical: 20,
+                height: 0.5,
+              }
+            ]} />
 
             {[
               { icon: Settings, label: "Settings", screen: "settings" },
@@ -240,11 +322,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 label={item.label}
                 onPress={() => handleNavigate(item.screen)}
                 isDark={isDark}
-                index={index + 5}
+                index={index + 6}
               />
             ))}
 
-            <View style={[styles.separator, { backgroundColor: isDark ? Colors.dark.border : Colors.light.border }]} />
+            <View style={[
+              styles.separator,
+              {
+                backgroundColor: isDark ? Colors.dark.border + '40' : Colors.light.border + '50',
+                marginVertical: 20,
+                height: 0.5,
+              }
+            ]} />
 
             <MenuItem
               IconComponent={LogOut}
@@ -253,24 +342,46 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 setShowLogoutConfirm(true);
               }}
               isDark={isDark}
-              index={7}
+              index={8}
               isDestructive
             />
           </ScrollView>
 
           {/* Footer */}
           <Animated.View
-            entering={FadeIn.delay(200)}
+            entering={FadeIn.delay(300)}
             exiting={FadeOut}
-            style={styles.footer}
+            style={[
+              styles.footer,
+              {
+                backgroundColor: isDark ? Colors.dark.card + '30' : Colors.light.card + '50',
+                borderTopWidth: 1,
+                borderTopColor: isDark ? Colors.dark.border + '30' : Colors.light.border + '40',
+              }
+            ]}
           >
             <Text
               style={[
                 styles.versionText,
-                { color: isDark ? Colors.dark.secondaryText : Colors.light.secondaryText }
+                {
+                  color: isDark ? Colors.dark.secondaryText : Colors.light.secondaryText,
+                  fontWeight: '500',
+                }
               ]}
             >
               Version 1.0.0
+            </Text>
+            <Text
+              style={[
+                styles.versionText,
+                {
+                  color: isDark ? Colors.dark.secondaryText + '80' : Colors.light.secondaryText + '80',
+                  fontSize: 12,
+                  marginTop: 2,
+                }
+              ]}
+            >
+              © 2025 DreamSpace
             </Text>
           </Animated.View>
         </Animated.View>
@@ -313,40 +424,89 @@ const MenuItem: React.FC<MenuItemProps> = ({
   index,
   isDestructive = false,
 }) => {
+  const scale = useSharedValue(1);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  const handlePressIn = () => {
+    scale.value = withSpring(0.95, { damping: 15, stiffness: 300 });
+  };
+
+  const handlePressOut = () => {
+    scale.value = withSpring(1, { damping: 15, stiffness: 300 });
+  };
+
   const iconColor = isDestructive
-    ? Colors.common.error
+    ? Colors.semantic.error.DEFAULT
     : isDark
       ? Colors.dark.text
       : Colors.light.text;
 
   const backgroundColor = isDestructive
     ? isDark
-      ? Colors.common.error + '20'
-      : Colors.common.error + '10'
+      ? Colors.semantic.error.DEFAULT + '15'
+      : Colors.semantic.error.DEFAULT + '08'
     : 'transparent';
 
+  const hoverBackgroundColor = isDestructive
+    ? isDark
+      ? Colors.semantic.error.DEFAULT + '25'
+      : Colors.semantic.error.DEFAULT + '12'
+    : isDark
+      ? Colors.dark.card + '40'
+      : Colors.light.card + '60';
+
   return (
-    <Animated.View entering={FadeIn.delay(100 + index * 30)} exiting={FadeOut}>
+    <Animated.View
+      entering={FadeIn.delay(150 + index * 40)}
+      exiting={FadeOut}
+      style={animatedStyle}
+    >
       <TouchableOpacity
         onPress={onPress}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
         style={[
           styles.menuItem,
-          { backgroundColor },
+          {
+            backgroundColor,
+            borderWidth: isDark ? 0 : 0.5,
+            borderColor: isDark ? 'transparent' : Colors.light.border + '20',
+          },
         ]}
-        activeOpacity={0.7}
+        activeOpacity={0.8}
       >
-        <View style={styles.menuIconContainer}>
-          <IconComponent color={iconColor} size={22} />
+        <View style={[
+          styles.menuIconContainer,
+          {
+            backgroundColor: isDestructive
+              ? isDark
+                ? Colors.semantic.error.DEFAULT + '20'
+                : Colors.semantic.error.DEFAULT + '10'
+              : isDark
+                ? Colors.primary + '20'
+                : Colors.primary + '10',
+            borderRadius: 8,
+          }
+        ]}>
+          <IconComponent
+            color={isDestructive ? Colors.semantic.error.DEFAULT : Colors.primary}
+            size={20}
+            strokeWidth={2.2}
+          />
         </View>
         <Text
           style={[
             styles.menuLabel,
             {
               color: isDestructive
-                ? Colors.common.error
+                ? Colors.semantic.error.DEFAULT
                 : isDark
                   ? Colors.dark.text
                   : Colors.light.text,
+              fontWeight: '600',
             },
           ]}
         >
@@ -361,21 +521,14 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     flexDirection: 'row',
-    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight || 0 : 0,
+    paddingTop: getStatusBarHeight(),
   },
   sidebar: {
     height: '100%',
-    elevation: Platform.OS === 'android' ? 16 : 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 2, height: 0 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
     zIndex: Platform.OS === 'android' ? 1000 : 1000,
-    borderTopRightRadius: Platform.OS === 'android' ? 16 : 0,
-    borderBottomRightRadius: Platform.OS === 'android' ? 16 : 0,
   },
   androidOverlay: {
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
     zIndex: 999,
   },
   header: {
@@ -383,8 +536,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 24,
-    paddingVertical: 16,
-    paddingTop: Platform.OS === 'ios' ? 50 : 16,
+    paddingVertical: 20,
+    paddingTop: Platform.OS === 'ios' ? 60 : 20,
   },
   logoContainer: {
     flexDirection: 'row',
@@ -394,45 +547,41 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   logoOuter: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   logoMiddle: {
-    width: 24,
-    height: 24,
-    borderRadius: 6,
+    width: 28,
+    height: 28,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
   },
   logoInner: {
-    width: 16,
-    height: 16,
-    borderRadius: 4,
+    width: 20,
+    height: 20,
+    borderRadius: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
   logoText: {
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: 14,
+    fontWeight: '900',
     color: 'white',
   },
   brandContainer: {
     flexDirection: 'row',
   },
   brandText: {
-    fontSize: 20,
-    fontWeight: 'bold',
+    fontSize: 22,
+    fontWeight: '800',
+    letterSpacing: 0.5,
   },
   closeButton: {
-    padding: 8,
+    padding: 10,
   },
   menuContainer: {
     flex: 1,
@@ -441,14 +590,14 @@ const styles = StyleSheet.create({
   menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    marginVertical: 2,
-    borderRadius: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 18,
+    marginVertical: 3,
+    borderRadius: 14,
   },
   menuIconContainer: {
-    width: 32,
-    height: 32,
+    width: 36,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -456,16 +605,16 @@ const styles = StyleSheet.create({
     marginLeft: 16,
     fontSize: 16,
     fontWeight: '600',
+    letterSpacing: 0.2,
   },
   separator: {
     height: 1,
-    marginHorizontal: 16,
-    marginVertical: 16,
+    marginHorizontal: 18,
   },
   footer: {
     paddingHorizontal: 24,
-    paddingVertical: 16,
-    paddingBottom: Platform.OS === 'ios' ? 34 : 16,
+    paddingVertical: 20,
+    paddingBottom: Platform.OS === 'ios' ? 40 : 20,
   },
   versionText: {
     fontSize: 14,

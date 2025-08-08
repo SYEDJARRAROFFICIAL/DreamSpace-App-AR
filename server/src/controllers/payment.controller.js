@@ -202,3 +202,117 @@ export const sendSuccessEmailTest = async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 };
+
+// Create COD order directly without payment processing
+export const createCODOrder = async (req, res) => {
+  try {
+    const { userId, shippingData, items } = req.body;
+
+    // 1. Validate and fetch products from DB
+    const productIds = items.map(item => item.productId);
+    const products = await Product.find({ _id: { $in: productIds } });
+
+    if (products.length !== items.length) {
+      return res.status(400).json({ error: "Some products not found." });
+    }
+
+    // 2. Calculate totals securely
+    let subtotal = 0;
+    const orderItems = items.map(item => {
+      const product = products.find(p => p._id.toString() === item.productId);
+      if (!product) throw new Error(`Product not found: ${item.productId}`);
+      const price = product.price;
+      subtotal += price * item.quantity;
+      return {
+        productId: product._id,
+        name: product.name,
+        image: Array.isArray(product.images) ? product.images[0] : product.image,
+        price,
+        quantity: item.quantity,
+      };
+    });
+
+    const tax = Math.round(subtotal * 0.05); // 5% tax
+    const shippingPrice = 2; // Flat shipping
+    const total = subtotal + tax + shippingPrice;
+
+    // 3. Create COD order directly
+    const order = new Order({
+      userId,
+      userEmail: shippingData.email,
+      phone: shippingData.phone,
+      items: orderItems,
+      shippingAddress: {
+        address: shippingData.address,
+        city: shippingData.city,
+        postalCode: shippingData.zipCode,
+        country: "PK",
+      },
+      paymentMethod: "COD",
+      subtotal,
+      tax,
+      shippingPrice,
+      total,
+      paymentStatus: "Pending", // Payment will be collected on delivery
+      deliveryStatus: "Pending",
+    });
+
+    await order.save();
+
+    // 4. Update product stock
+    for (const item of orderItems) {
+      await Product.findByIdAndUpdate(
+        item.productId,
+        { $inc: { stock: -item.quantity, sales: item.quantity } }
+      );
+    }
+
+    // 5. Send confirmation email (optional)
+    try {
+      await sendPaymentSuccessEmail(
+        shippingData.email,
+        shippingData.fullName,
+        order._id.toString(),
+        orderItems,
+        total,
+        "COD",
+        {
+          address: shippingData.address,
+          city: shippingData.city,
+          postalCode: shippingData.zipCode
+        },
+        shippingData.phone,
+        subtotal,
+        tax,
+        shippingPrice
+      );
+    } catch (emailError) {
+      console.error("Failed to send COD confirmation email:", emailError);
+      // Don't fail the order creation if email fails
+    }
+
+    res.status(201).json({
+      success: true,
+      message: "COD order created successfully",
+      orderId: order._id,
+      orderDetails: {
+        id: order._id,
+        paymentMethod: "COD",
+        total,
+        subtotal,
+        tax,
+        shippingPrice,
+        paymentStatus: "Pending",
+        deliveryStatus: "Pending",
+        items: orderItems
+      }
+    });
+
+  } catch (error) {
+    console.error("COD order creation error:", error);
+    res.status(500).json({
+      error: "Failed to create COD order",
+      message: error.message
+    });
+  }
+};

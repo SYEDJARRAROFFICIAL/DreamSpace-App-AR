@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { Mail, ArrowLeft } from "lucide-react-native";
+import { getKeyboardAvoidingProps } from "@/utils/platformStyles";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -137,8 +138,7 @@ export default function ForgotPasswordScreen() {
   return (
     <KeyboardAvoidingView
       className="flex-1 w-[95%] mx-auto"
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
+      {...getKeyboardAvoidingProps()}
     >
       <ScrollView
         className="flex-grow py-6 pb-10"

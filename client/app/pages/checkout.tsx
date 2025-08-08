@@ -17,6 +17,7 @@ import Colors from "../../constants/Colors";
 import Button from "../../components/ui/Button";
 import { useAddressStore } from "@/store/addressStore";
 import { useAuthStore } from "@/store/authStore";
+import { getKeyboardAvoidingProps, createPlatformShadow } from "@/utils/platformStyles";
 
 interface FormData {
   fullName: string;
@@ -246,8 +247,7 @@ export default function CheckoutScreen() {
   return (
     <KeyboardAvoidingView
       className="flex-1"
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
+      {...getKeyboardAvoidingProps()}
     >
       <ScrollView
         className={`flex-1 ${isDark ? "bg-dark-background" : "bg-light-background"

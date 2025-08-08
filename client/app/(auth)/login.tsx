@@ -26,6 +26,7 @@ import Animated, {
 // import Constants from "expo-constants";
 import { useTheme } from "../../context/ThemeContext";
 import Colors from "../../constants/Colors";
+import { getKeyboardAvoidingProps } from "@/utils/platformStyles";
 // import SocialAuthButton from "@/components/ui/SocialAuthButton";
 // import OrDivider from "@/components/ui/OrDivider";
 import { useAuthStore } from "@/store/authStore";
@@ -177,8 +178,7 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView
       className="flex-1 w-[95%] mx-auto"
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
+      {...getKeyboardAvoidingProps()}
     >
       <ScrollView
         className="flex-grow py-6 pb-10 pt-24"

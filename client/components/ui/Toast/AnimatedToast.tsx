@@ -6,6 +6,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   Dimensions,
+  Platform,
 } from "react-native";
 import Animated, {
   useSharedValue,
@@ -20,6 +21,7 @@ import Animated, {
   Extrapolate,
 } from "react-native-reanimated";
 import { CheckCircle, XCircle, AlertCircle, Info } from "react-native-feather";
+import { getToastPosition, createPlatformShadow } from "@/utils/platformStyles";
 
 // Get screen dimensions
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
@@ -51,10 +53,10 @@ const AnimatedToast: React.FC<ToastProps> = ({
 
   // Timer reference for auto-hide
   // const hideTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const hideTimerRef = useRef<number | null>(null);
+  const hideTimerRef = useRef<any>(null);
   // Timer for progress bar
   // const progressTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const progressTimerRef = useRef<number | null>(null);
+  const progressTimerRef = useRef<any>(null);
 
   // Track if the component is mounted
   const [isMounted, setIsMounted] = useState(true);
@@ -262,18 +264,20 @@ const AnimatedToast: React.FC<ToastProps> = ({
 const styles = StyleSheet.create({
   container: {
     position: "absolute",
-    top: 40,
+    ...getToastPosition(),
     left: 16,
     right: 16,
     maxWidth: SCREEN_WIDTH - 32,
     zIndex: 9999,
     borderRadius: 12,
     overflow: "hidden",
-    elevation: 5,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
+    ...createPlatformShadow({
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.25,
+      shadowRadius: 3.84,
+      elevation: 5,
+    }),
   },
   toastContainer: {
     flexDirection: "row",

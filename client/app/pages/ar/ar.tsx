@@ -73,6 +73,13 @@ interface ViroAppProps {
     setModelError: (error: string | null) => void;
     productModel: string | null;
     productName: string;
+    onModelError: (event: any) => void;
+    ambientIntensity: number;
+    directionalIntensity: number;
+    shadowOpacity: number;
+    shadowMapSize: number;
+    lightDirection: number[];
+    showShadowQuad: boolean;
 }
 
 interface InitialSceneProps {
@@ -586,14 +593,14 @@ export default function ARViewer() {
                 )}
 
                 {/* Scale indicator */}
-                <View style={styles.scaleIndicator} className={`${isDark ? 'bg-dark-background' : 'bg-light-background'}`}>
+                <View style={[styles.scaleIndicator, { backgroundColor: isDark ? Colors.dark.background : Colors.light.background }]}>
                     <Text style={[styles.scaleText, { color: isDark ? Colors.dark.text : Colors.light.text }]}>
                         Size: {Math.round(scale[0] * 100)}%
                     </Text>
                 </View>
 
                 {/* Tracking status indicator */}
-                <View style={styles.trackingIndicator} className={`${isDark ? 'bg-dark-background' : 'bg-light-background'}`}>
+                <View style={[styles.trackingIndicator, { backgroundColor: isDark ? Colors.dark.background : Colors.light.background }]}>
                     <View style={[
                         styles.trackingDot,
                         {

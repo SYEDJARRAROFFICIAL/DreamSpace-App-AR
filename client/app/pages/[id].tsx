@@ -34,6 +34,8 @@ import Button from "../../components/ui/Button";
 import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
 import { useProductStore } from "@/store/productStore";
+import ReviewsSection from "../../components/reviews/ReviewsSection";
+import { createPlatformShadow, getStatusBarConfig, getStatusBarHeight } from "@/utils/platformStyles";
 
 const { width } = Dimensions.get("window");
 
@@ -45,6 +47,7 @@ export default function ProductScreen() {
   const [isAdding, setIsAdding] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isFullScreenVisible, setIsFullScreenVisible] = useState(false);
+  const [showReviews, setShowReviews] = useState(false);
   const { products } = useProductStore();
 
   // Enhanced animations
@@ -102,11 +105,15 @@ export default function ProductScreen() {
       })
     ]).start();
 
-    // Navigate to AR page with product ID
-    router.push({
-      pathname: "/pages/ar/ar",
-      params: { productId: product._id }
-    });
+    // AR functionality placeholder
+    Alert.alert(
+      "🥽 AR Experience",
+      `View ${product.name} in your space using augmented reality!`,
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Launch AR", onPress: () => console.log("Launching AR...") }
+      ]
+    );
   };
 
   const handleFavoritePress = () => {
@@ -195,22 +202,27 @@ export default function ProductScreen() {
       className={`${isDark ? "bg-dark-background" : "bg-light-background"}`}
     >
       <StatusBar
-        barStyle={isDark ? "light-content" : "dark-content"}
-        backgroundColor="transparent"
-        translucent={true}
+        {...getStatusBarConfig(isDark)}
       />
 
-      {/* Enhanced Floating Header */}
-      <View className="absolute top-12 left-6 right-6 z-20 flex-row justify-between items-center">
+      {/* Enhanced Floating Header with Android padding */}
+      <View
+        className="absolute left-6 right-6 z-20 flex-row justify-between items-center"
+        style={{
+          top: Platform.OS === 'android' ? getStatusBarHeight() + 12 : 12
+        }}
+      >
         <TouchableOpacity
           className={`w-12 h-12 rounded-2xl items-center justify-center ${isDark ? "bg-dark-card/95" : "bg-light-card/95"
             }`}
           style={{
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.25,
-            shadowRadius: 8,
-            elevation: 8,
+            ...createPlatformShadow({
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.25,
+              shadowRadius: 8,
+              elevation: 8,
+            })
           }}
           onPress={() => router.back()}
         >
@@ -227,11 +239,13 @@ export default function ProductScreen() {
               <TouchableOpacity
                 className="w-12 h-12 rounded-2xl items-center mr-2 justify-center bg-purple-500"
                 style={{
-                  shadowColor: '#8b5cf6',
-                  shadowOffset: { width: 0, height: 4 },
-                  shadowOpacity: 0.4,
-                  shadowRadius: 8,
-                  elevation: 8,
+                  ...createPlatformShadow({
+                    shadowColor: '#8b5cf6',
+                    shadowOffset: { width: 0, height: 4 },
+                    shadowOpacity: 0.4,
+                    shadowRadius: 8,
+                    elevation: 8,
+                  })
                 }}
                 onPress={handleViewInAR}
               >
@@ -248,11 +262,13 @@ export default function ProductScreen() {
             className={`w-12 h-12 rounded-2xl items-center justify-center ${isDark ? "bg-dark-card/95" : "bg-light-card/95"
               }`}
             style={{
-              shadowColor: '#000',
-              shadowOffset: { width: 0, height: 4 },
-              shadowOpacity: 0.25,
-              shadowRadius: 8,
-              elevation: 8,
+              ...createPlatformShadow({
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.25,
+                shadowRadius: 8,
+                elevation: 8,
+              })
             }}
             onPress={handleFavoritePress}
           >
@@ -325,7 +341,8 @@ export default function ProductScreen() {
                   />
                   {/* Tap to zoom indicator */}
                   <Animated.View
-                    className="absolute top-4 right-4 bg-black/50 px-3 py-2 rounded-full flex-row items-center"
+                    className={`absolute top-4 right-4 px-3 py-2 rounded-full flex-row items-center ${isDark ? "bg-dark-card/50" : "bg-light-card/50"
+                      }`}
                     style={{
                       opacity: fadeAnim.interpolate({
                         inputRange: [0, 1],
@@ -479,7 +496,7 @@ export default function ProductScreen() {
                   }`}
                 style={{ color: isDark ? Colors.primaryDark : Colors.primary }}
               >
-                Rs. {product.price.toFixed(2)}
+                Rs {product.price.toFixed(2)}
               </Text>
             </View>
           </View>
@@ -493,10 +510,10 @@ export default function ProductScreen() {
                   <Star
                     key={star}
                     size={18}
-                    color={Colors.common.warning}
+                    color={Colors.common.star}
                     fill={
                       star <= Math.floor(product.ratings.average)
-                        ? Colors.common.warning
+                        ? Colors.common.starFilled
                         : "none"
                     }
                     style={{ marginRight: 2 }}
@@ -632,7 +649,7 @@ export default function ProductScreen() {
                     color: isDark ? Colors.primaryDark : Colors.primary
                   }}
                 >
-                  Rs. {(product.price * quantity).toFixed(2)}
+                  Rs {(product.price * quantity).toFixed(2)}
                 </Text>
               </View>
             </View>
@@ -680,6 +697,113 @@ export default function ProductScreen() {
             </View>
           </View>
         </View>
+
+        {/* Reviews Section */}
+        <View
+          className={`mx-6 mb-4 p-6 rounded-3xl ${isDark ? "bg-dark-card" : "bg-light-card"
+            }`}
+          style={{
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.1,
+            shadowRadius: 24,
+            elevation: 8,
+          }}
+        >
+          {/* Reviews Header */}
+          <View className="flex-row justify-between items-center mb-6">
+            <View className="flex-row items-center">
+              <View className="flex-row items-center mr-4">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star
+                    key={star}
+                    size={20}
+                    color={Colors.common.star}
+                    fill={
+                      star <= Math.floor(product.ratings.average)
+                        ? Colors.common.starFilled
+                        : "none"
+                    }
+                    style={{ marginRight: 2 }}
+                  />
+                ))}
+                <Text
+                  className={`text-lg font-bold ml-2 ${isDark ? "text-dark-text" : "text-light-text"
+                    }`}
+                >
+                  {product.ratings.average.toFixed(1)}
+                </Text>
+              </View>
+              <Text
+                className={`text-sm ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
+                  }`}
+              >
+                ({product.ratings.count} reviews)
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              onPress={() => setShowReviews(!showReviews)}
+              className={`flex-row items-center px-4 py-2 rounded-full ${isDark ? "bg-dark-inputBackground" : "bg-light-inputBackground"
+                }`}
+            >
+              <Text
+                className={`text-sm font-semibold ${isDark ? "text-dark-text" : "text-light-text"
+                  }`}
+              >
+                {showReviews ? 'Hide Reviews' : 'View All Reviews'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Quick Review Summary */}
+          {!showReviews && (
+            <View>
+              <Text
+                className={`text-base ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"
+                  }`}
+              >
+                Customers love the quality and design.
+                {product.ratings.count > 0 &&
+                  ` ${Math.round((product.ratings.average / 5) * 100)}% recommend this product.`
+                }
+              </Text>
+            </View>
+          )}
+        </View>
+
+        {/* Full Reviews Modal */}
+        <Modal
+          visible={showReviews}
+          animationType="slide"
+          presentationStyle="pageSheet"
+          onRequestClose={() => setShowReviews(false)}
+        >
+          <View className={`flex-1 ${isDark ? "bg-dark-background" : "bg-light-background"}`}>
+            {/* Header */}
+            <View className={`px-6 py-4 border-b ${isDark ? "border-dark-border bg-dark-card" : "border-light-border bg-light-card"
+              }`}>
+              <View className="flex-row justify-between items-center">
+                <Text
+                  className={`text-xl font-bold ${isDark ? "text-dark-text" : "text-light-text"
+                    }`}
+                >
+                  Customer Reviews
+                </Text>
+                <TouchableOpacity
+                  onPress={() => setShowReviews(false)}
+                  className={`w-10 h-10 rounded-full items-center justify-center ${isDark ? "bg-dark-inputBackground" : "bg-light-inputBackground"
+                    }`}
+                >
+                  <X size={20} color={isDark ? Colors.dark.text : Colors.light.text} />
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Reviews Content */}
+            <ReviewsSection productId={product._id} />
+          </View>
+        </Modal>
       </Animated.ScrollView>
 
       {/* Enhanced Sticky Footer */}
@@ -712,7 +836,7 @@ export default function ProductScreen() {
                 color: isDark ? Colors.primaryDark : Colors.primary
               }}
             >
-              Rs. {(product.price * quantity).toFixed(2)}
+              Rs {(product.price * quantity).toFixed(2)}
             </Text>
           </View>
 
@@ -769,12 +893,13 @@ export default function ProductScreen() {
         onRequestClose={closeFullScreen}
         statusBarTranslucent={true}
       >
-        <View className="flex-1 bg-black">
-          <StatusBar barStyle="light-content" backgroundColor="black" />
+        <View className={`flex-1 ${isDark ? "bg-dark-background" : "bg-light-background"}`}>
+          <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={isDark ? Colors.dark.background : Colors.light.background} />
 
           {/* Close Button */}
           <TouchableOpacity
-            className="absolute top-12 right-6 z-20 w-12 h-12 rounded-full bg-black/50 items-center justify-center"
+            className={`absolute top-12 right-6 z-20 w-12 h-12 rounded-full items-center justify-center ${isDark ? "bg-dark-card/50" : "bg-light-card/50"
+              }`}
             onPress={closeFullScreen}
             style={{
               shadowColor: '#000',

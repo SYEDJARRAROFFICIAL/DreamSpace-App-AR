@@ -15,6 +15,7 @@ import Animated, {
   withRepeat,
 } from "react-native-reanimated";
 import { useState, useEffect } from "react";
+import { getHeaderPadding, createPlatformShadow } from "@/utils/platformStyles";
 
 interface HeaderProps {
   onMenuPress: () => void;
@@ -78,16 +79,55 @@ export const Header: React.FC<HeaderProps> = ({ onMenuPress, onCartPress }) => {
   const { theme, toggleTheme, isDark } = useTheme();
   const { totalItems } = useCart();
   const logoScale = useSharedValue(1);
+  const menuScale = useSharedValue(1);
+  const cartScale = useSharedValue(1);
+  const themeScale = useSharedValue(1);
 
   const logoStyle = useAnimatedStyle(() => ({
     transform: [{ scale: logoScale.value }],
   }));
 
+  const menuStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: menuScale.value }],
+  }));
+
+  const cartStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: cartScale.value }],
+  }));
+
+  const themeStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: themeScale.value }],
+  }));
+
   const handleLogoPress = () => {
     logoScale.value = withSequence(
-      withSpring(1.1, { damping: 10 }),
-      withSpring(1, { damping: 10 })
+      withSpring(1.1, { damping: 12, stiffness: 300 }),
+      withSpring(1, { damping: 12, stiffness: 300 })
     );
+  };
+
+  const handleMenuPress = () => {
+    menuScale.value = withSequence(
+      withSpring(0.85, { damping: 15, stiffness: 400 }),
+      withSpring(1, { damping: 15, stiffness: 400 })
+    );
+    onMenuPress();
+  };
+
+  const handleCartPress = () => {
+    cartScale.value = withSequence(
+      withSpring(0.85, { damping: 15, stiffness: 400 }),
+      withSpring(1, { damping: 15, stiffness: 400 })
+    );
+    onCartPress();
+  };
+
+  const handleThemePress = () => {
+    themeScale.value = withSequence(
+      withSpring(0.85, { damping: 15, stiffness: 400 }),
+      withSpring(1, { damping: 15, stiffness: 400 })
+    );
+    toggleTheme();
   };
 
   const { displayed: typewriterText, phase: typewriterPhase } = useTypewriterEffectWithPhase([
@@ -101,74 +141,122 @@ export const Header: React.FC<HeaderProps> = ({ onMenuPress, onCartPress }) => {
     loop: true,
   });
 
-  // Blinking and expanding cursor animation (VS Code style)
+  // Enhanced blinking cursor animation with modern easing
   const cursorOpacity = useSharedValue(1);
-  const cursorScaleX = useSharedValue(1);
+  const cursorScale = useSharedValue(1);
   useEffect(() => {
     cursorOpacity.value = withRepeat(
-      withTiming(0, { duration: 400, easing: Easing.linear }),
-      -1,
-      true
-    );
-    cursorScaleX.value = withRepeat(
       withSequence(
-        withTiming(1.4, { duration: 200, easing: Easing.inOut(Easing.ease) }),
-        withTiming(1, { duration: 200, easing: Easing.inOut(Easing.ease) })
+        withTiming(1, { duration: 600, easing: Easing.inOut(Easing.cubic) }),
+        withTiming(0.2, { duration: 400, easing: Easing.inOut(Easing.cubic) }),
+      ),
+      -1,
+      false
+    );
+    cursorScale.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 500, easing: Easing.inOut(Easing.ease) }),
+        withTiming(1.1, { duration: 300, easing: Easing.inOut(Easing.ease) }),
+        withTiming(1, { duration: 300, easing: Easing.inOut(Easing.ease) }),
       ),
       -1,
       false
     );
     return () => {
       cursorOpacity.value = 1;
-      cursorScaleX.value = 1;
+      cursorScale.value = 1;
     };
   }, []);
   const animatedCursorStyle = useAnimatedStyle(() => ({
     opacity: cursorOpacity.value,
-    transform: [{ scaleX: cursorScaleX.value }],
+    transform: [{ scaleY: cursorScale.value }],
   }));
 
   return (
     <View
-      className={`flex-row items-center justify-between px-4 pb-3 ${Platform.OS === "web" ? "pt-2" : "pt-4"
-        } border-b border-b-[rgba(0,0,0,0.05)] ${isDark ? "bg-dark-background" : "bg-light-background"
+      className={`flex-row items-center justify-between px-5 pb-4 border-b ${isDark
+        ? "bg-dark-background border-dark-border/30"
+        : "bg-light-background border-light-border/20"
         }`}
+      style={{
+        ...getHeaderPadding(),
+        ...createPlatformShadow({
+          shadowColor: isDark ? 'rgba(0, 0, 0, 0.3)' : 'rgba(0, 0, 0, 0.08)',
+          shadowOffset: { width: 0, height: 1 },
+          shadowOpacity: 1,
+          shadowRadius: 3,
+          elevation: 2,
+        })
+      }}
     >
-      <TouchableOpacity
-        onPress={() => {
-          console.log('Menu button pressed');
-          onMenuPress();
-        }}
-        className="p-2"
-      >
-        <Menu size={24} color={isDark ? Colors.dark.text : Colors.light.text} />
-      </TouchableOpacity>
-
+      {/* Menu Button */}
       <AnimatedTouchableOpacity
-        className="flex-row items-center justify-center flex-wrap"
+        onPress={handleMenuPress}
+        className={`p-3 rounded-2xl ${isDark
+          ? "bg-dark-card/30 active:bg-dark-card/50"
+          : "bg-white/70 active:bg-white/90 border border-gray-200/60"
+          }`}
+        style={[
+          menuStyle,
+          {
+            shadowColor: isDark ? 'rgba(0, 0, 0, 0.2)' : 'rgba(0, 0, 0, 0.06)',
+            shadowOffset: { width: 0, height: 1 },
+            shadowOpacity: 1,
+            shadowRadius: isDark ? 3 : 2,
+            elevation: isDark ? 2 : 1,
+          }
+        ]}
+      >
+        <Menu
+          size={22}
+          color={isDark ? Colors.dark.text : Colors.light.text}
+          strokeWidth={2.2}
+        />
+      </AnimatedTouchableOpacity>
+
+      {/* Logo with Enhanced Design */}
+      <AnimatedTouchableOpacity
+        className="flex-row items-center justify-center"
         style={logoStyle}
         onPress={handleLogoPress}
       >
-        <View className="w-10 h-10 rounded-xl bg-primary/10 items-center justify-center mb-3">
-          <View
-            className="w-8 h-8 rounded-lg bg-primary-dark items-center justify-center"
-            style={{
-              shadowColor: Colors.primary,
-              shadowOffset: { width: 0, height: 1 },
-              shadowOpacity: 0.2,
-              shadowRadius: 2,
-              elevation: 2,
-            }}
-          >
-            <View className="w-6 h-6 rounded-lg bg-primary items-center justify-center">
-              <Text className="text-md font-extrabold text-white">D</Text>
+        {/* Enhanced Logo Icon */}
+        <View
+          className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primary-dark items-center justify-center mr-2"
+          style={{
+            shadowColor: Colors.primary,
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.25,
+            shadowRadius: 4,
+            elevation: 4,
+          }}
+        >
+          <View className="w-8 h-8 rounded-lg bg-primary items-center justify-center">
+            <View className="w-6 h-6 rounded-md bg-white/20 items-center justify-center">
+              <Text
+                className="text-sm font-black text-white"
+                style={{
+                  textShadowColor: 'rgba(0, 0, 0, 0.3)',
+                  textShadowOffset: { width: 0, height: 1 },
+                  textShadowRadius: 2,
+                }}
+              >
+                D
+              </Text>
             </View>
           </View>
         </View>
-        <View className="flex-row items-center min-h-10 ml-2">
+
+        {/* Enhanced Typewriter Text */}
+        <View className="flex-row items-center min-h-[32px]">
           <Text
-            className={`text-2xl font-bold ${isDark ? "text-white" : "text-black"}`}
-            style={{ letterSpacing: 1 }}
+            className={`text-lg font-black ${isDark ? "text-white" : "text-gray-900"}`}
+            style={{
+              letterSpacing: 0.3,
+              textShadowColor: isDark ? 'rgba(0, 0, 0, 0.3)' : 'rgba(255, 255, 255, 0.8)',
+              textShadowOffset: { width: 0, height: 1 },
+              textShadowRadius: 1,
+            }}
             accessibilityLabel={typewriterText}
           >
             {typewriterText}
@@ -176,8 +264,11 @@ export const Header: React.FC<HeaderProps> = ({ onMenuPress, onCartPress }) => {
               style={[
                 {
                   color: Colors.primary,
-                  fontWeight: "bold",
-                  fontSize: 24,
+                  fontWeight: "900",
+                  fontSize: 20,
+                  textShadowColor: Colors.primary,
+                  textShadowOffset: { width: 0, height: 0 },
+                  textShadowRadius: 6,
                 },
                 animatedCursorStyle,
               ]}
@@ -188,36 +279,98 @@ export const Header: React.FC<HeaderProps> = ({ onMenuPress, onCartPress }) => {
         </View>
       </AnimatedTouchableOpacity>
 
+      {/* Right Side Actions */}
       <View className="flex-row items-center">
-        <TouchableOpacity onPress={toggleTheme} className="p-2">
+        {/* Theme Toggle Button */}
+        <AnimatedTouchableOpacity
+          onPress={handleThemePress}
+          className={`p-3 rounded-2xl ${isDark
+            ? "bg-dark-card/30 active:bg-dark-card/50"
+            : "bg-white/70 active:bg-white/90 border border-gray-200/60"
+            }`}
+          style={[
+            themeStyle,
+            {
+              shadowColor: isDark ? 'rgba(0, 0, 0, 0.2)' : 'rgba(0, 0, 0, 0.06)',
+              shadowOffset: { width: 0, height: 1 },
+              shadowOpacity: 1,
+              shadowRadius: isDark ? 3 : 2,
+              elevation: isDark ? 2 : 1,
+            }
+          ]}
+        >
           {isDark ? (
-            <Sun size={24} color={Colors.dark.text} />
+            <Sun
+              size={20}
+              color={Colors.semantic.warning.DEFAULT}
+              strokeWidth={2.5}
+              style={{
+                shadowColor: Colors.semantic.warning.DEFAULT,
+                shadowOffset: { width: 0, height: 0 },
+                shadowOpacity: 0.3,
+                shadowRadius: 4,
+              }}
+            />
           ) : (
-            <Moon size={24} color={Colors.light.text} />
+            <Moon
+              size={20}
+              color="#4F46E5"
+              strokeWidth={2.5}
+            />
           )}
-        </TouchableOpacity>
+        </AnimatedTouchableOpacity>
 
-        <TouchableOpacity onPress={onCartPress} className="p-2 relative">
+        {/* Spacer */}
+        <View className="w-2" />
+
+        {/* Cart Button with Enhanced Badge */}
+        <AnimatedTouchableOpacity
+          onPress={handleCartPress}
+          className={`p-3 rounded-2xl relative ${isDark
+            ? "bg-dark-card/30 active:bg-dark-card/50"
+            : "bg-white/70 active:bg-white/90 border border-gray-200/60"
+            }`}
+          style={[
+            cartStyle,
+            {
+              shadowColor: isDark ? 'rgba(0, 0, 0, 0.2)' : 'rgba(0, 0, 0, 0.06)',
+              shadowOffset: { width: 0, height: 1 },
+              shadowOpacity: 1,
+              shadowRadius: isDark ? 3 : 2,
+              elevation: isDark ? 2 : 1,
+            }
+          ]}
+        >
           <ShoppingCart
-            size={24}
+            size={20}
             color={isDark ? Colors.dark.text : Colors.light.text}
+            strokeWidth={2.5}
           />
           {totalItems > 0 && (
-            <View className="absolute top-0.5 right-0.5">
-              <Badge
-                label={totalItems}
-                variant="primary"
-                size="small"
+            <View
+              className="absolute -top-1 -right-1 bg-primary rounded-full min-w-[22px] h-[22px] items-center justify-center"
+              style={{
+                shadowColor: Colors.primary,
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.4,
+                shadowRadius: 4,
+                elevation: 6,
+              }}
+            >
+              <Text
+                className="text-white text-xs font-bold"
                 style={{
-                  minWidth: 20,
-                  height: 20,
-                  alignItems: "center",
-                  justifyContent: "center",
+                  fontSize: 11,
+                  textShadowColor: 'rgba(0, 0, 0, 0.3)',
+                  textShadowOffset: { width: 0, height: 0.5 },
+                  textShadowRadius: 1,
                 }}
-              />
+              >
+                {totalItems > 99 ? '99+' : totalItems}
+              </Text>
             </View>
           )}
-        </TouchableOpacity>
+        </AnimatedTouchableOpacity>
       </View>
     </View>
   );

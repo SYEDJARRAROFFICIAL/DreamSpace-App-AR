@@ -3,19 +3,6 @@ import * as SecureStore from "expo-secure-store";
 import api from "./apiClient";
 import { API_ENDPOINTS } from "../config/api";
 
-export const refreshTokenApi = async (refreshToken: string) => {
-  try {
-    const response = await api.post(API_ENDPOINTS.AUTH.REFRESH_TOKEN, { refreshToken });
-    console.log("Token refreshed successfully:", response.data);
-    
-    return response.data;
-  } catch (error: any) {
-    throw new Error(error.response?.data?.message || "Token refresh failed");
-  }
-};
-
-
-
 export const signupApi = async (
   username: string,
   email: string,
@@ -86,9 +73,13 @@ export const verifyResetOTPApi = async (email: string, otp: string) => {
 
 export const resendOTPApi = async (email: string) => {
   try {
+    console.log("API: Sending resend OTP request for:", email);
     const response = await api.post(API_ENDPOINTS.AUTH.RESEND_OTP, { email });
+    console.log("API: Resend OTP response:", response.data);
     return response.data;
   } catch (error: any) {
+    console.error("API: Resend OTP error:", error);
+    console.error("API: Error response:", error.response?.data);
     throw new Error(error.response?.data?.message || "Resend OTP error");
   }
 };

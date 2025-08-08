@@ -96,4 +96,8 @@ export type Product = {
     average: number;
     count: number;
   };
+  model3d?: {
+    url: string;
+    public_id?: string;
+  };
 };

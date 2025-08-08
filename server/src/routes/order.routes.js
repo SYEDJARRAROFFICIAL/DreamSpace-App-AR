@@ -2,6 +2,7 @@ import express from "express";
 import {
   // createOrder,
   markOrderPaid,
+  markCODOrderPaid,
   getUserOrders,
   getOrderById,
   getAllOrders,
@@ -17,6 +18,9 @@ const router = express.Router();
 
 // Mark order as paid (for webhook or admin)
 router.patch("/mark-paid", /*admin,*/ markOrderPaid);
+
+// Mark COD order as paid when payment is collected on delivery
+router.patch("/:id/collect-cod", /*protect, admin,*/ markCODOrderPaid);
 
 // Get all orders for logged-in user
 router.get("/my", protect, getUserOrders);

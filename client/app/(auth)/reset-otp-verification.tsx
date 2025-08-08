@@ -37,6 +37,9 @@ export default function ResetOtpVerificationScreen() {
   const [otp, setOtp] = useState<string[]>(new Array(6).fill(""));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [resendTimer, setResendTimer] = useState(0);
+  const [remainingRequests, setRemainingRequests] = useState(2); // Start with 2 remaining (3 total - 1 initial)
+  const [showLimitDialog, setShowLimitDialog] = useState(false);
   const inputs = useRef<(TextInput | null)[]>([]);
   const buttonScale = useSharedValue(1);
   const { resetEmail, verifyResetOTP, resendResetOTP } = useAuthStore();
@@ -117,6 +120,25 @@ export default function ResetOtpVerificationScreen() {
     }
   }, [resetEmail]);
 
+  // Start initial timer when component mounts
+  useEffect(() => {
+    console.log('🎯 Reset OTP Screen mounted, starting initial 60-second timer');
+    setResendTimer(60);
+  }, []); // Empty dependency array means this runs once on mount
+
+  // Timer effect for resend cooldown
+  useEffect(() => {
+    let interval: any;
+    if (resendTimer > 0) {
+      interval = setInterval(() => {
+        setResendTimer((prev) => prev - 1);
+      }, 1000);
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [resendTimer]);
+
   const handleChange = (text: string, index: number) => {
     if (/^\d+$/.test(text) || text === "") {
       const newOtp = [...otp];
@@ -157,7 +179,17 @@ export default function ResetOtpVerificationScreen() {
       setError(res.error || "Failed to resend OTP. Please try again.");
       return;
     }
-    setShowDialog(true);
+
+    // Update remaining requests count
+    const remaining = res.remainingRequests ?? 0;
+    setRemainingRequests(remaining);
+
+    // Start the 60-second timer
+    setResendTimer(60);
+
+    // Show success dialog with remaining requests info
+    setShowLimitDialog(true);
+    setShowDialog(false); // Hide the old dialog
   }
 
   const handleSubmit = async () => {
@@ -311,11 +343,17 @@ export default function ResetOtpVerificationScreen() {
           </AnimatedPressable>
 
           <TouchableOpacity
-            className="mt-6 items-center"
+            className={`mt-6 items-center ${(resendTimer > 0 || remainingRequests <= 0) ? 'opacity-50' : ''}`}
             onPress={() => { setShowConfirm(true); }}
+            disabled={resendTimer > 0 || remainingRequests <= 0}
           >
             <Text className={`text-primary text-md font-semibold`}>
-              Resend Code
+              {resendTimer > 0
+                ? `Resend Code (${resendTimer}s)`
+                : remainingRequests <= 0
+                  ? "No More Resends Available"
+                  : "Resend Code"
+              }
             </Text>
           </TouchableOpacity>
         </Animated.View>
@@ -342,6 +380,25 @@ export default function ResetOtpVerificationScreen() {
         }}
         onCancel={() => setShowConfirm(false)}
         loading={false}
+      />
+
+      {/* OTP Limit Dialog */}
+      <DialogBox
+        visible={showLimitDialog}
+        title="Reset OTP Sent Successfully!"
+        description={
+          remainingRequests > 0
+            ? `Reset verification code sent to your email. You have ${remainingRequests} more resend request${remainingRequests === 1 ? '' : 's'} remaining.`
+            : "Reset verification code sent to your email. This was your final resend request. Please use the code carefully."
+        }
+        onClose={() => setShowLimitDialog(false)}
+        actions={[
+          {
+            label: "Got it",
+            onPress: () => setShowLimitDialog(false),
+            variant: "primary"
+          }
+        ]}
       />
     </KeyboardAvoidingView>
   );

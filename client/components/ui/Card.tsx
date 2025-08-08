@@ -5,9 +5,11 @@ import {
   TouchableOpacityProps,
   StyleProp,
   ViewStyle,
+  Platform,
 } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import clsx from "clsx";
+import { createPlatformShadow } from "@/utils/platformStyles";
 
 interface CardProps extends TouchableOpacityProps {
   children: React.ReactNode;
@@ -30,13 +32,13 @@ export const Card: React.FC<CardProps> = ({
     isDark ? "bg-dark-card" : "bg-light-card"
   );
 
-  const shadowStyle = {
+  const shadowStyle = createPlatformShadow({
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: isDark ? 0.3 : 0.1,
     shadowRadius: 6,
     elevation: elevation || 2,
-  };
+  });
 
   if (onPress) {
     return (

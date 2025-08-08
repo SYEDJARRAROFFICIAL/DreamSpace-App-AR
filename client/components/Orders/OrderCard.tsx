@@ -1,9 +1,10 @@
 import React from "react";
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import type { Order } from "../../types/Order";
 import { useTheme } from "@/context/ThemeContext";
 import Colors from "@/constants/Colors";
+import { createPlatformShadow } from "@/utils/platformStyles";
 
 type Props = {
   order: Order;
@@ -73,11 +74,13 @@ export default function OrderCard({ order, handleViewDetails }: Props) {
       border ${isDark ? "border-dark-border" : "border-light-border"}
     `}
     style={{
-      shadowColor: isDark ? "#000" : "#888",
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: isDark ? 0.3 : 0.2,
-      shadowRadius: 4,
-      elevation: 3,
+      ...createPlatformShadow({
+        shadowColor: isDark ? "#000" : "#888",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: isDark ? 0.3 : 0.2,
+        shadowRadius: 4,
+        elevation: 3,
+      }),
     }}
   >
       {/* Header */}
@@ -209,11 +212,13 @@ export default function OrderCard({ order, handleViewDetails }: Props) {
         `}
         style={{
           backgroundColor: Colors.primary,
-          shadowColor: "#000",
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.15,
-          shadowRadius: 4,
-          elevation: 3,
+          ...createPlatformShadow({
+            shadowColor: "#000",
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.15,
+            shadowRadius: 4,
+            elevation: 3,
+          }),
         }}
         onPress={handleViewDetails}
         activeOpacity={0.85}

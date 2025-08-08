@@ -21,6 +21,7 @@ import Button from "../../components/ui/Button";
 import Loader from "../../components/ui/Loader";
 import { router } from "expo-router";
 import { useAuthStore } from "@/store/authStore";
+import { getKeyboardAvoidingProps } from "@/utils/platformStyles";
 
 export default function ChangePasswordScreen() {
     const { isDark } = useTheme();
@@ -407,7 +408,7 @@ export default function ChangePasswordScreen() {
             transform: [{ translateX: slideAnim }],
         }}>
             <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                {...getKeyboardAvoidingProps()}
                 className="flex-1"
             >
                 {/* Enhanced Header */}

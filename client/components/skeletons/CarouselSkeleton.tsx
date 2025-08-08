@@ -56,7 +56,7 @@ const CarouselSkeleton = () => {
       <View
         className={clsx(
           "absolute overflow-hidden rounded-3xl",
-          isDark ? "bg-[#2A2A2A]" : "bg-gray-200"
+          isDark ? "bg-dark-skeleton" : "bg-light-skeleton"
         )}
         style={{
           width: IMAGE_WIDTH,
@@ -66,7 +66,11 @@ const CarouselSkeleton = () => {
         <Animated.View
           className="absolute top-0 left-0 w-20 h-full"
           style={[
-            { backgroundColor: isDark ? "rgba(255,255,255,0.15)" : "rgba(255,255,255,0.8)" },
+            {
+              backgroundColor: isDark
+                ? Colors.dark.skeletonHighlight
+                : Colors.light.skeletonHighlight
+            },
             shimmerStyle
           ]}
         />
@@ -76,8 +80,8 @@ const CarouselSkeleton = () => {
       <View className="absolute flex-row w-full justify-between px-4">
         <View
           className={clsx(
-            "rounded-2xl",
-            isDark ? "bg-[#2A2A2A] opacity-50" : "bg-gray-200 opacity-70"
+            "rounded-2xl opacity-50",
+            isDark ? "bg-dark-skeleton" : "bg-light-skeleton"
           )}
           style={{
             width: IMAGE_WIDTH * 0.3,
@@ -91,8 +95,8 @@ const CarouselSkeleton = () => {
         />
         <View
           className={clsx(
-            "rounded-2xl",
-            isDark ? "bg-[#2A2A2A] opacity-50" : "bg-gray-200 opacity-70"
+            "rounded-2xl opacity-50",
+            isDark ? "bg-dark-skeleton" : "bg-light-skeleton"
           )}
           style={{
             width: IMAGE_WIDTH * 0.3,
@@ -110,10 +114,10 @@ const CarouselSkeleton = () => {
       <View
         className={clsx(
           "absolute bottom-4 self-center p-2 rounded-full",
-          isDark ? "bg-[rgba(0,0,0,0.25)]" : "bg-[rgba(0,0,0,0.05)]"
+          isDark ? "bg-dark-card/40" : "bg-light-card/80"
         )}
         style={{
-          shadowColor: isDark ? "#F2F2F2" : "#1A1A1A",
+          shadowColor: isDark ? Colors.dark.text : Colors.light.text,
           shadowOffset: { width: 0, height: 2 },
           shadowOpacity: isDark ? 0.15 : 0.1,
           shadowRadius: isDark ? 8 : 10,
@@ -126,7 +130,7 @@ const CarouselSkeleton = () => {
               key={i}
               className={clsx(
                 "mx-1.5 h-2 w-2 rounded-full",
-                isDark ? "bg-[#333333]" : "bg-gray-300"
+                isDark ? "bg-dark-skeleton" : "bg-light-skeleton"
               )}
             />
           ))}

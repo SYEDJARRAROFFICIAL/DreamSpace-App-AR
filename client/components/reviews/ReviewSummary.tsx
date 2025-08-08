@@ -27,8 +27,8 @@ const ReviewSummary: React.FC<ReviewSummaryProps> = ({
                     <Star
                         key={star}
                         size={size}
-                        color={Colors.common.warning}
-                        fill={star <= rating ? Colors.common.warning : 'none'}
+                        color={Colors.common.star}
+                        fill={star <= rating ? Colors.common.starFilled : 'none'}
                         style={{ marginRight: 2 }}
                     />
                 ))}
@@ -56,8 +56,8 @@ const ReviewSummary: React.FC<ReviewSummaryProps> = ({
         return (
             <View
                 className={`p-6 rounded-xl mb-4 border ${isDark
-                        ? 'bg-dark-card border-dark-border'
-                        : 'bg-light-card border-light-border'
+                    ? 'bg-dark-card border-dark-border'
+                    : 'bg-light-card border-light-border'
                     }`}
             >
                 <Text
@@ -79,8 +79,8 @@ const ReviewSummary: React.FC<ReviewSummaryProps> = ({
     return (
         <View
             className={`p-6 rounded-xl mb-4 border ${isDark
-                    ? 'bg-dark-card border-dark-border'
-                    : 'bg-light-card border-light-border'
+                ? 'bg-dark-card border-dark-border'
+                : 'bg-light-card border-light-border'
                 }`}
         >
             {/* Overall Rating */}
@@ -110,8 +110,8 @@ const ReviewSummary: React.FC<ReviewSummaryProps> = ({
                                 onFilterByRating(selectedRating === item.rating ? null : item.rating)
                             }
                             className={`flex-row items-center mb-2 p-2 rounded-lg ${selectedRating === item.rating
-                                    ? (isDark ? 'bg-dark-border' : 'bg-light-border')
-                                    : 'bg-transparent'
+                                ? (isDark ? 'bg-dark-border' : 'bg-light-border')
+                                : 'bg-transparent'
                                 }`}
                             activeOpacity={0.7}
                         >
@@ -124,8 +124,8 @@ const ReviewSummary: React.FC<ReviewSummaryProps> = ({
                                 </Text>
                                 <Star
                                     size={12}
-                                    color={Colors.common.warning}
-                                    fill={Colors.common.warning}
+                                    color={Colors.common.star}
+                                    fill={Colors.common.starFilled}
                                     style={{ marginLeft: 4 }}
                                 />
                             </View>
@@ -160,18 +160,18 @@ const ReviewSummary: React.FC<ReviewSummaryProps> = ({
                 <TouchableOpacity
                     onPress={() => onFilterByRating(null)}
                     className={`px-4 py-2 rounded-full border ${selectedRating === null
-                            ? (isDark
-                                ? 'bg-primary border-primary'
-                                : 'bg-primary border-primary')
-                            : (isDark
-                                ? 'bg-transparent border-dark-border'
-                                : 'bg-transparent border-light-border')
+                        ? (isDark
+                            ? 'bg-primary border-primary'
+                            : 'bg-primary border-primary')
+                        : (isDark
+                            ? 'bg-transparent border-dark-border'
+                            : 'bg-transparent border-light-border')
                         }`}
                 >
                     <Text
                         className={`font-medium ${selectedRating === null
-                                ? 'text-white'
-                                : (isDark ? 'text-dark-text' : 'text-light-text')
+                            ? 'text-white'
+                            : (isDark ? 'text-dark-text' : 'text-light-text')
                             }`}
                     >
                         All Reviews

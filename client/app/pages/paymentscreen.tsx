@@ -431,6 +431,7 @@ import axios from "axios";
 import * as SecureStore from "expo-secure-store";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import { API_ENDPOINTS, buildURL } from "../../config/api";
+import { getKeyboardAvoidingProps } from "@/utils/platformStyles";
 
 interface ShippingData {
   fullName: string;
@@ -468,6 +469,7 @@ export default function PaymentScreen() {
   const { presentPaymentSheet, initPaymentSheet } = useStripe();
   const [paymentIntentId, setPaymentIntentId] = useState<string | null>(null);
   const [showOrderConfirm, setShowOrderConfirm] = useState(false);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'Card' | 'COD'>('Card');
 
   // Parse shipping data from route params
   const parsedShippingData: ShippingData = shippingData
@@ -496,16 +498,22 @@ export default function PaymentScreen() {
   // Prepare PaymentSheet when component mounts
   useEffect(() => {
     const fetchAndPrepare = async () => {
-      const userId = await getUserIdFromSecureStore();
-      if (!userId) {
-        Alert.alert("Error", "User ID not found. Please log in again.");
-        return;
+      // Only prepare payment sheet if Card payment is selected
+      if (selectedPaymentMethod === 'Card') {
+        const userId = await getUserIdFromSecureStore();
+        if (!userId) {
+          Alert.alert("Error", "User ID not found. Please log in again.");
+          return;
+        }
+        preparePaymentSheet(userId);
+      } else {
+        // For COD, no payment sheet preparation needed
+        setPaymentSheetLoaded(true);
       }
-      preparePaymentSheet(userId);
     };
     fetchAndPrepare();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [selectedPaymentMethod]); // Add selectedPaymentMethod as dependency
 
   const getFirstImageUrl = (images?: { url: string }[] | string[]) => {
     if (!images || images.length === 0) return "";
@@ -549,20 +557,64 @@ export default function PaymentScreen() {
   const handlePlaceOrder = async () => {
     setLoading(true);
     try {
-      const { error } = await presentPaymentSheet();
-      if (error) {
-        Alert.alert("Payment failed", error.message);
+      if (selectedPaymentMethod === 'COD') {
+        // Handle COD order
+        const userId = await getUserIdFromSecureStore();
+        if (!userId) {
+          Alert.alert("Error", "User not found. Please login again.");
+          return;
+        }
+
+        const cartItems = items.map((item: any) => ({
+          productId: item.product._id,
+          quantity: item.quantity,
+        }));
+
+        const response = await axios.post(
+          buildURL("/payment/create-cod-order"),
+          {
+            userId,
+            shippingData: parsedShippingData,
+            items: cartItems,
+          }
+        );
+
+        if (response.data.success) {
+          await clearCart();
+          Alert.alert(
+            "Order Placed Successfully!",
+            `Your COD order has been confirmed.\nOrder ID: ${response.data.orderId}\nTotal: Rs. ${response.data.orderDetails.total.toFixed(2)}\n\nPayment will be collected upon delivery.`,
+            [
+              {
+                text: "OK",
+                onPress: () => router.push("/(tabs)")
+              }
+            ]
+          );
+        } else {
+          Alert.alert("Error", response.data.error || "Failed to place COD order");
+        }
       } else {
-        await clearCart();
-        router.push("/(tabs)/cart");
-        Alert.alert("Success", "Payment complete!");
+        // Handle Card payment with Stripe
+        const { error } = await presentPaymentSheet();
+        if (error) {
+          Alert.alert("Payment failed", error.message);
+        } else {
+          await clearCart();
+          router.push("/(tabs)/cart");
+          Alert.alert("Success", "Payment complete!");
+        }
       }
     } catch (err: any) {
-      Alert.alert("Error", err.message || "Payment error");
-      // Optionally, re-prepare payment sheet if needed
-      const userId = await getUserIdFromSecureStore();
-      if (userId) {
-        preparePaymentSheet(userId);
+      console.error("Order error:", err);
+      Alert.alert("Error", err.response?.data?.error || err.message || "Failed to place order");
+
+      // Optionally, re-prepare payment sheet if needed for card payments
+      if (selectedPaymentMethod === 'Card') {
+        const userId = await getUserIdFromSecureStore();
+        if (userId) {
+          preparePaymentSheet(userId);
+        }
       }
     } finally {
       setLoading(false);
@@ -576,8 +628,7 @@ export default function PaymentScreen() {
   return (
     <KeyboardAvoidingView
       className="flex-1"
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
+      {...getKeyboardAvoidingProps()}
     >
       <ScrollView
         className={`flex-1 ${isDark ? "bg-dark-background" : "bg-light-background"}`}
@@ -674,42 +725,157 @@ export default function PaymentScreen() {
               Payment Information
             </Text>
 
-            {/* Payment Card */}
+            {/* Payment Method Selection */}
             <View className="mb-6">
-              <View className={`p-5 rounded-xl ${isDark ? "bg-dark-card" : "bg-light-card"} border border-primary`}>
-                <View className="flex-row items-center mb-4">
-                  <CreditCard size={24} color={Colors.primary} />
-                  <Text className={`font-bold ml-3 ${isDark ? "text-dark-text" : "text-light-text"}`}>
-                    Secure Payment
-                  </Text>
-                </View>
+              <Text className={`text-base font-medium mb-3 ${isDark ? "text-dark-text" : "text-light-text"}`}>
+                Choose Payment Method
+              </Text>
 
-                <View className="flex-row items-center justify-between mb-3">
-                  <Text className={`${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}>
-                    Payment Method
-                  </Text>
-                  <Text className={`font-medium ${isDark ? "text-dark-text" : "text-light-text"}`}>
-                    Stripe
-                  </Text>
-                </View>
+              <View className="flex-row space-x-4">
+                <TouchableOpacity
+                  onPress={() => setSelectedPaymentMethod('Card')}
+                  className={`flex-1 flex-row items-center p-4 rounded-xl border-2 ${selectedPaymentMethod === 'Card'
+                    ? 'border-primary bg-primary/10'
+                    : isDark ? 'border-dark-border bg-dark-card' : 'border-light-border bg-light-card'
+                    }`}
+                >
+                  <CreditCard
+                    size={20}
+                    color={selectedPaymentMethod === 'Card' ? Colors.primary : (isDark ? Colors.dark.text : Colors.light.text)}
+                  />
+                  <View className="ml-3 flex-1">
+                    <Text
+                      className={`font-medium ${selectedPaymentMethod === 'Card'
+                        ? 'text-primary'
+                        : isDark ? 'text-dark-text' : 'text-light-text'
+                        }`}
+                    >
+                      Card Payment
+                    </Text>
+                    <Text
+                      className={`text-xs ${selectedPaymentMethod === 'Card'
+                        ? 'text-primary/70'
+                        : isDark ? 'text-dark-secondary-text' : 'text-light-secondary-text'
+                        }`}
+                    >
+                      Pay online with card
+                    </Text>
+                  </View>
+                </TouchableOpacity>
 
-                <View className="flex-row items-center justify-between">
-                  <Text className={`${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}>
-                    Merchant
-                  </Text>
-                  <Text className={`font-medium ${isDark ? "text-dark-text" : "text-light-text"}`}>
-                    DreamSpace
-                  </Text>
-                </View>
-              </View>
-
-              <View className={`mt-3 flex-row items-center p-3 rounded-lg ${isDark ? "bg-blue-900/20" : "bg-blue-100"}`}>
-                <Info size={18} color={Colors.primary} />
-                <Text className={`text-sm ml-2 ${isDark ? "text-blue-200" : "text-blue-700"}`}>
-                  Tap "Confirm Order" to open secure payment form
-                </Text>
+                <TouchableOpacity
+                  onPress={() => setSelectedPaymentMethod('COD')}
+                  className={`flex-1 flex-row items-center p-4 rounded-xl border-2 ${selectedPaymentMethod === 'COD'
+                    ? 'border-primary bg-primary/10'
+                    : isDark ? 'border-dark-border bg-dark-card' : 'border-light-border bg-light-card'
+                    }`}
+                >
+                  <Truck
+                    size={20}
+                    color={selectedPaymentMethod === 'COD' ? Colors.primary : (isDark ? Colors.dark.text : Colors.light.text)}
+                  />
+                  <View className="ml-3 flex-1">
+                    <Text
+                      className={`font-medium ${selectedPaymentMethod === 'COD'
+                        ? 'text-primary'
+                        : isDark ? 'text-dark-text' : 'text-light-text'
+                        }`}
+                    >
+                      Cash on Delivery
+                    </Text>
+                    <Text
+                      className={`text-xs ${selectedPaymentMethod === 'COD'
+                        ? 'text-primary/70'
+                        : isDark ? 'text-dark-secondary-text' : 'text-light-secondary-text'
+                        }`}
+                    >
+                      Pay when delivered
+                    </Text>
+                  </View>
+                </TouchableOpacity>
               </View>
             </View>
+
+            {/* Payment Card - Only show for Card payment */}
+            {selectedPaymentMethod === 'Card' && (
+              <View className="mb-6">
+                <View className={`p-5 rounded-xl ${isDark ? "bg-dark-card" : "bg-light-card"} border border-primary`}>
+                  <View className="flex-row items-center mb-4">
+                    <CreditCard size={24} color={Colors.primary} />
+                    <Text className={`font-bold ml-3 ${isDark ? "text-dark-text" : "text-light-text"}`}>
+                      Secure Payment
+                    </Text>
+                  </View>
+
+                  <View className="flex-row items-center justify-between mb-3">
+                    <Text className={`${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}>
+                      Payment Method
+                    </Text>
+                    <Text className={`font-medium ${isDark ? "text-dark-text" : "text-light-text"}`}>
+                      Stripe
+                    </Text>
+                  </View>
+
+                  <View className="flex-row items-center justify-between">
+                    <Text className={`${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}>
+                      Merchant
+                    </Text>
+                    <Text className={`font-medium ${isDark ? "text-dark-text" : "text-light-text"}`}>
+                      DreamSpace
+                    </Text>
+                  </View>
+                </View>
+
+                <View className={`mt-3 flex-row items-center p-3 rounded-lg ${isDark ? "bg-blue-900/20" : "bg-blue-100"}`}>
+                  <Info size={18} color={Colors.primary} />
+                  <Text className={`text-sm ml-2 ${isDark ? "text-blue-200" : "text-blue-700"}`}>
+                    Tap "Proceed to Payment" to open secure payment form
+                  </Text>
+                </View>
+              </View>
+            )}
+
+            {/* COD Information - Only show for COD payment */}
+            {selectedPaymentMethod === 'COD' && (
+              <View className="mb-6">
+                <View className={`p-5 rounded-xl ${isDark ? "bg-dark-card" : "bg-light-card"} border border-primary`}>
+                  <View className="flex-row items-center mb-4">
+                    <Truck size={24} color={Colors.primary} />
+                    <Text className={`font-bold ml-3 ${isDark ? "text-dark-text" : "text-light-text"}`}>
+                      Cash on Delivery
+                    </Text>
+                  </View>
+
+                  <View className="space-y-2">
+                    <View className="flex-row items-center">
+                      <View className="w-2 h-2 rounded-full bg-primary mr-2" />
+                      <Text className={`text-sm ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}>
+                        No advance payment required
+                      </Text>
+                    </View>
+                    <View className="flex-row items-center">
+                      <View className="w-2 h-2 rounded-full bg-primary mr-2" />
+                      <Text className={`text-sm ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}>
+                        Pay in cash when order is delivered
+                      </Text>
+                    </View>
+                    <View className="flex-row items-center">
+                      <View className="w-2 h-2 rounded-full bg-primary mr-2" />
+                      <Text className={`text-sm ${isDark ? "text-dark-secondary-text" : "text-light-secondary-text"}`}>
+                        Order confirmed immediately
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+
+                <View className={`mt-3 flex-row items-center p-3 rounded-lg ${isDark ? "bg-green-900/20" : "bg-green-100"}`}>
+                  <Info size={18} color={Colors.primary} />
+                  <Text className={`text-sm ml-2 ${isDark ? "text-green-200" : "text-green-700"}`}>
+                    Your order will be confirmed and prepared for delivery
+                  </Text>
+                </View>
+              </View>
+            )}
 
             {/* Security Card */}
             <View className="mb-6">
@@ -824,20 +990,24 @@ export default function PaymentScreen() {
           </View>
 
           <Button
-            title="Confirm Order"
+            title={selectedPaymentMethod === 'COD' ? "Place COD Order" : "Proceed to Payment"}
             onPress={() => setShowOrderConfirm(true)}
             loading={loading}
-            disabled={!paymentSheetLoaded}
+            disabled={selectedPaymentMethod === 'Card' && !paymentSheetLoaded}
             className="h-14 rounded-xl"
             textClassName="text-base font-bold"
           />
           {/* ConfirmDialog for order confirmation */}
           <ConfirmDialog
             visible={showOrderConfirm}
-            title="Confirm Your Order?"
-            description="Are you sure you want to place this order and proceed to payment?"
+            title={selectedPaymentMethod === 'COD' ? "Confirm COD Order?" : "Confirm Your Order?"}
+            description={
+              selectedPaymentMethod === 'COD'
+                ? "Your order will be confirmed and you'll pay cash when it's delivered to your address."
+                : "Are you sure you want to place this order and proceed to payment?"
+            }
             iconType="default"
-            confirmLabel="Confirm"
+            confirmLabel={selectedPaymentMethod === 'COD' ? "Place Order" : "Proceed to Payment"}
             cancelLabel="Cancel"
             onConfirm={async () => {
               setShowOrderConfirm(false);

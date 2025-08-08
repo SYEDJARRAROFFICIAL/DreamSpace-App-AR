@@ -128,8 +128,8 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
                                     >
                                         <Star
                                             size={36}
-                                            color={Colors.common.warning}
-                                            fill={star <= form.rating ? Colors.common.warning : 'none'}
+                                            color={Colors.common.star}
+                                            fill={star <= form.rating ? Colors.common.starFilled : 'none'}
                                         />
                                     </TouchableOpacity>
                                 ))}
@@ -172,8 +172,8 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
                                     isDark ? Colors.dark.secondaryText : Colors.light.secondaryText
                                 }
                                 className={`p-4 rounded-xl border text-base ${isDark
-                                        ? 'bg-dark-inputBackground border-dark-border text-dark-text'
-                                        : 'bg-light-inputBackground border-light-border text-light-text'
+                                    ? 'bg-dark-inputBackground border-dark-border text-dark-text'
+                                    : 'bg-light-inputBackground border-light-border text-light-text'
                                     }`}
                                 maxLength={100}
                             />
@@ -201,8 +201,8 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
                                     isDark ? Colors.dark.secondaryText : Colors.light.secondaryText
                                 }
                                 className={`p-4 rounded-xl border text-base ${isDark
-                                        ? 'bg-dark-inputBackground border-dark-border text-dark-text'
-                                        : 'bg-light-inputBackground border-light-border text-light-text'
+                                    ? 'bg-dark-inputBackground border-dark-border text-dark-text'
+                                    : 'bg-light-inputBackground border-light-border text-light-text'
                                     }`}
                                 multiline
                                 numberOfLines={6}

@@ -21,6 +21,7 @@ import Animated, {
   FadeOut,
 } from "react-native-reanimated";
 import clsx from "clsx";
+import { getBottomTabBarStyles, createPlatformShadow } from "@/utils/platformStyles";
 
 interface TabBarProps {
   state: any;
@@ -76,8 +77,8 @@ const TabBarItem: React.FC<TabBarItemProps> = ({
     const iconColor = isFocused
       ? Colors.primary
       : isDark
-      ? Colors.dark.secondaryText
-      : Colors.light.secondaryText;
+        ? Colors.dark.secondaryText
+        : Colors.light.secondaryText;
     const size = 22; // Minimal size.
     switch (route.name) {
       case "index":
@@ -198,21 +199,23 @@ const TabBarItem: React.FC<TabBarItemProps> = ({
     >
       <Animated.View style={animatedStyle}>
         <View
-          className={`p-2 rounded-xl items-center justify-center ${
-            isDark ? "bg-black/70" : "bg-white/70"
-          } ${isFocused && "border border-primary"}`}
+          className={`p-2 rounded-xl items-center justify-center ${isFocused && "border border-primary"}`}
+          style={{
+            backgroundColor: isDark
+              ? Colors.dark.card
+              : Colors.light.card
+          }}
         >
           {getIcon()}
         </View>
       </Animated.View>
       <Animated.Text
-        className={`mt-1 text-xs font-semibold ${
-          isFocused
-            ? "text-primary"
-            : isDark
+        className={`mt-1 text-xs font-semibold ${isFocused
+          ? "text-primary"
+          : isDark
             ? "text-dark-secondary-text"
             : "text-light-secondary-text"
-        }`}
+          }`}
         style={animatedLabelStyle}
         numberOfLines={1}
       >
@@ -241,9 +244,13 @@ export const BottomTabBar: React.FC<TabBarProps> = ({
 
   return (
     <View
-      className={`absolute left-6 right-6 bottom-2 flex-row rounded-3xl py-1 ${
-        isDark ? "bg-dark-card/95" : "bg-light-card/95"
-      } `}
+      className="absolute left-6 right-6 bottom-2 flex-row rounded-3xl py-1"
+      style={{
+        ...getBottomTabBarStyles(isDark),
+        backgroundColor: isDark
+          ? Colors.dark.card + 'F0' // 95% opacity
+          : Colors.light.card + 'F0' // 95% opacity
+      }}
     >
       {state.routes.map((route: any) => {
         const { options } = descriptors[route.key];

@@ -11,7 +11,6 @@ import {
   resetPasswordApi,
   verifyResetOTPApi,
   logoutApi,
-  refreshTokenApi,
   updateCustomerProfileApi,
   deleteAccountApi,
   getProfileApi,
@@ -20,7 +19,7 @@ import {
   resendResetOTPApi,
 } from "@/api/auth";
 import { Customer } from "@/types";
-import { handleAuthenticationFailure } from "@/utils/authUtils";
+import { handleAuthenticationFailure, isAuthenticationError } from "@/utils/authUtils";
 
 // Hybrid storage: use SecureStore for sensitive keys, AsyncStorage for everything else
 const hybridStorage = {
@@ -54,24 +53,26 @@ type AuthState = {
   token: string | null;
   customer: Customer | null;
   resetEmail: string | null;
+  otpRequestCount: number;
+  resetOtpRequestCount: number;
 
   setResetEmail: (email: string) => void;
   checkAuth: () => Promise<void>;
   logout: () => Promise<void>;
   signup: (username: string, email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
-  refreshAccessToken: () => Promise<boolean>;
   verifyOTP: (email: string, otp: string) => Promise<{ success: boolean; error?: string }>;
   forgotPassword: (email: string) => Promise<{ success: boolean; error?: string }>;
   resetPassword: (email: string, password: string, confirmPassword: string) => Promise<{ success: boolean; error?: string }>;
   verifyResetOTP: (email: string, otp: string) => Promise<{ success: boolean; error?: string }>;
-  resendOTP: (email: string) => Promise<{ success: boolean; error?: string }>;
-  resendResetOTP: (email: string) => Promise<{ success: boolean; error?: string }>;
+  resendOTP: (email: string) => Promise<{ success: boolean; error?: string; remainingRequests?: number }>;
+  resendResetOTP: (email: string) => Promise<{ success: boolean; error?: string; remainingRequests?: number }>;
   userProfile: (skipLoadingState?: boolean) => Promise<void>;
   updateProfile: (updatedCustomer: Customer) => Promise<{ success: boolean; error?: string }>;
   setOptimisticAvatar: (avatar: string | null) => void;
   changePassword: (currentPassword: string, newPassword: string) => Promise<{ success: boolean; error?: string }>;
   deleteAccount: () => Promise<{ success: boolean; error?: string }>;
+  resetOtpCounts: () => void;
 };
 
 export const useAuthStore = create<AuthState>()(
@@ -82,17 +83,23 @@ export const useAuthStore = create<AuthState>()(
       token: null,
       customer: null,
       resetEmail: null,
+      otpRequestCount: 1, // Start at 1 because initial signup/forgot-password counts as first request
+      resetOtpRequestCount: 1,
 
       setResetEmail: (email) => set({ resetEmail: email }),
+
+      resetOtpCounts: () => set({ otpRequestCount: 1, resetOtpRequestCount: 1 }),
 
       checkAuth: async () => {
         try {
           const token = await SecureStore.getItemAsync("token");
           
           if (token) {
+            // If we have a token, try to fetch fresh profile data
             try {
               const data = await getProfileApi();
               
+              // Update stored customer data
               await SecureStore.setItemAsync("customer", JSON.stringify(data.customer));
               
               set({
@@ -101,7 +108,8 @@ export const useAuthStore = create<AuthState>()(
                 customer: data.customer,
               });
             } catch (error) {
-              console.log("Failed to fetch fresh profile, using stored data:", error);
+              // If fetching profile fails, fall back to stored data
+              console.warn("Failed to fetch fresh profile, using stored data:", error);
               const customerJson = await SecureStore.getItemAsync("customer");
               const customer = customerJson ? JSON.parse(customerJson) : null;
               
@@ -165,6 +173,7 @@ export const useAuthStore = create<AuthState>()(
             token: data.token,
             customer: data.customer,
             isLoading: false,
+            otpRequestCount: 1, // Reset to 1 for new signup
           });
           return { success: true };
         } catch (error: any) {
@@ -197,43 +206,6 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      refreshAccessToken: async () => {
-        try {
-          const refreshToken = await SecureStore.getItemAsync("refreshToken");
-          if (!refreshToken) {
-            // Clear auth state if no refresh token
-            set({ 
-              isAuthenticated: false, 
-              token: null, 
-              customer: null 
-            });
-            return false;
-          }
-          
-          const data = await refreshTokenApi(refreshToken);
-          if (data.accessToken) {
-            await SecureStore.setItemAsync("token", data.accessToken);
-            set({ token: data.accessToken, isAuthenticated: true });
-            return true;
-          }
-          return false;
-        } catch (error: any) {
-          console.log("Refresh token error:", error);
-          
-          // Use centralized auth failure handler
-          await handleAuthenticationFailure();
-          
-          // Clear local state as well
-          set({ 
-            isAuthenticated: false, 
-            token: null, 
-            customer: null 
-          });
-          
-          return false;
-        }
-      },
-
       verifyOTP: async (email, otp) => {
         set({ isLoading: true });
         try {
@@ -258,7 +230,10 @@ export const useAuthStore = create<AuthState>()(
         set({ isLoading: true });
         try {
           await forgotPasswordApi(email);
-          set({ isLoading: false });
+          set({ 
+            isLoading: false,
+            resetOtpRequestCount: 1 // Reset to 1 for new forgot password flow
+          });
           return { success: true };
         } catch (error: any) {
           console.error("Forgot password error:", error);
@@ -294,34 +269,88 @@ export const useAuthStore = create<AuthState>()(
       },
 
       resendOTP: async (email) => {
+        const { otpRequestCount } = get();
+        
+        // Check if limit reached (3 total requests including initial)
+        if (otpRequestCount >= 3) {
+          console.log("AuthStore: OTP request limit reached");
+          return { 
+            success: false, 
+            error: "Maximum OTP requests reached. Please try again later.",
+            remainingRequests: 0
+          };
+        }
+
         set({ isLoading: true });
+        console.log("AuthStore: Resending OTP for email:", email, "Request count:", otpRequestCount);
+        
         try {
           const data = await resendOTPApi(email);
-          if (!data.success) {
+          console.log("AuthStore: Resend OTP API response:", data);
+          
+          // Check for both success and status formats
+          const isSuccess = data.success === true || data.status === "success";
+          
+          if (!isSuccess) {
+            console.error("AuthStore: Resend OTP failed with error:", data.error || data.message);
             set({ isLoading: false });
-            return { success: false, error: data.error };
+            return { success: false, error: data.error || data.message || "Failed to resend OTP" };
           }
-          set({ isLoading: false });
-          return { success: true };
+          
+          // Increment request count on successful resend
+          const newCount = otpRequestCount + 1;
+          set({ isLoading: false, otpRequestCount: newCount });
+          
+          console.log("AuthStore: Resend OTP successful, new count:", newCount);
+          return { 
+            success: true, 
+            remainingRequests: 3 - newCount 
+          };
         } catch (error: any) {
-          console.error("Resend OTP error:", error);
+          console.error("AuthStore: Resend OTP exception:", error);
           set({ isLoading: false });
-          return { success: false, error: error.message };
+          return { 
+            success: false, 
+            error: error.message || "Network error. Please try again." 
+          };
         }
       },
       resendResetOTP: async (email) => {
+        const { resetOtpRequestCount } = get();
+        
+        // Check if limit reached (3 total requests including initial)
+        if (resetOtpRequestCount >= 3) {
+          console.log("AuthStore: Reset OTP request limit reached");
+          return { 
+            success: false, 
+            error: "Maximum OTP requests reached. Please try again later.",
+            remainingRequests: 0
+          };
+        }
+
         set({ isLoading: true });
-        console.log("Resending reset OTP for email:", email);
+        console.log("Resending reset OTP for email:", email, "Request count:", resetOtpRequestCount);
         
         try {
           const data = await resendResetOTPApi(email);
           console.log("Resend reset OTP response:", data);
-          if (!data.success) {
+          
+          // Check for both success and status formats
+          const isSuccess = data.success === true || data.status === "success";
+          
+          if (!isSuccess) {
             set({ isLoading: false });
-            return { success: false, error: data.error };
+            return { success: false, error: data.error || data.message || "Failed to resend reset OTP" };
           }
-          set({ isLoading: false });
-          return { success: true };
+          
+          // Increment request count on successful resend
+          const newCount = resetOtpRequestCount + 1;
+          set({ isLoading: false, resetOtpRequestCount: newCount });
+          
+          return { 
+            success: true, 
+            remainingRequests: 3 - newCount 
+          };
         } catch (error: any) {
           console.error("Resend reset OTP error:", error);
           set({ isLoading: false });
@@ -425,6 +454,12 @@ export const useAuthStore = create<AuthState>()(
         } catch (error: any) {
           console.error("Update profile error:", error);
           set({ isLoading: false });
+          
+          // Let interceptor handle auth errors automatically
+          if (isAuthenticationError(error)) {
+            return { success: false, error: "Session expired. Please login again." };
+          }
+          
           return { success: false, error: error.message };
         }
       },
@@ -445,7 +480,6 @@ export const useAuthStore = create<AuthState>()(
         set({ isLoading: true });
         try {
           const response = await changePasswordApi(currentPassword, newPassword);
-          // console.log("Change password response:", response);
           console.log("Change password successful", response);
           
           set({ isLoading: false });
@@ -453,6 +487,12 @@ export const useAuthStore = create<AuthState>()(
         } catch (error: any) {
           console.log("Change password error:", error);
           set({ isLoading: false });
+          
+          // Let interceptor handle auth errors automatically
+          if (isAuthenticationError(error)) {
+            return { success: false, error: "Session expired. Please login again." };
+          }
+          
           return { success: false, error: error.message };
         }
       },

@@ -180,7 +180,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             </View>
           )}
           <TouchableOpacity
-            className="absolute top-2 right-2 z-20 p-1.5 rounded-full bg-black/30"
+            className={`absolute top-2 right-2 z-20 p-1.5 rounded-full ${isDark ? "bg-dark-card/30" : "bg-light-card/30"
+              }`}
             onPress={handleWishlist}
           >
             <AnimatedHeart
@@ -210,8 +211,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <View className="flex-row items-center">
               <Star
                 size={14}
-                color={Colors.common.warning}
-                fill={Colors.common.warning}
+                color={Colors.common.star}
+                fill={Colors.common.starFilled}
               />
               <Text
                 className={clsx(
