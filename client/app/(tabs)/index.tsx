@@ -16,7 +16,6 @@ import { useCart } from '@/context/CartContext';
 import { useCategoryStore } from "@/store/categoryStore";
 import CategoryCardSkeleton from '@/components/skeletons/CategoryCardSkeleton';
 import Colors from '@/constants/Colors';
-import Button from '@/components/ui/Button';
 
 export default function HomeScreen() {
   const { isDark } = useTheme();
@@ -179,13 +178,6 @@ export default function HomeScreen() {
             )}
           </View>
         </View>
-
-        <Button
-          title="Test AR Experience"
-          onPress={() => router.replace("/artest")}
-          className="w-full"
-          variant="primary"
-        />
 
         <View className="mb-6">
           <View className="px-4 mb-4 flex-row justify-between items-center">

@@ -3,18 +3,13 @@ import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useAuthStore } from "@/store/authStore";
 import SplashScreen from "./splash";
-// import configureReanimatedLogger from "react-native-reanimated";
-
-// configureReanimatedLogger({
-//   // Remove 'level' property since ReanimatedLogLevel does not exist
-//   strict: false,
-// });
+// Removed configureReanimatedLogger as it is not callable
 
 export default function Index() {
   const router = useRouter();
   const [isReady, setIsReady] = useState(false);
   const [hasNavigated, setHasNavigated] = useState(false);
-  const { checkAuth, isAuthenticated, token, refreshAccessToken } = useAuthStore();
+  const { checkAuth, isAuthenticated, token } = useAuthStore();
 
   useEffect(() => {
     if (hasNavigated) return; // Prevent multiple navigation attempts
@@ -28,13 +23,8 @@ export default function Index() {
         let destination: "/(tabs)" | "/(auth)/login" = "/(auth)/login";
 
         if (currentState.isAuthenticated && currentState.token) {
-          // Try to refresh token to ensure it's still valid
-          const refreshSuccess = await refreshAccessToken();
-          if (refreshSuccess) {
-            destination = "/(tabs)";
-          } else {
-            destination = "/(auth)/login";
-          }
+          // User is authenticated, go to main app
+          destination = "/(tabs)";
         }
 
         // Wait for splash animation to complete

@@ -3,10 +3,24 @@ import * as SecureStore from "expo-secure-store";
 import { handleAuthenticationFailure } from "../utils/authUtils";
 import { getBaseURL, API_ENDPOINTS } from "../config/api";
 
+// Utility function to check if token is expired
+const isTokenExpired = (token: string): boolean => {
+  try {
+    // Decode JWT payload (base64)
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    const currentTime = Math.floor(Date.now() / 1000);
+    
+    // Check if token is expired (with 30 second buffer)
+    return payload.exp < (currentTime + 30);
+  } catch (error) {
+    // If we can't decode the token, consider it expired
+    return true;
+  }
+};
+
 // Axios instance
 const api = axios.create({
   baseURL: getBaseURL(),
-  timeout: 30000, // 30 seconds timeout
   headers: {
     "Content-Type": "application/json",
   },
@@ -14,7 +28,10 @@ const api = axios.create({
 
 // --- Token Refresh State ---
 let isRefreshing = false;
-let failedQueue: any[] = [];
+let failedQueue: Array<{
+  resolve: (value: any) => void;
+  reject: (reason?: any) => void;
+}> = [];
 
 // Publicly exposed: allows other parts of app to wait for refresh completion
 export let refreshInProgress: Promise<string> | null = null;
@@ -70,6 +87,14 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
+      // Check if the current access token is actually expired
+      const currentToken = await SecureStore.getItemAsync("token");
+      if (currentToken && !isTokenExpired(currentToken)) {
+        // Token is not expired, this might be a different authorization issue
+        console.log("Token is not expired, skipping refresh for 401 error");
+        return Promise.reject(error);
+      }
+
       // If a refresh is already in progress, queue the request
       if (isRefreshing && refreshInProgress) {
         return new Promise((resolve, reject) => {
@@ -92,8 +117,13 @@ api.interceptors.response.use(
 
           // Update stored tokens
           await SecureStore.setItemAsync("token", data.accessToken);
+          
+          // Always update refresh token since backend rotates it
           if (data.refreshToken) {
             await SecureStore.setItemAsync("refreshToken", data.refreshToken);
+          } else {
+            // If no new refresh token is provided, this is an error
+            throw new Error("Server did not provide new refresh token");
           }
 
           // Update the failed request with new token

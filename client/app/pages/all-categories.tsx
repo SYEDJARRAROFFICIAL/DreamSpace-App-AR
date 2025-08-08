@@ -593,52 +593,19 @@ export default function AllCategoriesScreen() {
                     />
                 )}
 
-                {/* Refresh Overlay - moved outside body content for proper centering */}
-            </View>
-
-            {refreshing && !showSkeletons && (
-                <Animated.View
-                    entering={FadeIn.duration(300)}
-                    style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        backgroundColor: 'rgba(0, 0, 0, 0.1)',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        zIndex: 1000,
-                    }}
-                >
-                    <View style={{
-                        backgroundColor: isDark ? Colors.dark.card : Colors.light.card,
-                        padding: 20,
-                        borderRadius: 12,
-                        alignItems: 'center',
-                        shadowColor: '#000',
-                        shadowOffset: { width: 0, height: 2 },
-                        shadowOpacity: 0.25,
-                        shadowRadius: 8,
-                        elevation: 5,
-                    }}>
+                {/* Refresh Overlay */}
+                {refreshing && !showSkeletons && (
+                    <Animated.View
+                        entering={FadeIn.duration(300)}
+                        className="absolute inset-0 bg-black/10 justify-center items-center"
+                    >
                         <ActivityIndicator
                             size="large"
-                            color={Colors.primary}
+                            color={isDark ? Colors.primary : Colors.primary}
                         />
-                        <Text
-                            style={{
-                                color: isDark ? Colors.dark.text : Colors.light.text,
-                                marginTop: 8,
-                                fontSize: 14,
-                                fontWeight: '500'
-                            }}
-                        >
-                            Refreshing...
-                        </Text>
-                    </View>
-                </Animated.View>
-            )}
+                    </Animated.View>
+                )}
+            </View>
         </Animated.View>
     );
 }

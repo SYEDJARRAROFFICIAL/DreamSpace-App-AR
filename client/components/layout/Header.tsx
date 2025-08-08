@@ -34,17 +34,33 @@ function useTypewriterEffectWithPhase(texts: string[], options?: { typingSpeed?:
     eraseDelay = 400,
     loop = true,
   } = options || {};
+
   const [displayed, setDisplayed] = useState("");
   const [phase, setPhase] = useState<'typing' | 'pausing' | 'erasing'>('typing');
   const [textIndex, setTextIndex] = useState(0);
   const [charIndex, setCharIndex] = useState(0);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Memoize texts array to prevent infinite re-renders
+  const textsRef = useRef(texts);
   useEffect(() => {
+    textsRef.current = texts;
+  }, [texts]);
+
+  useEffect(() => {
+    const currentTexts = textsRef.current;
+
+    const cleanup = () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+    };
+
     if (phase === 'typing') {
-      if (charIndex < texts[textIndex].length) {
+      if (charIndex < currentTexts[textIndex]?.length) {
         timeoutRef.current = setTimeout(() => {
-          setDisplayed((prev) => prev + texts[textIndex][charIndex]);
+          setDisplayed((prev) => prev + currentTexts[textIndex][charIndex]);
           setCharIndex((i) => i + 1);
         }, typingSpeed);
       } else {
@@ -63,19 +79,27 @@ function useTypewriterEffectWithPhase(texts: string[], options?: { typingSpeed?:
       } else {
         timeoutRef.current = setTimeout(() => {
           setPhase('typing');
-          setTextIndex((i) => (i + 1) % texts.length);
+          setTextIndex((i) => (i + 1) % currentTexts.length);
         }, eraseDelay);
       }
     }
+
+    return cleanup;
+  }, [phase, charIndex, textIndex, typingSpeed, pauseDelay, eraseSpeed, eraseDelay]);
+
+  // Cleanup on unmount
+  useEffect(() => {
     return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
     };
-  }, [phase, charIndex, textIndex, texts, typingSpeed, pauseDelay, eraseSpeed, eraseDelay]);
+  }, []);
 
   return { displayed, phase };
 }
 
-export const Header: React.FC<HeaderProps> = ({ onMenuPress, onCartPress }) => {
+export const Header: React.FC<HeaderProps> = React.memo(({ onMenuPress, onCartPress }) => {
   const { theme, toggleTheme, isDark } = useTheme();
   const { totalItems } = useCart();
   const logoScale = useSharedValue(1);
@@ -130,43 +154,51 @@ export const Header: React.FC<HeaderProps> = ({ onMenuPress, onCartPress }) => {
     toggleTheme();
   };
 
-  const { displayed: typewriterText, phase: typewriterPhase } = useTypewriterEffectWithPhase([
-    "DreamSpace",
-    "AR-Experience",
-  ], {
-    typingSpeed: 80,
-    pauseDelay: 1200,
-    eraseSpeed: 50,
-    eraseDelay: 600,
-    loop: true,
-  });
+  const { displayed: typewriterText, phase: typewriterPhase } = useTypewriterEffectWithPhase(
+    React.useMemo(() => ["DreamSpace", "AR-Experience"], []),
+    React.useMemo(() => ({
+      typingSpeed: 80,
+      pauseDelay: 1200,
+      eraseSpeed: 50,
+      eraseDelay: 600,
+      loop: true,
+    }), [])
+  );
 
   // Enhanced blinking cursor animation with modern easing
   const cursorOpacity = useSharedValue(1);
   const cursorScale = useSharedValue(1);
+
   useEffect(() => {
-    cursorOpacity.value = withRepeat(
-      withSequence(
-        withTiming(1, { duration: 600, easing: Easing.inOut(Easing.cubic) }),
-        withTiming(0.2, { duration: 400, easing: Easing.inOut(Easing.cubic) }),
-      ),
-      -1,
-      false
-    );
-    cursorScale.value = withRepeat(
-      withSequence(
-        withTiming(1, { duration: 500, easing: Easing.inOut(Easing.ease) }),
-        withTiming(1.1, { duration: 300, easing: Easing.inOut(Easing.ease) }),
-        withTiming(1, { duration: 300, easing: Easing.inOut(Easing.ease) }),
-      ),
-      -1,
-      false
-    );
+    const startCursorAnimation = () => {
+      cursorOpacity.value = withRepeat(
+        withSequence(
+          withTiming(1, { duration: 600, easing: Easing.inOut(Easing.cubic) }),
+          withTiming(0.2, { duration: 400, easing: Easing.inOut(Easing.cubic) }),
+        ),
+        -1,
+        false
+      );
+      cursorScale.value = withRepeat(
+        withSequence(
+          withTiming(1, { duration: 500, easing: Easing.inOut(Easing.ease) }),
+          withTiming(1.1, { duration: 300, easing: Easing.inOut(Easing.ease) }),
+          withTiming(1, { duration: 300, easing: Easing.inOut(Easing.ease) }),
+        ),
+        -1,
+        false
+      );
+    };
+
+    startCursorAnimation();
+
     return () => {
+      // Reset values on cleanup
       cursorOpacity.value = 1;
       cursorScale.value = 1;
     };
-  }, []);
+  }, []); // Empty dependency array to run only once
+
   const animatedCursorStyle = useAnimatedStyle(() => ({
     opacity: cursorOpacity.value,
     transform: [{ scaleY: cursorScale.value }],
@@ -374,6 +406,6 @@ export const Header: React.FC<HeaderProps> = ({ onMenuPress, onCartPress }) => {
       </View>
     </View>
   );
-};
+});
 
 export default Header;
