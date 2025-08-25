@@ -78,6 +78,12 @@ export default function ARProductsScreen() {
     };
 
     const arProducts = products.filter(product => product.isAR === true);
+
+    // Debug logging
+    console.log("AR Products - Total products:", products.length);
+    console.log("AR Products - AR products found:", arProducts.length);
+    console.log("AR Products - AR products with models:", arProducts.filter(p => p.model3d?.url).length);
+    console.log("AR Products - Sample product model data:", arProducts[0]?.model3d);
     const showSkeletons = isLoading && !refreshing;
     const showProducts = !isLoading && !refreshing && !error && arProducts.length > 0;
     const showError = error && !isLoading && !refreshing;

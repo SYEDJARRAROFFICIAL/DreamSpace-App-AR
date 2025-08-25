@@ -4,7 +4,6 @@ import Animated, {
   useSharedValue,
   withTiming,
   useAnimatedStyle,
-  interpolateColor,
 } from "react-native-reanimated";
 import { Search, X } from "lucide-react-native";
 import Colors from "../../constants/Colors";
@@ -55,26 +54,23 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   };
 
   const containerAnimatedStyle = useAnimatedStyle(() => {
+    const borderColor = focusAnim.value === 1
+      ? Colors.primary
+      : (isDark ? Colors.dark.border : Colors.light.border);
+
     return {
-      borderColor: interpolateColor(
-        focusAnim.value,
-        [0, 1],
-        [isDark ? Colors.dark.border : Colors.light.border, Colors.primary]
-      ),
+      borderColor,
       shadowOpacity: 0.1 * focusAnim.value,
     };
   });
 
   const iconAnimatedStyle = useAnimatedStyle(() => {
+    const iconColor = focusAnim.value === 1
+      ? Colors.primary
+      : (isDark ? Colors.dark.secondaryText : Colors.light.secondaryText);
+
     return {
-      color: interpolateColor(
-        focusAnim.value,
-        [0, 1],
-        [
-          isDark ? Colors.dark.secondaryText : Colors.light.secondaryText,
-          Colors.primary,
-        ]
-      ),
+      color: iconColor,
     };
   });
 

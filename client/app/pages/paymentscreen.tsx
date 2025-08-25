@@ -495,7 +495,7 @@ export default function PaymentScreen() {
     }
   };
 
-  // Prepare PaymentSheet when component mounts
+  // Prepare PaymentSheet when component mounts or payment method changes
   useEffect(() => {
     const fetchAndPrepare = async () => {
       // Only prepare payment sheet if Card payment is selected
@@ -508,12 +508,14 @@ export default function PaymentScreen() {
         preparePaymentSheet(userId);
       } else {
         // For COD, no payment sheet preparation needed
-        setPaymentSheetLoaded(true);
+        // Reset payment sheet state to prevent confusion
+        setPaymentSheetLoaded(false);
+        setPaymentIntentId(null);
       }
     };
     fetchAndPrepare();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedPaymentMethod]); // Add selectedPaymentMethod as dependency
+  }, [selectedPaymentMethod]); // Only run when payment method changes
 
   const getFirstImageUrl = (images?: { url: string }[] | string[]) => {
     if (!images || images.length === 0) return "";

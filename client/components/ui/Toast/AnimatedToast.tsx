@@ -46,23 +46,26 @@ const AnimatedToast: React.FC<ToastProps> = ({
   duration = 3000,
   onHide,
 }) => {
-  // Animation values
+  // Animation values - initialize with proper fallback values
   const translateY = useSharedValue(-300); // Start much further up
   const progress = useSharedValue(0);
   const scale = useSharedValue(0.9);
   const opacity = useSharedValue(0); // Add opacity animation
 
   // Timer reference for auto-hide
-  // const hideTimerRef = useRef<NodeJS.Timeout | null>(null);
   const hideTimerRef = useRef<any>(null);
-  // Timer for progress bar
-  // const progressTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const progressTimerRef = useRef<any>(null);
 
   // Track if the component is mounted
   const [isMounted, setIsMounted] = useState(true);
   const [isAnimatingOut, setIsAnimatingOut] = useState(false);
-  const [progressInterval, setProgressInterval] = useState(50); // Update every 50ms
+
+  // Cleanup function
+  const cleanup = () => {
+    if (hideTimerRef.current) {
+      clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = null;
+    }
+  };
 
   // Handle showing and hiding the toast
   useEffect(() => {
@@ -72,15 +75,16 @@ const AnimatedToast: React.FC<ToastProps> = ({
       hideToast();
     }
 
-    return () => {
-      if (hideTimerRef.current) {
-        clearTimeout(hideTimerRef.current);
-      }
-      if (progressTimerRef.current) {
-        clearTimeout(progressTimerRef.current);
-      }
-    };
+    return cleanup;
   }, [visible]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      setIsMounted(false);
+      cleanup();
+    };
+  }, []);
 
   // Toast color based on type
   const getToastColorStyle = () => {
@@ -135,55 +139,60 @@ const AnimatedToast: React.FC<ToastProps> = ({
 
   // Show toast with animation
   const showToast = () => {
+    // Only proceed if component is mounted
+    if (!isMounted) return;
+
     // Clear any existing timers
-    if (hideTimerRef.current) {
-      clearTimeout(hideTimerRef.current);
-    }
-    if (progressTimerRef.current) {
-      clearTimeout(progressTimerRef.current);
-    }
+    cleanup();
 
     setIsAnimatingOut(false);
 
-    // Reset progress
-    progress.value = 0;
+    // Safely reset and start animations
+    try {
+      // Reset progress
+      progress.value = 0;
 
-    // Start animations
-    opacity.value = withTiming(1, { duration: 300 });
-    scale.value = withSequence(
-      withTiming(0.95, { duration: 100 }),
-      withTiming(1, { duration: 200, easing: Easing.bounce })
-    );
+      // Start animations with error handling
+      opacity.value = withTiming(1, { duration: 300 });
+      scale.value = withSequence(
+        withTiming(0.95, { duration: 100 }),
+        withTiming(1, { duration: 200, easing: Easing.bounce })
+      );
 
-    translateY.value = withSpring(0, {
-      damping: 15,
-      stiffness: 120,
-    });
-
-    // Start progress animation
-    const totalSteps = duration / progressInterval;
-    let currentStep = 0;
-
-    const updateProgress = () => {
-      currentStep++;
-      const newProgress = currentStep / totalSteps;
-      progress.value = withTiming(newProgress, {
-        duration: progressInterval,
-        easing: Easing.linear,
+      translateY.value = withSpring(0, {
+        damping: 15,
+        stiffness: 120,
       });
 
-      if (currentStep < totalSteps && isMounted) {
-        progressTimerRef.current = setTimeout(updateProgress, progressInterval);
+      // Start progress animation with simpler approach
+      try {
+        progress.value = withTiming(1, {
+          duration: duration,
+          easing: Easing.linear,
+        });
+      } catch (error) {
+        console.log('Toast progress animation error:', error);
       }
-    };
 
-    // Start progress update
-    updateProgress();
+      // Set auto-hide timer
+      hideTimerRef.current = setTimeout(() => {
+        hideToast();
+      }, duration);
+    } catch (error) {
+      console.log('Toast show animation error:', error);
+      // Fallback: just call onHide if animations fail
+      if (onHide) {
+        setTimeout(onHide, duration);
+      }
+    }
+  };
 
-    // Set auto-hide timer
-    hideTimerRef.current = setTimeout(() => {
-      hideToast();
-    }, duration);
+  // Handle animation completion on JS thread
+  const handleAnimationComplete = () => {
+    setIsAnimatingOut(false);
+    if (onHide) {
+      onHide();
+    }
   };
 
   // Hide toast with animation
@@ -194,31 +203,30 @@ const AnimatedToast: React.FC<ToastProps> = ({
     setIsAnimatingOut(true);
 
     // Clear any existing timers
-    if (hideTimerRef.current) {
-      clearTimeout(hideTimerRef.current);
-    }
-    if (progressTimerRef.current) {
-      clearTimeout(progressTimerRef.current);
-    }
+    cleanup();
 
-    // Animate out with both opacity and transform
-    opacity.value = withTiming(0, { duration: 200 });
-    scale.value = withTiming(0.8, { duration: 150 });
-    translateY.value = withTiming(
-      -300, // Move completely off screen
-      {
-        duration: 300,
-        easing: Easing.out(Easing.cubic),
-      },
-      (finished) => {
-        if (finished && onHide) {
-          runOnJS(() => {
-            setIsAnimatingOut(false);
-            onHide();
-          })();
+    try {
+      // Animate out with both opacity and transform
+      opacity.value = withTiming(0, { duration: 200 });
+      scale.value = withTiming(0.8, { duration: 150 });
+      translateY.value = withTiming(
+        -300, // Move completely off screen
+        {
+          duration: 300,
+          easing: Easing.out(Easing.cubic),
+        },
+        (finished) => {
+          if (finished && isMounted) {
+            // Use proper runOnJS with the function reference
+            runOnJS(handleAnimationComplete)();
+          }
         }
-      }
-    );
+      );
+    } catch (error) {
+      console.log('Toast hide animation error:', error);
+      // Fallback: just call onHide immediately
+      handleAnimationComplete();
+    }
   };
 
   // Component unmount cleanup
@@ -228,27 +236,49 @@ const AnimatedToast: React.FC<ToastProps> = ({
       if (hideTimerRef.current) {
         clearTimeout(hideTimerRef.current);
       }
-      if (progressTimerRef.current) {
-        clearTimeout(progressTimerRef.current);
-      }
     };
   }, []);
 
   // Toast container animation style
   const animatedContainerStyle = useAnimatedStyle(() => {
-    return {
-      transform: [{ translateY: translateY.value }, { scale: scale.value }],
-      opacity: opacity.value,
-      zIndex: opacity.value > 0 ? 9999 : -1, // Hide completely when opacity is 0
-    };
+    'worklet';
+    try {
+      const currentOpacity = opacity.value;
+      const currentTranslateY = translateY.value;
+      const currentScale = scale.value;
+
+      return {
+        transform: [{ translateY: currentTranslateY }, { scale: currentScale }],
+        opacity: currentOpacity,
+        zIndex: currentOpacity > 0 ? 9999 : -1, // Hide completely when opacity is 0
+      };
+    } catch (error) {
+      // Fallback style if animation fails
+      return {
+        transform: [{ translateY: visible ? 0 : -300 }, { scale: visible ? 1 : 0.8 }],
+        opacity: visible ? 1 : 0,
+        zIndex: visible ? 9999 : -1,
+      };
+    }
   });
 
   // Progress bar animation style
   const progressBarStyle = useAnimatedStyle(() => {
-    return {
-      width: `${progress.value * 100}%`,
-      backgroundColor: "#2563EB", // blue-600
-    };
+    'worklet';
+    try {
+      const currentProgress = progress.value;
+
+      return {
+        width: `${currentProgress * 100}%`,
+        backgroundColor: "#2563EB", // blue-600
+      };
+    } catch (error) {
+      // Fallback style if animation fails
+      return {
+        width: "0%",
+        backgroundColor: "#2563EB",
+      };
+    }
   });
 
   // Handle manual dismiss
